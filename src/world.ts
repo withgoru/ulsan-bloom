@@ -73,8 +73,36 @@ export const southShore = polygon(
   365, 123, 357, 78, 372, 37, 411, 48, 460, 74, 540, 62, 540, 350, -180, 350,
 )
 export const island = polygon(266, 139, 281, 136, 291, 136, 286, 140)
-export const land = [northShore, southShore, island, taehwa, samho]
-export const garden = [taehwa, samho]
+// A walk along the south bank joins the Samho end of the bridge to the old intake tower.
+// The axes, flower sites and original routes are compatible with the existing saved garden.
+export const riverside = polygon(
+  173,
+  114,
+  182,
+  108,
+  192,
+  115,
+  214,
+  131,
+  226,
+  138,
+  235,
+  144,
+  246,
+  145,
+  250,
+  153,
+  236,
+  153.7,
+  214,
+  144,
+  194,
+  133,
+  177,
+  120,
+)
+export const garden = [taehwa, samho, riverside]
+export const land = [northShore, southShore, island, ...garden]
 export const groves = [bamboo, birdGrove]
 
 export type Path = { points: Point[]; width: number }
@@ -85,7 +113,7 @@ export const paths = [
   path(3.8, 205,83, 216,77, 242,84, 274,84, 303,77, 325,64, 340,53, 341,80, 341,99, 327,110, 294,118, 271,119, 242,109, 219,98, 205,83),
   path(3.1, 216,77, 225,87, 247,97, 272,99, 304,93, 316,79, 331,62),
   path(3.3, 207,87, 221,106, 242,115, 266,126, 293,123, 312,120, 331,115, 341,104, 341,99),
-  path(2.8, 205,83, 217,105, 228,117, 260,131, 277,132, 309,128, 334,122, 345,110, 341,94),
+  path(2.8, 205,83, 211,88, 215,101, 228,117, 260,131, 277,132, 309,128, 334,122, 345,110, 341,94),
   path(3.8, 272,84, 272,99, 272,119, 272,132),
   path(3, 250,84, 241,94, 235,103, 231,110, 228,117),
   path(3, 305,76, 302,94, 307,108, 312,120, 313,127),
@@ -99,6 +127,8 @@ export const paths = [
   path(2.7, 119,56, 116,68, 112,76),
   path(2.7, 154,72, 148,81, 140,89),
   path(2.8, 48,32, 49,42),
+  path(3.6, 182,111, 190,118, 201,126, 218,138, 229,144, 236,149, 245,149),
+  path(3, 225,87, 217,87, 215,92, 211,93),
 ]
 // prettier-ignore
 export const bridges = [
@@ -109,7 +139,36 @@ export const bridges = [
   path(4.8, 205,83, 182,111),
   path(4, 341,81, 366,81),
 ]
+export const milkyWay = bridges[4]
 export const arches = bridges[5]
+export const pavilion = p(208.4, 94.8)
+export const tower = p(239, 142.7)
+
+// The three bays run along the river. Local positive depth faces the water.
+export function pavilionPoint(u: number, depth: number) {
+  return p(pavilion.x + 0.6 * u - 0.8 * depth, pavilion.z + 0.8 * u + 0.6 * depth)
+}
+export function pavilionLocal(at: Point) {
+  const x = at.x - pavilion.x,
+    z = at.z - pavilion.z
+  return { u: 0.6 * x + 0.8 * z, depth: -0.8 * x + 0.6 * z }
+}
+export function porch(at: Point) {
+  const { u, depth } = pavilionLocal(at)
+  return Math.abs(u) <= 3.46 && depth >= -3.5 && depth <= 2.36
+}
+// A gentle rise toward the central pier opens up the view under the arch.
+export const archHeight = (x: number) =>
+  0.105 + 1.13 * Math.sin(Math.PI * clamp(x / (arches.points.at(-1)!.x - arches.points[0].x), 0, 1))
+export function floorHeight(at: Point) {
+  if (porch(at)) {
+    const { depth } = pavilionLocal(at)
+    return 0.72 * clamp((depth + 3.48) / 1.32, 0, 1)
+  }
+  if (onPath(at, [arches])) return archHeight(at.x - arches.points[0].x)
+  if (onPath(at, [milkyWay])) return 0.105
+  return 0
+}
 
 export const sites: Site[] = [
   { id: 'grove', name: '십리대숲', x: 260, z: 124.2 },
@@ -129,10 +188,13 @@ export const labels: (Point & { text: string; major?: boolean })[] = [
   { x: 246, z: 97, text: '초화정원' },
   { x: 277, z: 124, text: '십리대숲' },
   { x: 297, z: 102, text: '실개천' },
-  { x: 323, z: 72, text: '십리대밭교' },
   { x: 142, z: 47, text: '태화강' },
 ]
 export function district(at: Point) {
+  if (onPath(at, [milkyWay])) return '은하수 다리'
+  if (distance(at, pavilion) < 6) return '만회정'
+  if (distance(at, tower) < 9) return '태화강 전망대'
+  if (inside(at, riverside) && at.z > 115) return '남산 강변길'
   if (at.x < 195) return inside(at, birdGrove) ? '삼호대숲' : '삼호지구'
   if (inside(at, bamboo)) return '십리대숲'
   if (at.z > 126 || inside(at, island)) return '태화강 강변길'
@@ -180,7 +242,7 @@ export function inGarden(at: Point) {
   return garden.some((poly) => inside(at, poly)) && !inside(at, creek)
 }
 export function ground(at: Point) {
-  if (onPath(at, bridges, -0.36)) return true
+  if (onPath(at, bridges, -0.36) || porch(at)) return true
   if (!inGarden(at)) return false
   return !groves.some((poly) => inside(at, poly)) || onPath(at, paths, 0.14)
 }

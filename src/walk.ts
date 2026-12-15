@@ -1,5 +1,9 @@
+import { places, pavilionBlocked, clearForPlace, heronBase, walkwayPiers, roadPiers } from './places.ts'
 import {
   bounds,
+  arches,
+  milkyWay,
+  tower,
   bridges,
   clamp,
   distance,
@@ -28,7 +32,14 @@ const obstacles: Obstacle[] = []
 const rng = random(9288)
 
 function plant(at: Point, kind: Tree['kind'], size: number) {
-  if (!inGarden(at) || onPath(at, paths, 0.8) || onPath(at, bridges, 1.3) || !ground(at)) return
+  if (
+    !clearForPlace(at, 1.4) ||
+    !inGarden(at) ||
+    onPath(at, paths, 0.8) ||
+    onPath(at, bridges, 1.3) ||
+    !ground(at)
+  )
+    return
   if ([...sites, ...benches, start].some((o) => distance(at, o) < 3.8)) return
   if (trees.some((t) => distance(at, t) < 2.9)) return
   trees.push({ ...at, radius: 0.24, size, kind })
@@ -41,6 +52,19 @@ for (let i = 0; i < 27; i++) {
   plant(p(209 + i * 5, 77 + Math.sin(i / 7) * 5 - Math.max(0, i - 16) * 1.85), 'spire', 6 + rng() * 2)
 }
 obstacles.push(...trees, ...signs.map((s) => ({ ...s, radius: 0.22 })))
+for (const { board } of places) obstacles.push({ ...board, radius: 0.55 })
+const gate = arches.points[0]
+obstacles.push({ x: gate.x + heronBase.x, z: gate.z + heronBase.z, radius: 0.32 })
+for (const { x, z } of walkwayPiers) obstacles.push({ x: tower.x + x, z: tower.z + z, radius: 0.19 })
+const road = milkyWay.points[0],
+  other = milkyWay.points.at(-1)!
+const angle = Math.atan2(other.z - road.z, other.x - road.x)
+for (const { x, z } of roadPiers)
+  obstacles.push({
+    x: road.x + x * Math.cos(angle) - z * Math.sin(angle),
+    z: road.z + x * Math.sin(angle) + z * Math.cos(angle),
+    radius: 1,
+  })
 for (const at of benches) {
   for (const offset of [-0.7, 0, 0.7]) obstacles.push({ x: at.x + offset, z: at.z, radius: 0.38 })
 }
@@ -51,14 +75,34 @@ export function clear(at: Point, margin = 0.25) {
   )
 }
 export function canWalk(at: Point) {
-  return ground(at) && clear(at) && !onRail(at)
+  return ground(at) && !pavilionBlocked(at) && clear(at) && !onRail(at)
 }
+// The mesh rails run straight from end to end. Leave both entrances open
+// while preventing a diagonal shortcut through the first post on either end.
+const railSections = bridges.map(({ points, width }) => {
+  const a = points[0],
+    b = points.at(-1)!,
+    length = distance(a, b)
+  return { a, length, dx: (b.x - a.x) / length, dz: (b.z - a.z) / length, side: width / 2 - 0.11 }
+})
 function onRail(at: Point) {
-  return bridges.some((bridge) => {
-    const a = bridge.points[0],
-      b = bridge.points[bridge.points.length - 1]
-    if (distance(at, a) < bridge.width / 2 + 0.2 || distance(at, b) < bridge.width / 2 + 0.2) return false
-    return onPath(at, [bridge], 0.23) && !onPath(at, [bridge], -0.33)
+  return railSections.some(({ a, length, dx, dz, side }) => {
+    const x = at.x - a.x,
+      z = at.z - a.z
+    const along = x * dx + z * dz
+    if (along < -0.24 || along > length + 0.24) return false
+    return Math.abs(Math.abs(z * dx - x * dz) - side) < 0.29
+  })
+}
+
+// Stop the sight line just short of the board's own collision radius.
+// A nearby sign behind a railing or across water is not readable.
+export function nearbyPlace(at: Point) {
+  return places.find(({ board }) => {
+    const d = distance(at, board)
+    if (d > 5.25) return false
+    const f = Math.min(1, 0.88 / d)
+    return passable(at, p(board.x + (at.x - board.x) * f, board.z + (at.z - board.z) * f))
   })
 }
 
@@ -98,7 +142,11 @@ export function passable(a: Point, b: Point) {
 }
 
 // A small grid guides the visitor around water and through gaps in the grove.
-// Compute once per planting, independent of the render loop.
+// The walkable grid does not depend on the selected destination. Cache tested
+// edges so selecting another route never repeats the geometric collision tests.
+const links = new Uint8Array(bounds.width * bounds.height)
+const visited = new Uint8Array(links.length)
+const walkable = new Int8Array(links.length)
 export function trailTo(target: Point) {
   const { width, height } = bounds
   const cells = new Int32Array(width * height)
@@ -110,16 +158,17 @@ export function trailTo(target: Point) {
   const steps = [1, -1, width, -width, width - 1, width + 1, -width - 1, -width + 1]
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i]
-    for (const step of steps) {
-      const next = id + step
+    for (let dir = 0; dir < steps.length; dir++) {
+      const next = id + steps[dir]
       if (cells[next] !== -1) continue
-      if (!canWalk(point(next))) {
-        cells[next] = -2
-        continue
+      if (!walkable[next]) walkable[next] = canWalk(point(next)) ? 1 : -1
+      if (walkable[next] < 0) continue
+      const bit = 1 << dir
+      if (!(visited[id] & bit)) {
+        visited[id] |= bit
+        if (passable(point(id), point(next))) links[id] |= bit
       }
-      const a = point(id),
-        b = point(next)
-      if (!passable(a, b)) continue
+      if (!(links[id] & bit)) continue
       queue.push(next)
       cells[next] = id
     }

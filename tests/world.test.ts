@@ -1,8 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { advance, canWalk, passable, trailTo } from '../src/walk.ts'
+import { places } from '../src/places.ts'
+import { advance, canWalk, passable, nearbyPlace, trailTo } from '../src/walk.ts'
 import {
   bamboo,
+  arches,
+  milkyWay,
+  pavilion,
+  pavilionPoint,
+  bearing,
+  floorHeight,
   bridges,
   creek,
   distance,
@@ -84,4 +91,55 @@ test('saved positions must match this map, site and coordinates', () => {
   assert.ok(validPose(start))
   assert.ok(!validPose({ ...start, z: 141 }))
   assert.ok(!validPose({ ...start, pitch: NaN }))
+})
+
+test('every interpretive sign is reachable on foot from both banks and back to the flower', () => {
+  for (const { id, board, approach } of places) {
+    assert.ok(canWalk(approach) && !canWalk(board), id)
+    assert.equal(nearbyPlace(approach)?.id, id)
+    const guide = trailTo(approach)
+    for (const origin of [start, p(25, 34), p(352, 81), pavilion, p(243, 149)]) {
+      assert.ok(canWalk(origin), JSON.stringify(origin))
+      const route = guide(origin).points
+      assert.equal(route.at(-1), approach)
+      for (let i = 1; i < route.length; i++) {
+        assert.ok(
+          canWalk(route[i]) && passable(route[i - 1], route[i]),
+          JSON.stringify({ id, from: route[i - 1], to: route[i] }),
+        )
+      }
+    }
+    for (const site of sites) assert.equal(trailTo(site)(approach).points.at(-1), site)
+  }
+  assert.equal(nearbyPlace(start), undefined)
+  assert.ok(places[0].center.x > places[2].center.x && places[1].center.x < places[2].center.x)
+  assert.ok(places[3].center.z > places[2].center.z)
+})
+
+test('both bridges can be crossed, and the pavilion steps end at an open deck with rails', () => {
+  for (const bridge of [arches, milkyWay]) {
+    const a = bridge.points[0],
+      b = bridge.points.at(-1)!
+    const pose = { ...a, pitch: 0, yaw: bearing(a, b) }
+    const count = Math.ceil(distance(a, b) / 0.28)
+    for (let i = 0; i < count; i++) {
+      const previous = floorHeight(pose)
+      advance(pose, 0, 1, distance(a, b) / (5.6 * count))
+      assert.ok(Math.abs(floorHeight(pose) - previous) < 0.08)
+    }
+    assert.ok(distance(pose, b) < 0.005)
+  }
+  assert.ok(!canWalk(p(341.11, 79.11))) // first handrail
+  assert.ok(!canWalk(p(340.59, 79.23))) // heron plinth
+  assert.ok(!canWalk(p(239.79, 150.1))) // tower walkway pier
+  assert.ok(canWalk(p(239, 150.1)))
+  const step = pavilionPoint(0, -3.42)
+  assert.ok(canWalk(step) && passable(step, pavilion))
+  assert.ok(floorHeight(step) < 0.1)
+  assert.equal(floorHeight(pavilion), 0.72)
+  assert.ok(!canWalk(pavilionPoint(0, 2.01)))
+  assert.ok(!canWalk(pavilionPoint(-3.17, 0)))
+  assert.ok(!canWalk(pavilionPoint(1.05, -2.05)))
+  assert.ok(canWalk(pavilionPoint(-1.85, -2.75)))
+  assert.ok(!canWalk(pavilionPoint(1.85, -2.75)))
 })

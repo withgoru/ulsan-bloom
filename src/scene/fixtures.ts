@@ -1,13 +1,24 @@
-import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, type Scene } from 'three'
+import {
+  CanvasTexture,
+  DoubleSide,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+  type Scene,
+} from 'three'
+import { clearForPlace } from '../places.ts'
 import { benches, signs } from '../walk.ts'
-import { arches, bridges, distance, inside, groves, onPath, p, paths, sites } from '../world.ts'
+import { arches, milkyWay, bridges, distance, inside, groves, onPath, p, paths, sites } from '../world.ts'
 import { shadow } from './terrain.ts'
 import { Batches, color, v } from './mesh.ts'
 import { sheet, type Pen } from '../canvas.ts'
 
 export function fixtures(scene: Scene, c: Pen) {
   const batches = new Batches()
+  const accents = new Batches()
   for (const bridge of bridges) {
+    if (bridge === arches || bridge === milkyWay) continue
     const a = bridge.points[0],
       b = bridge.points[bridge.points.length - 1],
       length = distance(a, b)
@@ -16,8 +27,7 @@ export function fixtures(scene: Scene, c: Pen) {
     const angle = Math.atan2(b.z - a.z, b.x - a.x)
     const point = (s: number, y: number, t: number) =>
       v(a.x + s * Math.cos(angle) - Math.sin(angle) * t, y, a.z + s * Math.sin(angle) + Math.cos(angle) * t)
-    const boards = Math.ceil(length / 0.32),
-      white = bridge === arches
+    const boards = Math.ceil(length / 0.32)
     for (let j = 0; j < boards; j++) {
       const start = (j * length) / boards,
         end = ((j + 1) * length) / boards
@@ -40,34 +50,33 @@ export function fixtures(scene: Scene, c: Pen) {
     }
     for (const side of [-1, 1]) {
       const z = side * (r - 0.09)
-      if (!white) {
-        for (let j = 0; j < boards; j++) {
-          const t = (j * length) / boards + 0.12
-          mesh.ellipsoid(point(t, 0.06, side * (r - 0.28)), 0.024, 0.007, 0.024, color('#826444'), 5, 2)
-        }
-        const offset = 0.74
-        if (side === -1) {
-          const line = color('#aa7853')
-          mesh.quad(
-            point(0.42, 0.065, z + offset - 0.05),
-            point(0.42, 0.065, z + offset + 0.05),
-            point(length, 0.065, z + offset + 0.05),
-            point(length, 0.065, z + offset - 0.05),
+      for (let j = 0; j < boards; j++) {
+        const t = (j * length) / boards + 0.12
+        mesh.ellipsoid(point(t, 0.06, side * (r - 0.28)), 0.024, 0.007, 0.024, color('#826444'), 5, 2)
+      }
+      const offset = 0.74
+      if (side === -1) {
+        const railShadow = accents.at(a.x, a.z)
+        const line = color('#aa7853')
+        railShadow.quad(
+          point(0.42, 0.065, z + offset - 0.05),
+          point(0.42, 0.065, z + offset + 0.05),
+          point(length, 0.065, z + offset + 0.05),
+          point(length, 0.065, z + offset - 0.05),
+          line,
+        )
+        for (let i = 0; i < Math.ceil(length / 2.5); i++) {
+          const t = (length * i) / Math.ceil(length / 2.5)
+          railShadow.quad(
+            point(t - 0.08, 0.066, z),
+            point(t + 0.08, 0.066, z),
+            point(t + 0.55, 0.066, z + offset + 0.09),
+            point(t + 0.39, 0.066, z + offset + 0.09),
             line,
           )
-          for (let i = 0; i < Math.ceil(length / 2.5); i++) {
-            const t = (length * i) / Math.ceil(length / 2.5)
-            mesh.quad(
-              point(t - 0.08, 0.066, z),
-              point(t + 0.08, 0.066, z),
-              point(t + 0.55, 0.066, z + offset + 0.09),
-              point(t + 0.39, 0.066, z + offset + 0.09),
-              line,
-            )
-          }
         }
       }
-      const rail = white ? '#fffef4' : '#985932'
+      const rail = '#985932'
       mesh.quad(
         point(0, -0.28, r * side),
         point(length, -0.28, r * side),
@@ -83,14 +92,6 @@ export function fixtures(scene: Scene, c: Pen) {
       }
       for (const y of [0.34, 0.82]) {
         mesh.pole(point(0, y, z), point(length, y, z), 0.057, 0.057, rail)
-      }
-      if (white) {
-        for (let i = 0; i < 40; i++) {
-          const pos = (j: number) =>
-            point((j * length) / 40, 0.1 + Math.abs(Math.sin((j * Math.PI) / 20)) * 4, z)
-          mesh.pole(pos(i), pos(i + 1), 0.2, 0.2, '#fffdf4', 8)
-          if (i % 2 === 0) mesh.pole(point((i * length) / 40, 0.12, z), pos(i), 0.028, 0.028, '#fffdf4', 5)
-        }
       }
     }
   }
@@ -166,6 +167,9 @@ export function fixtures(scene: Scene, c: Pen) {
   }
   fence(batches, c)
   batches.show(scene)
+  const painted = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true })
+  accents.show(scene, painted, 37)
+  return painted
 }
 
 // Low bamboo rails only at closed edges of the forest. Leave every crossing open.
@@ -184,6 +188,7 @@ function fence(batches: Batches, floor: Pen) {
         const u = (j * len) / count
         const at = p(a.x + dx * u - side * dz * 1.96, a.z + dz * u + side * dx * 1.96)
         if (
+          !clearForPlace(at, 0.3) ||
           !inside(at, groves[0]) ||
           onPath(at, paths, 0.18) ||
           onPath(

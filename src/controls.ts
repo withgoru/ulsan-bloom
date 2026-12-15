@@ -1,6 +1,7 @@
 import { $, button } from './ui.ts'
 import { advance, turn } from './walk.ts'
 import { clamp, distance, p, type Point, type Pose } from './world.ts'
+import type { Place } from './places.ts'
 import type { GardenMap } from './map.ts'
 
 type Look = { id: number; x: number; y: number; travel: number }
@@ -85,14 +86,16 @@ export class Controls {
     this.keys.clear()
     this.touches.clear()
   }
-  update(pose: Pose, seconds: number) {
+  update(pose: Pose, seconds: number, elevated = false) {
     if (!this.keysEnabled()) return
     const axis = (key: string, arrow: string) => Number(this.keys.has(key) || this.keys.has(arrow))
     const right = axis('KeyD', 'ArrowRight') - axis('KeyA', 'ArrowLeft') + this.move.x
     const forward = axis('KeyW', 'ArrowUp') - axis('KeyS', 'ArrowDown') + this.move.z
-    advance(pose, right, forward, seconds)
+    if (elevated) turn(pose, right, -forward, Math.min(0.18, seconds) * 1.31)
+    else advance(pose, right, forward, seconds)
   }
-  setupMap(getMap: () => GardenMap, paint: () => void) {
+  setupMap(getMap: () => GardenMap, paint: () => void, select: (place: Place) => void) {
+    let tap: Point | undefined
     const chart = $('chart')
     button('plus').onclick = () => {
       getMap().magnify(1.4)
@@ -118,6 +121,7 @@ export class Controls {
     }
     chart.onpointerdown = (e) => {
       if (e.button !== 0) return
+      tap = this.touches.size ? undefined : p(e.clientX, e.clientY)
       chart.setPointerCapture(e.pointerId)
       this.touches.set(e.pointerId, p(e.clientX, e.clientY))
     }
@@ -125,6 +129,7 @@ export class Controls {
       const prev = this.touches.get(e.pointerId)
       if (!prev) return
       const now = p(e.clientX, e.clientY)
+      if (tap && distance(tap, now) > 6) tap = undefined
       if (this.touches.size === 1) getMap().pan(now.x - prev.x, now.z - prev.z)
       else if (this.touches.size === 2) {
         const other = [...this.touches.values()].find((at) => at !== prev)!
@@ -137,6 +142,13 @@ export class Controls {
       }
       this.touches.set(e.pointerId, now)
       paint()
+    }
+    chart.onpointerup = (e) => {
+      if (!tap || !this.touches.has(e.pointerId)) return
+      tap = undefined
+      const b = chart.getBoundingClientRect()
+      const place = getMap().pinAt(e.clientX - b.left, e.clientY - b.top)
+      if (place) select(place)
     }
     chart.onlostpointercapture = (e) => this.touches.delete(e.pointerId)
   }

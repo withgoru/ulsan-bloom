@@ -1269,3 +1269,354 @@ main[data-screen='editor'] #toast {
   top: auto;
   bottom: 15%;
 }
+
+/* Wayfinding and the four interpretive signs. */
+#arrival {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#read-place {
+  border: 1px solid #ffffffb0;
+  color: #fffbee;
+  background: #124940f2;
+  box-shadow: 0 4px 12px #123e3647;
+  height: clamp(40px, 6.65vh, 58px);
+  gap: 0.67em;
+  padding: 0 1.2em;
+}
+#read-place svg {
+  color: #fbd292;
+}
+#read-place kbd {
+  display: grid;
+  place-items: center;
+  border: 1px solid #fef6da94;
+  height: 1.55em;
+  width: 1.55em;
+  font-size: 0.93em;
+  border-radius: 5px;
+}
+.touch #read-place kbd,
+#garden.elevated #pad {
+  display: none;
+}
+#garden:has(:is(#face, #discover, .camera-actions):not([hidden])) #read-place {
+  bottom: calc(var(--bottom) + 1.8vmin + clamp(49px, 9vh, 78px));
+}
+#routes {
+  gap: clamp(4px, 0.8vw, 13px);
+  padding: clamp(6px, 1.48vh, 18px) 1.55vw;
+  justify-content: center;
+  font-size: clamp(12px, 1.88vmin, 17px);
+  color: #295347;
+}
+#routes strong {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-right: 0.8vw;
+  white-space: nowrap;
+}
+#routes button {
+  background: #e6efe5;
+  padding: 0 0.93em;
+  border-radius: 99px;
+  gap: 0.41em;
+  height: clamp(36px, 5.54vh, 50px);
+  font-weight: 650;
+}
+#routes b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.54em;
+  height: 1.54em;
+  border-radius: 50%;
+  font-size: 0.87em;
+  color: white;
+  background: #2c7068;
+}
+#routes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+#routes button[aria-pressed='true'] b {
+  background: #ffdc92;
+  color: var(--ink);
+}
+#routes #destination {
+  background: #fce4df;
+  color: #983951;
+}
+#routes #destination:active {
+  transform: none;
+}
+#routes #destination[aria-pressed='true'] {
+  background: #aa3d58;
+  color: white;
+}
+#destination span {
+  color: inherit;
+  margin: 0;
+  font-weight: inherit;
+}
+#place-card {
+  width: min(91vw, 660px);
+  font-size: clamp(13px, 2.05vmin, 17px);
+  padding: clamp(17px, 3.52vmin, 34px);
+  line-height: 1.6;
+  overflow: auto;
+}
+#place-card small {
+  display: block;
+  font-weight: 670;
+  color: #4f785e;
+  margin-bottom: 0.23em;
+  letter-spacing: 0.02em;
+}
+#place-card h3 {
+  font-size: 1.18em;
+  letter-spacing: -0.05em;
+  word-break: keep-all;
+}
+#place-card article p {
+  margin-top: 0.65em;
+  color: #354d45;
+}
+#place-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 35vh;
+  object-fit: contain;
+  border-radius: 15px;
+  margin: 1.14em 0;
+  background: #e8efde;
+}
+#ascend {
+  margin-top: 1.13em;
+  font-size: 1em;
+  height: 2.95em;
+}
+@media (max-width: 1040px), (max-height: 600px) {
+  #routes strong {
+    display: none;
+  }
+  #routes button {
+    padding: 0 0.78em;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  #place-card[open] {
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    grid-template-rows: auto auto 1fr;
+    width: min(94vw, 850px);
+    max-height: 94dvh;
+    gap: 0.72em 1.3em;
+    padding: clamp(11px, 3.7vh, 22px) clamp(13px, 3.9vh, 22px);
+  }
+  #place-card header {
+    grid-column: 1/-1;
+  }
+  #place-picture {
+    margin: 0;
+    border-radius: 10px;
+  }
+  #place-card article {
+    grid-row: 2/4;
+    grid-column: 2;
+  }
+  #place-card article p {
+    line-height: 1.51;
+    margin-top: 0.42em;
+  }
+  #ascend {
+    margin-top: 0;
+    grid-column: 1;
+    padding: 0 0.5em;
+    font-size: clamp(11px, 2vw, 14px);
+  }
+  #place-card small {
+    margin: 0;
+  }
+}
+@media (max-width: 780px), (max-height: 350px) {
+  #routes button {
+    padding: 0 0.62em;
+    font-size: 11px;
+  }
+  #routes #destination span {
+    display: none;
+  }
+}
+@media (max-width: 565px) and (orientation: landscape) {
+  #routes {
+    overflow-x: auto;
+    justify-content: start;
+    touch-action: pan-x;
+  }
+  #routes button {
+    height: 33px;
+  }
+  #read-place,
+  #descend {
+    font-size: 12px;
+  }
+  #read-place kbd {
+    display: none;
+  }
+  #place-card[open] {
+    display: block;
+  }
+  #place-card header {
+    margin-bottom: 0.7em;
+  }
+  #place-picture {
+    width: 100%;
+    max-height: 29vh;
+    margin: 0 0 0.7em;
+  }
+  #ascend {
+    margin-top: 0.9em;
+    padding: 0 1em;
+    font-size: 13px;
+  }
+  .atlas {
+    height: 90vh;
+    width: 95vw;
+  }
+}
+
+@media (max-width: 450px) and (orientation: landscape) {
+  #routes {
+    padding-inline: 4px;
+    gap: 2px;
+    justify-content: safe center;
+  }
+  #routes button {
+    padding-inline: 0.38em;
+    gap: 0.24em;
+  }
+  #routes #destination svg {
+    display: none;
+  }
+}
+
+/* Change only the scenery, in place, so the same frame can be compared. */
+#app:not([data-screen='garden']) #choose-look {
+  display: none;
+}
+#choose-look {
+  transition: transform 0.18s ease;
+}
+#choose-look[aria-expanded='true'] {
+  background: #143e37;
+  color: #fff9e8;
+}
+#looks {
+  position: absolute;
+  right: 0;
+  top: calc(var(--control) + 10px);
+  background: #fffdf5;
+  box-shadow: 0 8px 28px #10292338;
+  border-radius: 18px;
+  padding: 9px;
+  min-width: clamp(180px, 24vmin, 230px);
+  font-size: clamp(14px, 1.8vmin, 17px);
+}
+#looks strong {
+  display: block;
+  font-size: 0.84em;
+  color: #63806f;
+  font-weight: 610;
+  margin: 0.43em 0.75em 0.62em;
+}
+#looks button {
+  display: flex;
+  width: 100%;
+  min-height: clamp(41px, 6vmin, 54px);
+  padding: 0.42em 0.8em;
+  font-weight: 650;
+  gap: 0.72em;
+  justify-content: flex-start;
+  border-radius: 11px;
+}
+#looks button:hover {
+  background: #f0f3e8;
+}
+#looks button[aria-pressed='true'] {
+  background: #e1efe2;
+}
+#looks button i {
+  width: 1.74em;
+  height: 1.74em;
+  box-shadow: 0 0 0 1px #24473518 inset;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #94dfff 38%, #a6d24c 39% 62%, #489951 63%);
+}
+#looks #look-film i {
+  background: linear-gradient(155deg, #acc6d8 38%, #526d57 39% 62%, #6e9692 63%);
+}
+#looks #look-ink i {
+  background: linear-gradient(155deg, #f0e2c9 38%, #95a998 39% 62%, #364f50 63%);
+}
+#looks kbd,
+#looks svg {
+  margin-left: auto;
+}
+#looks kbd {
+  font-size: 0.89em;
+  color: #6b7569;
+}
+#looks [aria-pressed='true'] kbd,
+#looks [aria-pressed='false'] svg,
+.touch #looks kbd {
+  display: none;
+}
+@media (max-width: 990px), (max-height: 590px) {
+  #choose-look span {
+    display: none;
+  }
+  #choose-look {
+    width: var(--control);
+    padding: 0;
+  }
+}
+@media (max-width: 770px) {
+  #guide span {
+    display: none;
+  }
+  #guide {
+    width: var(--control);
+    padding: 0;
+  }
+}
+@media (max-width: 505px) and (orientation: landscape) {
+  #app[data-screen='garden'] #mission {
+    left: calc(var(--left) + var(--control) + 5px);
+    transform: none;
+    font-size: 11px;
+  }
+  #app[data-screen='garden'] #utilities {
+    gap: 5px;
+  }
+  #app[data-screen='garden'] #utilities .glass {
+    width: 34px;
+    height: 34px;
+  }
+  #looks {
+    top: 39px;
+  }
+}
+@media (max-height: 350px) {
+  #looks {
+    top: calc(var(--control) + 4px);
+    padding: 6px;
+  }
+  #looks strong {
+    display: none;
+  }
+}

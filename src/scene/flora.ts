@@ -1,6 +1,6 @@
-import { CanvasTexture, DoubleSide, MeshBasicMaterial, SRGBColorSpace } from 'three'
+import { CanvasTexture, SRGBColorSpace } from 'three'
 import { dot, sheet, type Pen } from '../canvas.ts'
-import { random } from '../world.ts'
+import { clamp, random } from '../world.ts'
 import { tau } from './mesh.ts'
 
 function leaf(c: Pen, x: number, y: number, length: number, width: number, angle: number, tint: string) {
@@ -34,7 +34,44 @@ function blossom(c: Pen, r: number, petals: number, tone: string, rand: () => nu
   dot(c, -r * 0.12, -r * 0.12, r * 0.09, '#fff397')
 }
 
-export function foliage() {
+// Fine terminals leave sky between the leaves. A separate atlas changes the
+// silhouette of a crown without regenerating any of the world coordinates.
+function twigs(c: Pen, rand: () => number, kind: number) {
+  c.lineCap = 'round'
+  const roots = kind % 2 === 0 ? 5 : 7
+  for (let i = 0; i < roots; i++) {
+    const angle = (i / roots - 0.5) * 3 + rand() * 0.6
+    const x = 119 + Math.sin(angle) * 90,
+      y = 125 - Math.cos(angle) * 82 + rand() * 51
+    c.strokeStyle = '#958468'
+    c.lineWidth = 2.1
+    c.beginPath()
+    c.moveTo(127, 200)
+    c.quadraticCurveTo(105 + rand() * 46, 161, x, y)
+    c.stroke()
+    for (let j = 0; j < 25; j++) {
+      const q = rand(),
+        u = x * q + 128 * (1 - q) + rand() * 63 - 31,
+        v = y * q + 185 * (1 - q) + rand() * 65 - 39
+      const value = clamp(218 - v * 0.45 + rand() * 85, 108, 239)
+      for (let k = 0; k < 9; k++) {
+        const size = rand() * 11 + 8
+        const tint = Math.round(value + rand() * 19)
+        leaf(
+          c,
+          u + rand() * 24 - 12,
+          v + rand() * 15 - 7,
+          size,
+          rand() * 5 + 4,
+          rand() * tau,
+          'rgb(' + tint + ',' + tint + ',' + (tint - 14) + ')',
+        )
+      }
+    }
+  }
+}
+
+export function foliage(fine = false) {
   const c = sheet(1024),
     rand = random(3344)
   // 0-3 grass, 4-7 wildflowers, 8-11 canopies, 12-15 bamboo sprays.
@@ -44,15 +81,17 @@ export function foliage() {
     c.beginPath()
     c.rect(3, 3, 250, 250)
     c.clip()
-    if (i < 4) {
-      for (let j = 0; j < 26; j++) {
+    if (fine && i >= 8 && i < 12) {
+      twigs(c, rand, i)
+    } else if (i < 4) {
+      for (let j = 0; j < (fine ? 55 : 26); j++) {
         const x = 43 + rand() * 170
         leaf(
           c,
           x,
           264,
           48 + rand() * 183,
-          3 + rand() * 9,
+          fine ? 1.2 + rand() * 5 : 3 + rand() * 9,
           (x - 128) * 0.005 + rand() * 0.74 - 0.37,
           ['#74a632', '#b0ce47', '#bddb69', '#599533'][j % 4],
         )
@@ -84,7 +123,7 @@ export function foliage() {
         c.scale(1, 0.52 + rand() * 0.53)
         blossom(
           c,
-          21 + rand() * 16,
+          fine ? 11 + rand() * 14 : 21 + rand() * 16,
           i === 5 ? 12 : 8,
           ['#ff729d', '#fffde8', '#ffbe31', '#bd7cd8'][i - 4],
           rand,
@@ -122,7 +161,7 @@ export function foliage() {
             t * len,
             -173 * t + 109 * t * t,
             41 + rand() * 51,
-            8 + rand() * 11,
+            fine ? 4 + rand() * 8 : 8 + rand() * 11,
             j % 2 ? 0.75 + rand() * 0.7 : 1.85 + rand() * 0.9,
             ['#b6db5f', '#96c34a', '#76ad4b', '#d0e969'][j % 4],
           )
@@ -134,5 +173,5 @@ export function foliage() {
   }
   const map = new CanvasTexture(c.canvas)
   map.colorSpace = SRGBColorSpace
-  return new MeshBasicMaterial({ map, vertexColors: true, side: DoubleSide, alphaTest: 0.4 })
+  return map
 }

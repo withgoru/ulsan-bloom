@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="data:,">
     <title>나의 꽃을 찾아서 · 브라우저 검증 기록</title>
     <style>
       * {box-sizing:border-box}
@@ -13,7 +14,7 @@
       p {max-width:65em; margin:.4em 0 1.2em; color:#475d53}
       b {color:#a23353}
       nav {display:flex; gap:12px 22px; flex-wrap:wrap; margin:1em 0 0}
-      nav a {color:#0f6548; font-weight:650; text-underline-offset:.28em}
+      nav a, p a {color:#0f6548; font-weight:650; text-underline-offset:.28em}
       section {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
       figure {margin:0}
       figcaption {padding:.45em 0 .7em; font-size:.95rem}
@@ -22,29 +23,126 @@
       .wide {grid-column:1/-1}
       .wide img, #files img {aspect-ratio:auto}
       a:focus-visible {outline:4px solid #d84c63; outline-offset:3px}
-      @media(max-width:740px) {section{grid-template-columns:1fr}header{padding-top:34px}}
+      .triptych{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+      .triptych figcaption{font-weight:630}
+      .triptych img{transition:transform .2s ease}
+      .triptych a:hover img{transform:scale(1.024)}
+      .triptych + p{margin-bottom:2.2em}
+      main h2 {scroll-margin-block:16px}
+      @media(max-width:740px) {section,.triptych{grid-template-columns:1fr}header{padding-top:34px}}
     </style>
   </head>
   <body>
     <header>
       <b>태화강국가정원 · 2026년 12월 15일</b>
       <h1>나의 꽃을 찾아서</h1>
-      <p>Debian 13의 Chromium 156에서 정적 빌드를 실행했습니다. 각 이미지를 누르면 원본 크기로 열립니다. 터치 동작은 데스크톱 브라우저에서 에뮬레이션했습니다. 모바일 실기기와 공개 배포 환경은 미검증입니다.</p>
-      <nav><a href="#files">다운로드한 JPG</a><a href="#desktop">PC 산책</a><a href="#touch">터치 조작</a><a href="#sites">아홉 식재 지점</a></nav>
+      <p>Debian 13의 Chromium 156에서 정적 빌드로 산책하고 JPG를 저장했습니다. 아래에서 화풍을 비교하거나 검증 화면을 원본 크기로 열 수 있습니다. 터치 동작은 데스크톱 브라우저에서 에뮬레이션했습니다. 모바일 실기기와 공개 배포 환경은 미검증입니다.</p>
+      <nav><a href="./looks/">화풍 3종 비교 ↗</a><a href="#landmarks">관람시설과 안내판</a><a href="#arrival">꽃의 첫 반응</a><a href="#files">다운로드한 JPG</a><a href="#desktop">PC 산책</a><a href="#touch">터치 조작</a><a href="#sites">아홉 식재 지점</a></nav>
     </header>
     <main>
+      <h2>같은 정원, 세 가지 화풍</h2>
+      <p>세 장 모두 십리대밭교를 바라보는 같은 구도입니다. <a href="./looks/">비교 화면</a>에서 대숲이나 만회정으로 장소를 바꾸고 가운데 선을 밀어 보세요.</p>
+      <section class="triptych">
+        <figure>
+          <a href="./looks/#arch"><img src="looks/arch-plain.webp" alt="1 · 햇살 정원" loading="lazy"></a>
+          <figcaption>1 · 햇살 정원</figcaption>
+        </figure>
+        <figure>
+          <a href="./looks/#arch"><img src="looks/arch-film.webp" alt="2 · 강변 필름" loading="lazy"></a>
+          <figcaption>2 · 강변 필름</figcaption>
+        </figure>
+        <figure>
+          <a href="./looks/#arch"><img src="looks/arch-ink.webp" alt="3 · 수묵 담채" loading="lazy"></a>
+          <figcaption>3 · 수묵 담채</figcaption>
+        </figure>
+      </section>
+      <p>비교용 사진은 3D 정원에서 카메라의 위치와 방향, 물결 시각을 고정해 촬영했습니다. 아래 산책과 촬영 기록은 브라우저에서 버튼과 키, 터치로 조작한 화면입니다.</p>
+      <h2 id="arrival">꽃이 처음 반기는 순간</h2>
+      <p>꽃이 가까이 보일 때 빛이 퍼집니다. 접근과 발견 기록은 따로 저장합니다. 새로고침 뒤에는 효과가 반복되지 않았고, 꽃송이를 눌러 발견한 다음 같은 자리에서 화풍을 바꿔 촬영했습니다.</p>
+      <section>
+        <figure>
+          <a href="15-arrival.jpg"><img src="15-arrival.jpg" alt="처음 가까워진 꽃송이 위의 빛과 작은 별" loading="lazy"></a>
+          <figcaption>처음 가까워진 꽃송이 위의 빛과 작은 별</figcaption>
+        </figure>
+        <figure>
+          <a href="16-palette.jpg"><img src="16-palette.jpg" alt="오른쪽 위 팔레트에서 강변 필름 선택" loading="lazy"></a>
+          <figcaption>오른쪽 위 팔레트에서 강변 필름 선택</figcaption>
+        </figure>
+      </section>
       <h2>직접 저장한 기념사진</h2>
-      <p>두 번의 촬영 시험에서 식재 추첨 한 번을 고정해 같은 지점으로 걸어갔습니다. 왼쪽 아래에는 직접 그린 원본, 오른쪽 아래에는 십리대숲의 꽃 좌표 X 260.0, Z 124.2가 보입니다. 촬영자 위치는 약 X 262.59, Z 125.21입니다.</p>
+      <p>PC와 터치 산책에서 식재 추첨 한 번을 고정해 같은 지점으로 걸어갔습니다. PC에서는 화풍 세 가지로, 터치에서는 기본 화풍으로 저장했습니다. 왼쪽 아래에는 직접 그린 원본, 오른쪽 아래에는 십리대숲의 꽃 좌표 X 260.0, Z 124.2가 보입니다. 촬영자 위치는 약 X 262.59, Z 125.21입니다.</p>
       <section id="files">
         <figure>
-          <a href="taehwa-bloom.jpg"><img src="taehwa-bloom.jpg" alt="마우스로 그린 여섯 잎 꽃 · 1600×1128" loading="lazy"></a>
-          <figcaption>마우스로 그린 여섯 잎 꽃 · 1600×1128</figcaption>
+          <a href="taehwa-bloom.jpg"><img src="taehwa-bloom.jpg" alt="햇살 정원 · 마우스로 그린 여섯 장의 꽃잎 · 1600×1128" loading="lazy"></a>
+          <figcaption>햇살 정원 · 마우스로 그린 여섯 장의 꽃잎 · 1600×1128</figcaption>
         </figure>
         <figure>
           <a href="taehwa-touch.jpg"><img src="taehwa-touch.jpg" alt="터치로 그린 파란 꽃 · 1600×967" loading="lazy"></a>
           <figcaption>터치로 그린 파란 꽃 · 1600×967</figcaption>
         </figure>
-
+        <figure>
+          <a href="taehwa-film.jpg"><img src="taehwa-film.jpg" alt="강변 필름 · 같은 그림과 좌표로 저장 · 1600×1128" loading="lazy"></a>
+          <figcaption>강변 필름 · 같은 그림과 좌표로 저장 · 1600×1128</figcaption>
+        </figure>
+        <figure>
+          <a href="taehwa-ink.jpg"><img src="taehwa-ink.jpg" alt="수묵 담채 · 꽃송이의 원래 색을 유지 · 1600×1128" loading="lazy"></a>
+          <figcaption>수묵 담채 · 꽃송이의 원래 색을 유지 · 1600×1128</figcaption>
+        </figure>
+      </section>
+      <h2 id="landmarks">걸어서 만난 네 관람시설</h2>
+      <p>PC에서 산책을 시작한 뒤 마우스로 시선을 돌리고 W 키를 눌러 네 안내판을 순서대로 찾았습니다. 시험용 시계로 입력 시간을 조절했습니다. 안내판 앞 장면과 안내판을 열었을 때의 화면을 한 쌍씩 실었습니다.</p>
+      <section>
+        <figure>
+          <a href="arch-board.jpg"><img src="arch-board.jpg" alt="십리대밭교 · 입구에서 안내판 클릭" loading="lazy"></a>
+          <figcaption>십리대밭교 · 입구에서 안내판 클릭</figcaption>
+        </figure>
+        <figure>
+          <a href="arch-card.jpg"><img src="arch-card.jpg" alt="십리대밭교 · 고래와 백로를 형상화한 아치" loading="lazy"></a>
+          <figcaption>십리대밭교 · 고래와 백로를 형상화한 아치</figcaption>
+        </figure>
+        <figure>
+          <a href="pavilion-board.jpg"><img src="pavilion-board.jpg" alt="만회정 · 계단 앞에서 E 키" loading="lazy"></a>
+          <figcaption>만회정 · 계단 앞에서 E 키</figcaption>
+        </figure>
+        <figure>
+          <a href="pavilion-card.jpg"><img src="pavilion-card.jpg" alt="만회정 · 오산 자락 정자의 유래" loading="lazy"></a>
+          <figcaption>만회정 · 오산 자락 정자의 유래</figcaption>
+        </figure>
+        <figure>
+          <a href="milky-board.jpg"><img src="milky-board.jpg" alt="은하수 다리 · 다리 앞에서 안내판 버튼" loading="lazy"></a>
+          <figcaption>은하수 다리 · 다리 앞에서 안내판 버튼</figcaption>
+        </figure>
+        <figure>
+          <a href="milky-card.jpg"><img src="milky-card.jpg" alt="은하수 다리 · 국가정원교 아래의 유리 바닥" loading="lazy"></a>
+          <figcaption>은하수 다리 · 국가정원교 아래의 유리 바닥</figcaption>
+        </figure>
+        <figure>
+          <a href="tower-board.jpg"><img src="tower-board.jpg" alt="태화강 전망대 · 남쪽 강변에서 안내판 클릭" loading="lazy"></a>
+          <figcaption>태화강 전망대 · 남쪽 강변에서 안내판 클릭</figcaption>
+        </figure>
+        <figure>
+          <a href="tower-card.jpg"><img src="tower-card.jpg" alt="태화강 전망대 · 옛 취수탑의 역사와 옥상 시점 선택" loading="lazy"></a>
+          <figcaption>태화강 전망대 · 옛 취수탑의 역사와 옥상 시점 선택</figcaption>
+        </figure>
+      </section>
+      <p>전체 지도에서 목적지를 바꾸면 찾고 있는 꽃의 위치는 그대로 남습니다. 전망대에서 둘러본 뒤 다시 내려왔을 때도 안내판 앞 시점이 유지됐습니다.</p>
+      <section>
+        <figure>
+          <a href="17-route.jpg"><img src="17-route.jpg" alt="태화강 전망대로 가는 초록 점선과 분홍색 내 꽃" loading="lazy"></a>
+          <figcaption>태화강 전망대로 가는 초록 점선과 분홍색 내 꽃</figcaption>
+        </figure>
+        <figure>
+          <a href="18-terrace.jpg"><img src="18-terrace.jpg" alt="옥상에서 강 건너 십리대숲을 바라본 모습" loading="lazy"></a>
+          <figcaption>옥상에서 강 건너 십리대숲을 바라본 모습</figcaption>
+        </figure>
+        <figure>
+          <a href="19-porch.jpg"><img src="19-porch.jpg" alt="돌계단으로 올라간 만회정의 마루" loading="lazy"></a>
+          <figcaption>돌계단으로 올라간 만회정의 마루</figcaption>
+        </figure>
+        <figure>
+          <a href="looks/milky-film.webp"><img src="looks/milky-film.webp" alt="은하수 다리의 강화유리와 난간 · 비교용 고정 시점" loading="lazy"></a>
+          <figcaption>은하수 다리의 강화유리와 난간 · 비교용 고정 시점</figcaption>
+        </figure>
       </section>
       <h2 id="desktop">키보드와 마우스로 걷기</h2>
       <p>1280×720 가로 창에서 꽃을 그리고 지도를 열었습니다. 새로고침 후 실개천을 건너 서쪽으로 돌아서서 꽃송이를 눌러 발견했습니다.</p>
@@ -77,7 +175,6 @@
           <a href="07-preview.jpg"><img src="07-preview.jpg" alt="07  ·  촬영 후 저장하거나 다시 찍기" loading="lazy"></a>
           <figcaption>07  ·  촬영 후 저장하거나 다시 찍기</figcaption>
         </figure>
-
       </section>
       <h2 id="touch">두 손가락 조작과 화면 회전</h2>
       <p>844×390과 390×844를 오갔습니다. 첫 산책에서는 무작위로 심은 꽃과 산책 위치를 복원했습니다. 두 번째 산책에서는 패드로 십리대숲까지 걸어가 촬영하고, 미리보기에서 화면을 돌렸다 돌아와 JPG를 저장했습니다.</p>
@@ -110,7 +207,18 @@
           <a href="14-touch-preview.jpg"><img src="14-touch-preview.jpg" alt="14  ·  회전 후 같은 사진 미리보기" loading="lazy"></a>
           <figcaption>14  ·  회전 후 같은 사진 미리보기</figcaption>
         </figure>
-
+      </section>
+      <h2>작은 화면에서 전망대 둘러보기</h2>
+      <p>이 시험에서는 전체 지도의 번호를 터치한 뒤, 별도로 전망대 앞 위치를 복원해 조작을 확인했습니다. 안내판을 터치하고 390×844 세로로 돌렸다가 568×320 가로로 돌아왔습니다. 옥상에서 화풍을 바꿔 본 뒤 내려왔습니다.</p>
+      <section>
+        <figure>
+          <a href="20-touch-card.jpg"><img src="20-touch-card.jpg" alt="강변 필름 · 작은 가로 창에서 읽은 전망대 설명" loading="lazy"></a>
+          <figcaption>강변 필름 · 작은 가로 창에서 읽은 전망대 설명</figcaption>
+        </figure>
+        <figure>
+          <a href="21-touch-terrace.jpg"><img src="21-touch-terrace.jpg" alt="수묵 담채 · 옥상에서 화풍 바꾸기" loading="lazy"></a>
+          <figcaption>수묵 담채 · 옥상에서 화풍 바꾸기</figcaption>
+        </figure>
       </section>
       <h2 id="sites">아홉 곳의 접근 시야</h2>
       <p>이 비교에서는 각 경로에서 꽃과 약 2.4~3.8 가상 단위 떨어진 지점에 시험용 카메라를 놓고, 동일한 기준 꽃이 보이는지 확인했습니다. 위 두 산책의 입력 시험과 별도로 촬영한 화면입니다.</p>

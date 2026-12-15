@@ -19,7 +19,8 @@ import {
   type Point,
   type Pose,
 } from './world.ts'
-import { trees } from './walk.ts'
+import { trailTo, trees } from './walk.ts'
+import { places, type Place } from './places.ts'
 import { dot, fitCanvas, flowerIcon, sheet, trace, type Pen } from './canvas.ts'
 
 const margin = 72
@@ -142,9 +143,28 @@ export class GardenMap {
   private route: (from: Point) => Path
   private flower: Point
 
-  constructor(flower: Point, route: (from: Point) => Path) {
+  target?: Place
+  private pins: { point: Point; place: Place }[] = []
+  constructor(flower: Point) {
     this.flower = flower
-    this.route = route
+    this.route = trailTo(flower)
+  }
+  select(place?: Place) {
+    this.target = place
+    this.route = trailTo(place?.approach ?? this.flower)
+    this.reset()
+  }
+  pinAt(x: number, y: number) {
+    let nearest: Place | undefined
+    let limit = 17
+    for (const { point, place } of this.pins) {
+      const d = Math.hypot(point.x - x, point.z - y)
+      if (d < limit) {
+        limit = d
+        nearest = place
+      }
+    }
+    return nearest
   }
 
   reset() {
@@ -166,7 +186,7 @@ export class GardenMap {
     this.focus.z = clamp(this.focus.z - dy / this.scale, rz, bounds.height - rz)
   }
 
-  paint(el: HTMLCanvasElement, player: Pose, mini: boolean) {
+  paint(el: HTMLCanvasElement, player: Pose, mini: boolean, walkFrom: Point = player) {
     const { c, w, h } = fitCanvas(el)
     if (w < 1 || h < 1) return
     const focus = mini ? player : this.focus
@@ -178,11 +198,12 @@ export class GardenMap {
     c.fillRect(0, 0, w, h)
     c.drawImage(this.art, origin.x, origin.z, artWidth * scale, artHeight * scale)
     c.lineJoin = c.lineCap = 'round'
-    const route = this.route(player)
+    // At the lookout the player marker is upstairs but the trail starts at the entrance.
+    const route = this.route(walkFrom)
     if (route.points.length > 1) {
       trace(c, route.points.map(map))
       c.lineWidth = mini ? 2.7 : 3.4
-      c.strokeStyle = '#c5405a'
+      c.strokeStyle = this.target ? '#085747' : '#c5405a'
       c.setLineDash([0.2, mini ? 5 : 6])
       c.stroke()
       c.setLineDash([])
@@ -190,8 +211,81 @@ export class GardenMap {
     const here = map(player),
       flower = map(this.flower)
     const size = mini ? clamp(w / 12, 9, 14) : clamp(w / 74, 11, 18)
+    const clip = (pt: Point, radius: number) => {
+      const d = distance(here, pt)
+      if (d <= radius) return pt
+      return p(here.x + ((pt.x - here.x) * radius) / d, here.z + ((pt.z - here.z) * radius) / d)
+    }
+    if (mini) Object.assign(flower, clip(flower, w / 2 - size * 1.45))
+    // Reserve the flower's drawn position before placing the landmark pins.
+    // When the two overlap, move it outward along the actual bearing and
+    // connect it to the true point. At the map edge use the nearest free side.
+    let blossom = flower
+    if (distance(here, flower) < size * 2.6) {
+      const direction = Math.atan2(flower.z - here.z, flower.x - here.x)
+      const r = size * 2.6,
+        margin = size * 1.28
+      for (const turn of [0, 1, -1, 2, -2, 3, -3, 4]) {
+        const angle = direction + (turn * Math.PI) / 4
+        const x = here.x + r * Math.cos(angle),
+          z = here.z + r * Math.sin(angle)
+        if (x >= margin && z >= margin && x < w - margin && z < h - margin) {
+          blossom = p(x, z)
+          break
+        }
+      }
+    }
+    const radius = mini ? size * 0.86 : clamp(size * 0.92, 10, 15)
+    const boxes: number[][] = [
+      [here.x, here.z, size * 1.18],
+      [blossom.x, blossom.z, size * 1.2],
+    ]
+    if (!mini) this.pins = []
+    for (const [i, place] of places.entries()) {
+      const active = this.target === place
+      if (mini && !active) continue
+      const anchor = map(mini ? place.board : place.center)
+      if (!mini && (anchor.x < 0 || anchor.z < 0 || anchor.x > w || anchor.z > h)) continue
+      const base = mini ? clip(anchor, w / 2 - radius * 1.6) : anchor
+      const d = radius + size * 1.3 + 4
+      // Avoid covering the flower, player and nearby landmarks. When a marker
+      // is nudged aside its leader still terminates at the original location.
+      const offsets = [
+        [0, 0],
+        [0, -d],
+        [-d, 0],
+        [d, 0],
+        [0, d],
+        [-d, -d],
+        [d, -d],
+        [-d, d],
+        [d, d],
+      ]
+      const pt =
+        offsets
+          .map(([dx, dy]) => p(base.x + dx, base.z + dy))
+          .find((q) => {
+            if (mini && distance(q, here) > w / 2 - radius - 2) return false
+            if (!mini && (q.x < radius || q.x > w - radius || q.z < radius || q.z > h - radius)) return false
+            return !boxes.some(([x, y, s]) => Math.hypot(q.x - x, q.z - y) < radius + s + 2)
+          }) ?? base
+      boxes.push([pt.x, pt.z, radius])
+      if (!mini) this.pins.push({ point: pt, place })
+      if (distance(base, pt) > 1) {
+        trace(c, [base, pt])
+        c.lineWidth = 2
+        c.strokeStyle = '#155d51'
+        c.stroke()
+      }
+      dot(c, pt.x, pt.z, radius + 2, active ? '#ffc565' : '#fffdf3')
+      dot(c, pt.x, pt.z, radius, active ? '#113c33' : '#2c7068')
+      c.font = '750 ' + radius * 1.23 + 'px GardenSans'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillStyle = active ? '#ffe5a8' : 'white'
+      c.fillText(String(i + 1), pt.x, pt.z - 0.47)
+    }
     if (!mini) {
-      const boxes: number[][] = []
       for (const label of labels) {
         const { x, z } = map(label)
         const fs = clamp(scale * 4.35, 11, 16) + (label.major ? 3 : 0)
@@ -205,7 +299,7 @@ export class GardenMap {
           .find((y) => {
             if (y < 9 || y > h - 9 || x < half || x > w - half) return false
             if (
-              [here, flower].some(
+              [here, blossom].some(
                 (pt) => Math.abs(x - pt.x) < half + size && Math.abs(y - pt.z) < size + fs * 0.75,
               )
             )
@@ -220,24 +314,17 @@ export class GardenMap {
         c.fillStyle = label.text === '태화강' ? '#176084' : '#174f3b'
         c.fillText(label.text, x, y)
       }
-    } else {
-      const d = distance(here, flower)
-      const r = w / 2 - size * 1.45
-      if (d > r) {
-        flower.x = here.x + ((flower.x - here.x) * r) / d
-        flower.z = here.z + ((flower.z - here.z) * r) / d
-      }
+    }
+    if (blossom !== flower) {
+      trace(c, [flower, blossom])
+      c.strokeStyle = '#fff'
+      c.lineWidth = 3
+      c.stroke()
+      c.strokeStyle = '#c5405a'
+      c.lineWidth = 1.4
+      c.stroke()
     }
     marker(c, here, size, player.yaw)
-    if (distance(here, flower) < size * 1.85) {
-      // At the flower, retain both symbols without changing the indicated anchor.
-      const x = flower.x + size * 1.5,
-        y = flower.z - size * 1.8
-      trace(c, [flower, p(x, y)])
-      c.strokeStyle = '#fff'
-      c.lineWidth = 2
-      c.stroke()
-      marker(c, p(x, y), size)
-    } else marker(c, flower, size)
+    marker(c, blossom, size)
   }
 }

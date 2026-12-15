@@ -1,3 +1,7 @@
+import { looks, initialLook, type Look } from './looks.ts'
+import { Arrival } from './arrival.ts'
+import { drawPlace } from './elevations.ts'
+import { places, type Place } from './places.ts'
 import { Controls } from './controls.ts'
 import { imageFrom, trim } from './drawing.ts'
 import { icon, mountIcons } from './icons.ts'
@@ -7,7 +11,7 @@ import type { Garden } from './scene/index.ts'
 import { Sound } from './sound.ts'
 import { gardenRecord, validLocation, validPose, type Bloom } from './storage.ts'
 import { $, button, confirmDialog, editor, petals, toast } from './ui.ts'
-import { canWalk, passable, trailTo } from './walk.ts'
+import { canWalk, passable, nearbyPlace } from './walk.ts'
 import { bearing, distance, district, sites, start, version, type Pose } from './world.ts'
 
 mountIcons()
@@ -15,11 +19,17 @@ petals()
 const app = $('app'),
   view = $<HTMLCanvasElement>('view')
 const help = $<HTMLDialogElement>('help')
+const placeCard = $<HTMLDialogElement>('place-card')
+const arrival = new Arrival($<HTMLCanvasElement>('arrival'))
+let lookoutPose: Pose | undefined
+const cameraPose = () => lookoutPose ?? bloom!.pose
 const mini = $<HTMLCanvasElement>('mini'),
   chart = $<HTMLCanvasElement>('chart')
 const actions = document.querySelector<HTMLElement>('.camera-actions')!
 const drawing = editor()
 const sound = new Sound()
+let look = initialLook()
+const choices = Object.keys(looks) as Look[]
 const orientation = matchMedia('(max-aspect-ratio:1/1)')
 let screen: 'home' | 'editor' | 'garden' = 'home'
 let bloom: Bloom | undefined
@@ -41,10 +51,15 @@ let saveTimer = 0,
   changes = false
 const landscape = () => !orientation.matches
 const unblocked = () =>
-  landscape() && !busy && !help.open && !$<HTMLDialogElement>('confirm').open && !document.hidden
+  landscape() &&
+  !busy &&
+  !placeCard.open &&
+  !help.open &&
+  !$<HTMLDialogElement>('confirm').open &&
+  !document.hidden
 const walking = () =>
   unblocked() && screen === 'garden' && !lost && Boolean($('map').hidden && $('preview').hidden)
-const controls = new Controls(walking, () => bloom!.pose, selectFlower)
+const controls = new Controls(walking, cameraPose, selectObject)
 const touch = () => navigator.maxTouchPoints > 0 || matchMedia('(any-pointer:coarse)').matches
 // Consume only direct manipulation gestures. Otherwise a fast completed stroke
 // may be treated as a fling, suppressing the very next palette or action tap.
@@ -61,6 +76,7 @@ app.addEventListener(
 )
 
 function stop() {
+  closeLooks()
   controls.stop()
   drawing.stop()
   lastFrame = 0
@@ -218,14 +234,20 @@ async function enter(next = bloom!, cut?: HTMLCanvasElement) {
     }
     const [{ Garden }] = await Promise.all([import('./scene/index.ts'), document.fonts.ready])
     scene ??= new Garden(view)
-    const map = new GardenMap(next.site, trailTo(next.site))
+    scene.setLook(look)
+    const map = new GardenMap(next.site)
     scene.plant(next.site, art)
     maps = map
+    updateDestinations()
+    arrival.end()
+    setLookout(false)
     image = art
     bloom = next
     $<HTMLImageElement>('portrait').src = image.toDataURL()
     $('site').textContent = bloom.site.name
-    $('destination').textContent = '내 꽃  ·  ' + bloom.site.name
+    const targetName = document.createElement('span')
+    targetName.textContent = ' · ' + bloom.site.name
+    button('destination').replaceChildren(icon('flower'), '내 꽃', targetName)
     $('mission-title').textContent = bloom.found ? '내 꽃을 찾았어요' : '내 꽃을 찾아보세요'
     $('face').hidden = $('discover').hidden = actions.hidden = true
     markScreen('walk')
@@ -264,6 +286,8 @@ function showTips() {
 }
 button('return').onclick = () => {
   markScreen('home')
+  arrival.end()
+  setLookout(false)
   void save()
   resetHome()
 }
@@ -272,13 +296,37 @@ function nearby() {
   return distance(bloom!.site, bloom!.pose) <= 4.6 && passable(bloom!.pose, bloom!.site)
 }
 function hud() {
-  const { pose, found } = bloom!
-  maps.paint(mini, pose, true)
+  const { found } = bloom!
+  const pose = cameraPose()
+  maps.paint(mini, pose, true, bloom!.pose)
+  if (lookoutPose) {
+    $('district').textContent = '태화강 전망대 옥상'
+    $('mission-title').textContent = '강 건너 십리대숲'
+    $('site').textContent = '화면을 밀어 둘러보세요'
+    $('read-place').hidden = $('discover').hidden = $('face').hidden = actions.hidden = true
+    return
+  }
+  const place = nearbyPlace(pose)
+  $('read-place').hidden = !place
+  if (place) $('read-title').textContent = place.name + ' 안내판'
   $('district').textContent = district(pose)
   const near = nearby()
   $('discover').hidden = found || !near || !scene!.projection().visible
   $('face').hidden = found || !near || !$('discover').hidden
   actions.hidden = !found || !near
+  if (!found && !bloom!.greeted && !$('discover').hidden) {
+    bloom!.greeted = true
+    arrival.begin()
+    sound.arrival()
+    void save()
+  }
+  if (!near) arrival.end()
+  $('site').textContent = bloom!.site.name
+  if (maps.target && (!near || maps.target === place)) {
+    $('site').textContent = '내 꽃 · ' + bloom!.site.name
+    $('mission-title').textContent = maps.target.name + (place === maps.target ? ' 도착' : ' 가는 길')
+    return
+  }
   $('mission-title').textContent = near
     ? found
       ? '기념사진을 남겨보세요'
@@ -297,11 +345,12 @@ function tick(t: number) {
   if (!walking()) return
   const dt = lastFrame ? (t - lastFrame) / 1000 : 0
   lastFrame = t
-  const { pose, site } = bloom!
+  const { site } = bloom!
+  const pose = cameraPose()
   const x = pose.x,
     z = pose.z
-  controls.update(pose, dt)
-  if (distance(site, pose) < 1.46) {
+  controls.update(pose, dt, Boolean(lookoutPose))
+  if (!lookoutPose && distance(site, pose) < 1.46) {
     // Keep the head in view even if the player walks directly at the flower.
     const angle = bearing(site, pose)
     pose.x = site.x + Math.sin(angle) * 1.46
@@ -319,20 +368,27 @@ function tick(t: number) {
   const lowPower = slowFrames >= 2
   if (moved) {
     settling = lowPower && rendered !== undefined
-    scene!.render(pose, t, settling)
+    scene!.render(pose, t, settling, Boolean(lookoutPose))
     lastWater = t
-    if (rendered) scheduleSave()
+    if (rendered && !lookoutPose) scheduleSave()
     rendered = { ...pose }
     hud()
   } else if ((settling && t - lastWater > 170) || (!lowPower && t - lastWater > 90)) {
-    scene!.render(pose, t)
+    scene!.render(pose, t, false, Boolean(lookoutPose))
     lastWater = t
     settling = false
   }
+  if (!lookoutPose && !$('arrival').hidden) arrival.paint(dt, scene!.projection())
   run()
 }
 
-function selectFlower(x: number, y: number) {
+function selectObject(x: number, y: number) {
+  if (lookoutPose) return
+  const sign = scene!.signAt(x, y)
+  if (sign) {
+    if (sign !== nearbyPlace(bloom!.pose)) return toast('안내판 가까이 다가가 보세요.')
+    return readPlace()
+  }
   const target = scene!.projection()
   if (!target.visible || Math.hypot(x - target.x, y - target.y) > Math.max(34, target.radius * 1.15)) return
   if (!nearby()) return toast('꽃 가까이 다가가 보세요.')
@@ -340,6 +396,7 @@ function selectFlower(x: number, y: number) {
 }
 function discover() {
   if (!walking() || !nearby() || !scene!.projection().visible) return
+  arrival.end()
   bloom!.found = true
   sound.chime()
   void save()
@@ -396,10 +453,67 @@ button('again').onclick = () => {
   app.classList.remove('modal')
   run()
 }
-function paintMap() {
-  maps.paint(chart, bloom!.pose, false)
+function readPlace() {
+  if (!walking() || lookoutPose) return
+  const place = nearbyPlace(bloom!.pose)
+  if (!place) return
+  stop()
+  $('place-area').textContent = '0' + (places.indexOf(place) + 1) + '  ·  ' + place.area
+  $('place-name').textContent = place.name
+  $('place-feature').textContent = place.feature
+  $('place-story').textContent = place.story
+  $('place-detail').textContent = place.detail
+  $('ascend').hidden = place.id !== 'tower'
+  const c = $<HTMLCanvasElement>('place-picture').getContext('2d')!
+  c.setTransform(2, 0, 0, 2, 0, 0)
+  drawPlace(c, place.id)
+  placeCard.showModal()
+  placeCard.scrollTop = 0
 }
-controls.setupMap(() => maps, paintMap)
+function setLookout(elevated: boolean) {
+  controls.stop()
+  lookoutPose = elevated ? scene!.terracePose() : undefined
+  $('descend').hidden = !elevated
+  if (elevated) $('read-place').hidden = true
+  $('garden').classList.toggle('elevated', elevated)
+  rendered = undefined
+}
+button('read-place').onclick = readPlace
+button('close-place').onclick = () => placeCard.close()
+placeCard.onclose = run
+button('ascend').onclick = () => {
+  placeCard.close()
+  setLookout(true)
+  // The close event is dispatched in a later frame. Start the new view now.
+  run()
+}
+button('descend').onclick = () => setLookout(false)
+function paintMap() {
+  maps.paint(chart, cameraPose(), false, bloom!.pose)
+}
+function updateDestinations() {
+  button('destination').setAttribute('aria-pressed', String(!maps.target))
+  for (const place of places) {
+    button('route-' + place.id).setAttribute('aria-pressed', String(maps.target === place))
+  }
+}
+function chooseRoute(place?: Place) {
+  maps.select(place)
+  updateDestinations()
+  paintMap()
+  rendered = undefined
+}
+button('destination').onclick = () => chooseRoute()
+for (const [i, place] of places.entries()) {
+  const target = document.createElement('button')
+  target.id = 'route-' + place.id
+  const number = document.createElement('b')
+  number.textContent = String(i + 1)
+  target.append(number, place.name)
+  target.onclick = () => chooseRoute(place)
+  $('routes').append(target)
+}
+controls.setupMap(() => maps, paintMap, chooseRoute)
 button('open-map').onclick = () => {
   if (!walking()) return
   stop()
@@ -416,6 +530,58 @@ button('close-map').onclick = () => {
   stop()
   run()
 }
+function closeLooks() {
+  $('looks').hidden = true
+  button('choose-look').setAttribute('aria-expanded', 'false')
+}
+function lookLabel() {
+  $('look-name').textContent = looks[look]
+  button('choose-look').title = '화풍 바꾸기 · ' + looks[look]
+  for (const id of choices) button('look-' + id).setAttribute('aria-pressed', String(id === look))
+}
+function changeLook(next: Look) {
+  if (!walking() || next === look) return
+  controls.stop()
+  look = next
+  scene!.setLook(look)
+  rendered = undefined
+  lookLabel()
+  try {
+    localStorage.setItem('garden-look', look)
+    const url = new URL(location.href)
+    if (url.searchParams.has('look')) {
+      url.searchParams.set('look', look)
+      history.replaceState(null, '', url)
+    }
+  } catch {
+    /* Per-session choices remain available. */
+  }
+}
+for (const [i, name] of choices.entries()) {
+  const choice = document.createElement('button')
+  choice.id = 'look-' + name
+  const key = document.createElement('kbd')
+  key.textContent = String(i + 1)
+  choice.append(document.createElement('i'), looks[name], key, icon('check'))
+  choice.setAttribute('aria-label', looks[name])
+  choice.onclick = () => changeLook(name)
+  $('looks').append(choice)
+}
+lookLabel()
+button('choose-look').onclick = () => {
+  if (!walking()) return
+  if (!$('looks').hidden) return closeLooks()
+  controls.stop()
+  $('looks').hidden = false
+  button('choose-look').setAttribute('aria-expanded', 'true')
+}
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (!(e.target as Element).closest('#looks,#choose-look')) closeLooks()
+  },
+  { capture: true },
+)
 button('guide').onclick = () => {
   stop()
   help.showModal()
@@ -436,10 +602,21 @@ button('sound').onclick = () => {
 }
 window.addEventListener('keydown', (e) => {
   if (!unblocked()) return
+  if (walking() && !e.repeat && !e.metaKey && !e.altKey && !e.ctrlKey && /^Digit[123]$/.test(e.code)) {
+    changeLook(choices[Number(e.code.slice(-1)) - 1])
+    return
+  }
   if (e.code === 'Escape') {
+    if (!$('looks').hidden) {
+      closeLooks()
+      button('choose-look').focus()
+      return
+    }
     if (!$('map').hidden) button('close-map').click()
     else if (!$('preview').hidden) button('again').click()
+    else if (lookoutPose) setLookout(false)
   }
+  if (e.code === 'KeyE' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) readPlace()
   if (screen === 'editor' && e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault()
     drawing.undo(e.shiftKey)

@@ -94,7 +94,7 @@ export function createBloom(at: Point, art: HTMLCanvasElement) {
   contact.position.y = 0.017
   group.add(contact, plant.build(new MeshBasicMaterial({ vertexColors: true, side: DoubleSide })), top)
   rootBed(group)
-  return group
+  return { group, top }
 }
 
 function rootBed(group: Group) {

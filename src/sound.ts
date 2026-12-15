@@ -19,6 +19,10 @@ export class Sound {
     voice.start(t)
     voice.stop(t + duration + 0.01)
   }
+  arrival() {
+    this.note(880, 0.86, 0.039, 0)
+    this.note(1318.5, 1.02, 0.029, 0.14)
+  }
   chime() {
     for (const [i, n] of [523, 659, 784, 1046].entries()) this.note(n, 1.32, 0.067, i * 0.11)
   }

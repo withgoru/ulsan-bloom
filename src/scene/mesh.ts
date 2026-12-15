@@ -116,17 +116,27 @@ export class Batch {
 
 export class Batches {
   private parts = new Map<number, Batch>()
+  private size: number
+  constructor(size = 24) {
+    this.size = size
+  }
   at(x: number, z: number) {
-    const key = Math.floor(x / 24) * 1000 + Math.floor(z / 24)
+    const key = Math.floor(x / this.size) * 1000 + Math.floor(z / this.size)
     let batch = this.parts.get(key)
     if (!batch) this.parts.set(key, (batch = new Batch()))
     return batch
   }
-  show(scene: Scene, material = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }), range = 88) {
+  show(
+    scene: Scene,
+    material = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }),
+    range = 88,
+    movingRange = Math.min(49, range * 0.7),
+  ) {
     for (const batch of this.parts.values()) {
       const part = batch.build(material)
       part.geometry.computeBoundingSphere()
       part.userData.range = range
+      part.userData.movingRange = movingRange
       scene.add(part)
     }
     this.parts.clear()

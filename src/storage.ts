@@ -6,6 +6,7 @@ export type Bloom = {
   site: Site
   mapVersion: number
   found: boolean
+  greeted?: boolean
   pose: Pose
 }
 export function validLocation(bloom: Bloom) {

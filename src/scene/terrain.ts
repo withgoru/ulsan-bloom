@@ -8,6 +8,8 @@ import {
   Fog,
   Mesh,
   MeshBasicMaterial,
+  Matrix4,
+  type Texture,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
@@ -171,7 +173,12 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
   scene.add(edge.build(new MeshBasicMaterial({ vertexColors: true, side: DoubleSide })))
   // Sun flecks and horizontal reflected colour, independent of texture downloads.
   const water = new ShaderMaterial({
-    uniforms: { time: { value: 0 } },
+    uniforms: {
+      time: { value: 0 },
+      reflected: { value: null as Texture | null },
+      reflectionView: { value: new Matrix4() },
+      natural: { value: 0 },
+    },
     vertexShader: `
       varying vec3 world;
       void main() {
@@ -181,6 +188,9 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
     fragmentShader: `
       varying vec3 world;
       uniform float time;
+      uniform float natural;
+      uniform sampler2D reflected;
+      uniform mat4 reflectionView;
       float noise(vec2 a){return fract(sin(dot(a,vec2(127.1,311.7)))*43758.5453);}
       void main(){
         vec2 q = world.xz;
@@ -191,7 +201,33 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
         vec3 c = mix(vec3(.035,.37,.44),vec3(.24,.70,.80), clamp(.37 + .2*s + wave*.19,0.,1.));
         float fleck = noise(floor(vec2(q.x*2.,q.y*17.+s+t)));
         c += vec3(.92,.92,.76)*smoothstep(.87,.99,fleck)*smoothstep(.05,.55,wave);
-        gl_FragColor = vec4(mix(c,vec3(.68,.86,.93),smoothstep(4.,80.,d)),1.);
+        c=mix(c,vec3(.68,.86,.93),smoothstep(4.,80.,d));
+        if(natural>.5){
+          // Project a view mirrored about the surface, with two differently
+          // scaled wind patterns to break the image into moving ripples.
+          vec2 drift=q+vec2(.11*t,.18*t);
+          float longWave=sin(drift.y*8.+s*.92)+.73*sin(drift.x*6.-drift.y*5.+s*.8);
+          float ripple=sin(21.*q.y+s*2.+t*1.5)*sin(q.x*12.-t)+sin(q.y*39.+s*2.7-t*1.34);
+          vec4 rp=reflectionView*vec4(world.x,-.32,world.z,1.);
+          // A cached reflection can face away after a fast turn.
+          vec2 uv=rp.xy/max(.001,rp.w)*.5+.5;
+          float close=1.-smoothstep(30.,80.,d);
+          vec2 bend=vec2(s*.0017+wave*.0018,(ripple*.005+longWave*.009)*(.64+.34*fleck));
+          vec3 shine=texture2D(reflected,clamp(uv+bend,.002,.998)).rgb;
+          vec3 view=normalize(cameraPosition-world);
+          float edge=pow(1.-clamp(view.y,0.,1.),3.2);
+          vec3 water=mix(vec3(.035,.105,.104),vec3(.105,.258,.235),.54+s*.062+longWave*.033);
+          float factor=clamp(.19+edge*.68+longWave*.036,.11,.91);
+          float outside=max(1.-smoothstep(.05,.7,rp.w),smoothstep(.42,.5,max(abs(uv.x-.5),abs(uv.y-.5))));
+          c=mix(water,mix(shine,vec3(.45,.62,.66),outside),factor);
+          c+=vec3(.018,.025,.025)*(ripple*.48+longWave*.61);
+          float spec=pow(max(0.,dot(normalize(vec3(longWave*.14,1.,ripple*.12)),
+            normalize(view+normalize(vec3(-.67,.40,.54))))),115.);
+          c+=vec3(1.,.88,.59)*spec*(.32+fleck);
+          c+=vec3(.36,.38,.31)*smoothstep(.957,.998,fleck)*smoothstep(.19,.9,ripple)*close;
+          c=mix(c,vec3(.49,.58,.61),.65*(1.-close));
+        }
+        gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
     side: DoubleSide,
@@ -202,7 +238,7 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
   scene.add(river)
   const stream = groundMesh(creek, 0.012, bank)
   scene.add(new Mesh(stream.geometry, water))
-  return water.uniforms.time
+  return water
 }
 
 export function sky(scene: Scene) {

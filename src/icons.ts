@@ -17,6 +17,8 @@ import {
   Maximize,
   Minus,
   Navigation2,
+  Palette,
+  Check,
   Pipette,
   Plus,
   Redo2,
@@ -32,6 +34,8 @@ import {
 } from 'lucide'
 
 const icons = {
+  palette: Palette,
+  check: Check,
   book: BookOpen,
   paint: Brush,
   arrow: ArrowRight,

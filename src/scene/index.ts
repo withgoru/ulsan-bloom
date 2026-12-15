@@ -1,5 +1,9 @@
 import {
   PerspectiveCamera,
+  Raycaster,
+  Vector2,
+  Fog,
+  type ShaderMaterial,
   Scene,
   WebGLRenderer,
   type Group,
@@ -7,7 +11,16 @@ import {
   type Material,
   type Texture,
 } from 'three'
-import { type Point, type Pose } from '../world.ts'
+import { InkWash } from './ink.ts'
+import { Daylight } from './daylight.ts'
+import { Reflection } from './river.ts'
+import { horizon, skyline } from './horizon.ts'
+import type { Look } from '../looks.ts'
+import { placeSigns } from './signs.ts'
+import { lookout, terrace } from './lookout.ts'
+import { manhoejeong } from './pavilion.ts'
+import { archBridge, milkyBridge } from './bridges.ts'
+import { floorHeight, type Point, type Pose } from '../world.ts'
 import { createBloom, flowerHeight } from './bloom.ts'
 import { v } from './mesh.ts'
 import { fixtures } from './fixtures.ts'
@@ -18,10 +31,53 @@ export class Garden {
   readonly camera = new PerspectiveCamera(64, 1, 0.045, 110)
   readonly scene = new Scene()
   private renderer: WebGLRenderer
-  private dome: Mesh
-  private time: { value: number }
+  private dome: ReturnType<typeof sky>
+  private water: ShaderMaterial
+  private light: Daylight
+  private ink?: InkWash
+  private art?: Mesh
+  private reflection: Reflection
+  private buildings: Group
+  private railShadows: ReturnType<typeof fixtures>
+  private crowns: (fine: boolean) => void
+  private skies: Partial<Record<Look, Texture>> = {}
+  private look: Look = 'plain'
 
+  setLook(look: Look) {
+    if (this.look === look) return
+    this.look = look
+    if (look !== 'ink' && this.ink) {
+      this.ink.dispose()
+      this.ink = undefined
+    }
+    const fine = look !== 'plain'
+    this.dome.material.map = this.skies[look] ??= horizon(look === 'ink')
+    this.scene.fog =
+      look === 'plain'
+        ? new Fog('#c3e7e0', 8, 71)
+        : look === 'ink'
+          ? new Fog('#d2d8cd', 7, 74)
+          : new Fog('#b4c8cf', 9, 86)
+    this.buildings.visible = fine
+    this.railShadows.visible = !fine
+    this.crowns(fine)
+    this.light.set(fine)
+    this.water.uniforms.natural.value = fine ? 1 : 0
+    this.reflection.reset()
+  }
+
+  private signs: ReturnType<typeof placeSigns>
   private bloom?: Group
+  terracePose(): Pose {
+    return { x: terrace.x, z: terrace.z, pitch: -0.29, yaw: -0.04 }
+  }
+  signAt(x: number, y: number) {
+    const { clientWidth: w, clientHeight: h } = this.renderer.domElement
+    const ray = new Raycaster()
+    ray.setFromCamera(new Vector2((2 * x) / w - 1, 1 - (2 * y) / h), this.camera)
+    ray.far = 5.6
+    return this.signs.find(({ faces }) => ray.intersectObjects(faces, false).length)?.place
+  }
   private width = 1
   private height = 1
   private draft = false
@@ -31,7 +87,10 @@ export class Garden {
       this.bloom.removeFromParent()
       this.release(this.bloom)
     }
-    this.bloom = createBloom(site, art)
+    const created = createBloom(site, art)
+    this.bloom = created.group
+    this.art = created.top
+    this.light.include(this.bloom, created.top)
     this.scene.add(this.bloom)
   }
   projection() {
@@ -50,9 +109,18 @@ export class Garden {
     this.renderer = new WebGLRenderer({ canvas: el, antialias: false, alpha: false })
     this.dome = sky(this.scene)
     const surface = floorArt()
-    fixtures(this.scene, surface)
-    planting(this.scene, surface)
-    this.time = terrain(this.scene, surface, this.renderer)
+    this.railShadows = fixtures(this.scene, surface)
+    archBridge(this.scene, surface)
+    milkyBridge(this.scene, surface)
+    manhoejeong(this.scene, surface)
+    lookout(this.scene, surface)
+    this.signs = placeSigns(this.scene, surface)
+    this.crowns = planting(this.scene, surface)
+    this.water = terrain(this.scene, surface, this.renderer)
+    this.skies.plain = this.dome.material.map!
+    this.buildings = skyline(this.scene)
+    this.light = new Daylight(this.scene, this.dome)
+    this.reflection = new Reflection(this.water)
     this.resize()
   }
   resize() {
@@ -67,8 +135,10 @@ export class Garden {
     this.camera.aspect = width / height
     this.camera.fov = Math.max(49, Math.min(72, 108 / this.camera.aspect))
     this.camera.updateProjectionMatrix()
+    this.reflection.reset()
+    this.light.refresh()
   }
-  render(pose: Pose, now: number, draft = false) {
+  render(pose: Pose, now: number, draft = false, elevated = false) {
     if (this.draft !== draft) {
       // Only reduce moving frames when the browser can't keep up. A settled
       // view or an explicit photo always gets the full drawing buffer.
@@ -76,7 +146,7 @@ export class Garden {
       this.renderer.setSize(Math.round(this.width * ratio), Math.round(this.height * ratio), false)
       this.draft = draft
     }
-    this.camera.position.set(pose.x, 1.56, pose.z)
+    this.camera.position.set(pose.x, elevated ? terrace.y : 1.56 + floorHeight(pose), pose.z)
     if (this.bloom) {
       const at = this.bloom.position
       this.bloom.rotation.y = Math.atan2(pose.x - at.x, pose.z - at.z)
@@ -87,12 +157,24 @@ export class Garden {
     for (const object of this.scene.children) {
       const range = object.userData.range
       if (!range) continue
-      const sphere = (object as Mesh).geometry.boundingSphere!
-      const limit = draft ? Math.min(49, range * 0.7) : range
+      const sphere = object.userData.sphere ?? (object as Mesh).geometry.boundingSphere!
+      const limit = draft ? (object.userData.movingRange ?? Math.min(49, range * 0.7)) : range
       object.visible = sphere.center.distanceTo(this.camera.position) < limit + sphere.radius
     }
-    this.time.value = now * 0.001
-    this.renderer.render(this.scene, this.camera)
+    this.light.moving(draft)
+    this.water.uniforms.time.value = now * 0.001
+    if (this.look !== 'plain') {
+      this.water.visible = false
+      this.dome.visible = false
+      this.light.bake(this.renderer, this.scene, pose, draft)
+      this.dome.visible = true
+      this.reflection.draw(this.renderer, this.scene, this.dome, this.camera, pose, draft)
+      this.water.visible = true
+    }
+    if (this.look === 'ink') {
+      this.ink ??= new InkWash()
+      this.ink.render(this.renderer, this.scene, this.camera, this.art)
+    } else this.renderer.render(this.scene, this.camera)
   }
   private release(root: Scene | Group) {
     const materials = new Set<Material & { map?: Texture }>()
@@ -108,6 +190,10 @@ export class Garden {
     }
   }
   dispose() {
+    this.ink?.dispose()
+    this.light.dispose()
+    this.reflection.dispose()
+    for (const sky of Object.values(this.skies)) if (sky !== this.dome.material.map) sky.dispose()
     this.release(this.scene)
     this.renderer.dispose()
   }

@@ -1,3 +1,7 @@
+import { places, type Place } from '../src/places.ts'
+import { passable, trailTo } from '../src/walk.ts'
+import { project } from '../src/map.ts'
+import { bearing, bounds, center, distance, p, pavilion, type Point } from '../src/world.ts'
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -171,6 +175,17 @@ test('freehand flower, 3D walk, map, discovery and downloaded JPEG', async ({ pa
   await page.clock.fastForward(250)
   await capture(page, '05-bamboo')
   await walk(14)
+  await expect(page.locator('#arrival')).toBeVisible()
+  expect(
+    await page.locator('#arrival').evaluate((canvas) => {
+      const el = canvas as HTMLCanvasElement
+      const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data
+      let lit = 0
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 20) lit++
+      return lit
+    }),
+  ).toBeGreaterThan(3000)
+  await capture(page, '15-arrival')
   await page.clock.resume()
   await page.waitForTimeout(680)
   const after = await record(page)
@@ -179,6 +194,13 @@ test('freehand flower, 3D walk, map, discovery and downloaded JPEG', async ({ pa
   expect(after.pose.x).toBeLessThan(264.5)
   await expect(page.locator('#district')).toHaveText('십리대숲')
   await expect(page.locator('#discover')).toBeVisible()
+  expect(after.greeted).toBe(true)
+  expect(after.found).toBe(false)
+  // A reload while nearby must not trigger a second greeting or count as discovery.
+  await page.reload()
+  await expect(page.locator('#discover')).toBeVisible()
+  await expect(page.locator('#arrival')).toBeHidden()
+  expect((await record(page)).found).toBe(false)
   await capture(page, '06-flower')
   await page.mouse.click(881, 379)
   await expect(page.locator('#shoot')).toBeVisible()
@@ -189,7 +211,25 @@ test('freehand flower, 3D walk, map, discovery and downloaded JPEG', async ({ pa
   await capture(page, '07-preview')
   await downloadPhoto(page, testInfo.outputDir, 'taehwa-bloom.jpg')
   await page.locator('#again').click()
+  const pose = (await record(page)).pose
+  for (const look of ['film', 'ink']) {
+    if (look === 'film') {
+      await page.locator('#choose-look').click()
+      await page.locator('#look-film').click()
+      await page.waitForTimeout(350)
+      await capture(page, '16-palette')
+      await page.keyboard.press('Escape')
+    } else await page.keyboard.press('3')
+    await expect(page.locator('#look-' + look)).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#shoot').click()
+    await expect(page.locator('#preview')).toBeVisible()
+    await downloadPhoto(page, testInfo.outputDir, 'taehwa-' + look + '.jpg')
+    await page.locator('#again').click()
+    expect((await record(page)).pose).toEqual(pose)
+    await expect(page.locator('#arrival')).toBeHidden()
+  }
   await page.reload()
+  await expect(page.locator('#look-name')).toHaveText('수묵 담채')
   await expect(page.locator('#shoot')).toBeVisible()
   const restored = await record(page)
   expect(restored.found).toBe(true)
@@ -364,8 +404,12 @@ test.describe('small landscape touch screen', () => {
     expect(near.site.id).toBe('grove')
     expect(near.found).toBe(false)
     console.log('touch walk', near.pose)
+    expect(near.greeted).not.toBe(true)
+    await expect(page.locator('#arrival')).toBeHidden()
     await page.locator('#face').tap()
+    await expect(page.locator('#arrival')).toBeVisible()
     await page.locator('#discover').tap()
+    await expect(page.locator('#arrival')).toBeHidden()
     await expect(page.locator('#shoot')).toBeVisible()
     await page.waitForTimeout(2300)
     await capture(page, '13-touch-found')
@@ -547,4 +591,211 @@ test('missing entry point or garden assets have a readable error state', async (
   await expect(page.locator('#toast')).toContainText('정원 자료')
   await expect(page.locator('#editor')).toBeVisible()
   await expect(page.locator('#undo')).toBeEnabled()
+})
+
+// Traverse a single live garden with the same mouse drags and W key a visitor
+// uses. Read the saved pose after a leg. The test never writes a camera pose.
+test('walk from the start to all four signs, cross the bridges, climb the steps and visit the terrace', async ({
+  page,
+}) => {
+  test.setTimeout(420000)
+  const failures = errors(page)
+  await page.clock.install()
+  await page.goto('./')
+  await page.locator('#begin').click()
+  await page.locator('#art').click()
+  await chooseGrove(page)
+  await page.locator('#plant').click()
+  await expect(page.locator('#district')).toHaveText('실개천 꽃길')
+  const initial = await record(page)
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 700)))
+  const step = (ms: number) => page.clock.fastForward(ms)
+  await step(35)
+  const aim = async (yaw: number, pitch: number) => {
+    const pose = (await record(page)).pose
+    const d = yaw - pose.yaw
+    const dx = Math.atan2(Math.sin(d), Math.cos(d)) / 0.0025
+    const dy = (pose.pitch - pitch) / 0.0025
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx) / 860, Math.abs(dy) / 380)))
+    for (let i = 0; i < n; i++) {
+      await page.mouse.move(640 - dx / n / 2, 360 - dy / n / 2)
+      await page.mouse.down()
+      await page.mouse.move(640 + dx / n / 2, 360 + dy / n / 2)
+      await page.mouse.up()
+    }
+    await step(63)
+    await step(480)
+  }
+  const walk = async (destination: Point) => {
+    const route = trailTo(destination)
+    for (let leg = 0; leg < 24; leg++) {
+      const { pose } = await record(page)
+      if (distance(pose, destination) < 0.17) return
+      const target = route(pose)
+        .points.reverse()
+        .find((pt) => distance(pt, pose) > 0.15 && passable(pose, pt))
+      if (!target) throw Error('No route from ' + JSON.stringify(pose))
+      await aim(bearing(pose, target), -0.065)
+      let time = Math.round((distance(pose, target) / 5.6) * 1000)
+      const n = Math.ceil(time / 174)
+      await page.keyboard.down('w')
+      for (let i = n; i > 0; i--) {
+        const duration = Math.round(time / i)
+        await step(duration)
+        time -= duration
+      }
+      await page.keyboard.up('w')
+      await step(510)
+      const after = (await record(page)).pose
+      console.log('walked to', after.x.toFixed(2), after.z.toFixed(2), 'aimed at', target.x, target.z)
+      expect(distance(pose, after)).toBeGreaterThan(0.09)
+    }
+    throw Error('Walk did not arrive at ' + JSON.stringify(destination))
+  }
+  const visit = async (place: Place) => {
+    await page.keyboard.press('m')
+    await page.locator('#route-' + place.id).click()
+    await expect(page.locator('#route-' + place.id)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#destination')).toHaveAttribute('aria-pressed', 'false')
+    if (place.id === 'tower') await capture(page, '17-route')
+    await page.keyboard.press('Escape')
+    await step(50)
+    await walk(place.approach)
+    await expect(page.locator('#read-title')).toContainText(place.name)
+    const { pose } = await record(page)
+    await aim(bearing(pose, place.board), Math.atan2(-0.31, distance(pose, place.board)))
+    await capture(page, place.id + '-board')
+    if (place.id === 'pavilion') await page.keyboard.press('e')
+    else if (place.id === 'milky') await page.locator('#read-place').click()
+    else await page.mouse.click(640, 360)
+    await expect(page.locator('#place-card')).toBeVisible()
+    await expect(page.locator('#place-name')).toHaveText(place.name)
+    await expect(page.locator('#place-story')).toHaveText(place.story)
+    await expect(page.locator('#place-detail')).toHaveText(place.detail)
+    await capture(page, place.id + '-card')
+    const stopped = await record(page)
+    await page.keyboard.down('w')
+    await step(360)
+    if (place.id === 'tower') {
+      await page.locator('#ascend').click()
+      await step(42)
+      await expect(page.locator('#district')).toContainText('옥상')
+      await capture(page, '18-terrace')
+      await page.keyboard.down('a')
+      for (let i = 0; i < 4; i++) await step(133)
+      await page.keyboard.up('a')
+      await step(490)
+      await page.locator('#descend').click()
+    } else await page.keyboard.press('Escape')
+    await step(690)
+    await page.keyboard.up('w')
+    await step(490)
+    await expect(page.locator('#place-card')).toBeHidden()
+    expect(await record(page)).toEqual(stopped)
+  }
+  await visit(places[0])
+  await walk(p(352, 81))
+  await expect(page.locator('#district')).toHaveText('십리대밭교')
+  await visit(places[2])
+  await walk(pavilion)
+  await expect(page.locator('#district')).toHaveText('만회정')
+  await capture(page, '19-porch')
+  await visit(places[1])
+  await visit(places[3])
+  await page.keyboard.press('m')
+  await page.locator('#destination').click()
+  await expect(page.locator('#destination')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await step(60)
+  await expect(page.locator('#mission-title')).toHaveText('내 꽃을 찾아보세요')
+  const final = await record(page)
+  expect(final.site).toEqual(initial.site)
+  expect(final.hash).toEqual(initial.hash)
+  expect(final.found).toBe(false)
+  expect(failures).toEqual([])
+})
+
+test.describe('touch signs and routes', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } })
+  test('select a map pin, read the board, rotate and change the style on the terrace', async ({ page }) => {
+    const failures = errors(page)
+    await page.goto('./?look=film')
+    await page.locator('#begin').tap()
+    await page.locator('#art').tap()
+    await chooseGrove(page)
+    await page.locator('#plant').tap()
+    await expect(page.locator('#district')).toHaveText('실개천 꽃길')
+    await expect(page.locator('#look-name')).toHaveText('강변 필름')
+    await page.locator('#open-map').tap()
+    const rect = (await page.locator('#chart').boundingBox())!
+    const place = places[0]
+    const pin = project(
+      place.center,
+      center,
+      rect.width,
+      rect.height,
+      Math.min(rect.width / bounds.width, rect.height / bounds.height),
+    )
+    await page.touchscreen.tap(rect.x + pin.x, rect.y + pin.z)
+    await expect(page.locator('#route-arch')).toHaveAttribute('aria-pressed', 'true')
+    await page.setViewportSize({ width: 390, height: 320 })
+    await expect(page.locator('#route-tower')).toBeInViewport({ ratio: 1 })
+    expect(await page.locator('#routes').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    await page.locator('#route-tower').tap()
+    await expect(page.locator('#route-tower')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#route-arch').tap()
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.locator('#close-map').tap()
+    await expect(page.locator('#mission-title')).toContainText(place.name)
+    // This test isolates the phone controls from the full inter-district walk.
+    // Restore a saved approach to the tower, keeping the original user's art.
+    const { board, approach } = places[3]
+    const pose = {
+      ...approach,
+      yaw: bearing(approach, board),
+      pitch: Math.atan2(-0.31, distance(approach, board)),
+    }
+    await page.evaluate(async (pose) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const req = indexedDB.open('ulsan-bloom')
+        req.onsuccess = () => resolve(req.result)
+        req.onerror = () => reject(req.error)
+      })
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('garden', 'readwrite'),
+          store = tx.objectStore('garden')
+        const req = store.get('current')
+        req.onsuccess = () => store.put({ ...req.result, pose }, 'current')
+        tx.oncomplete = () => resolve()
+        tx.onabort = () => reject(tx.error)
+      })
+      db.close()
+    }, pose)
+    await page.reload()
+    await expect(page.locator('#read-place')).toBeVisible()
+    const before = await record(page)
+    await page.touchscreen.tap(422, 195)
+    await expect(page.locator('#place-name')).toHaveText('태화강 전망대')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.locator('#rotate')).toBeVisible()
+    await expect(page.locator('#place-card')).toBeHidden()
+    await page.setViewportSize({ width: 568, height: 320 })
+    await expect(page.locator('#place-card')).toBeVisible()
+    const overflow = await page.locator('#place-card').evaluate((e) => e.scrollHeight - e.clientHeight)
+    expect(overflow).toBeLessThan(2)
+    await capture(page, '20-touch-card')
+    await page.locator('#ascend').tap()
+    await expect(page.locator('#pad')).toBeHidden()
+    await expect(page.locator('#district')).toHaveText('태화강 전망대 옥상')
+    await page.locator('#choose-look').tap()
+    await page.locator('#look-ink').tap()
+    await expect(page.locator('#look-name')).toHaveText('수묵 담채')
+    await page.locator('#choose-look').tap()
+    await capture(page, '21-touch-terrace')
+    await page.locator('#descend').tap()
+    await expect(page.locator('#read-place')).toBeVisible()
+    await expect(page.locator('#pad')).toBeVisible()
+    expect(await record(page)).toEqual(before)
+    expect(failures).toEqual([])
+  })
 })
