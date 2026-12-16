@@ -1,4 +1,6 @@
-import { Drawing } from './drawing.ts'
+import { Drawing, renderFlower } from './drawing.ts'
+import { templates, palette, blank } from './templates.ts'
+import { icon } from './icons.ts'
 import { random } from './world.ts'
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id)! as T
@@ -35,80 +37,124 @@ export function petals() {
 }
 
 export function editor() {
-  const colors = [
-    ['분홍', '#f36183'],
-    ['빨강', '#e64237'],
-    ['주황', '#ff923f'],
-    ['노랑', '#ffce31'],
-    ['연두', '#8cbe48'],
-    ['초록', '#229665'],
-    ['하늘', '#54bce0'],
-    ['파랑', '#4073d8'],
-    ['보라', '#9062cf'],
-    ['연보라', '#d199ee'],
-    ['갈색', '#8a543b'],
-    ['먹색', '#28383b'],
-    ['흰색', '#ffffff'],
-  ]
-  const art = $<HTMLCanvasElement>('art'),
-    custom = $<HTMLInputElement>('custom')
-  const drawing = new Drawing(art, refresh)
-  const weights = $<HTMLInputElement>('weight')
-  const tip = $('brush-tip')
-  const buttons = colors.map(([name, tone]) => {
+  const drawing = new Drawing($<HTMLCanvasElement>('art'), refresh)
+  const select = $<HTMLSelectElement>('template-select')
+  const choices = templates.map((t) => {
+    const choice = document.createElement('button')
+    const thumb = document.createElement('canvas')
+    thumb.width = thumb.height = 144
+    thumb.setAttribute('aria-hidden', 'true')
+    renderFlower(thumb.getContext('2d')!, { ...blank(t), fills: t.areas.map((area) => area.example) })
+    const caption = document.createElement('span')
+    caption.textContent = t.name
+    choice.append(thumb, caption)
+    choice.title = t.name
+    choice.setAttribute('aria-label', t.name)
+    choice.dataset.template = t.id
+    choice.onclick = () => drawing.choose(t)
+    $('templates').append(choice)
+    select.add(new Option(t.name, t.id))
+    return choice
+  })
+  select.onchange = () => drawing.choose(templates[select.selectedIndex])
+  let target = 0
+  let other = 3
+  const swatches = palette.map(([name, color], i) => {
     const chip = document.createElement('button')
     chip.className = 'swatch'
     chip.title = name
     chip.setAttribute('aria-label', name)
-    chip.style.background = tone
+    chip.style.background = color
+    chip.style.color = [3, 4, 6, 9, 12].includes(i) ? '#183c32' : 'white'
+    chip.append(icon('check'))
     chip.onclick = () => {
-      drawing.color = tone
+      const [a, b] = drawing.color
+      if (b === undefined) drawing.color = [i]
+      else {
+        // Selecting the opposite endpoint swaps the two. Both stay usable.
+        if (target === 0) drawing.color = [i, b === i ? a : b]
+        else drawing.color = [a === i ? b : a, i]
+        target = 1
+      }
       drawing.erase = false
       refresh()
     }
-    custom.parentElement!.before(chip)
+    button('erase').before(chip)
     return chip
   })
+  const pressed = (el: HTMLElement, on: boolean) => el.setAttribute('aria-pressed', String(on))
   function refresh() {
-    const selected = colors.findIndex(([, color]) => color === drawing.color)
-    buttons.forEach((el, i) => el.setAttribute('aria-pressed', String(i === selected)))
-    custom.parentElement!.classList.toggle('selected', selected === -1)
-    button('brush').setAttribute('aria-pressed', String(!drawing.erase))
-    button('erase').setAttribute('aria-pressed', String(drawing.erase))
+    const { template, fills } = drawing.flower
+    select.value = template
+    choices.forEach((el) => pressed(el, el.dataset.template === template))
+    $('flower-name').textContent = templates[select.selectedIndex].name
+    const count = fills.filter(Boolean).length
+    // Dismiss the empty-design hint on the first fill.
+    if (count && $('app').dataset.screen === 'editor') $('toast').hidden = true
+    $('fill-count').textContent = count + ' / ' + fills.length
+    const [a, b] = drawing.color
+    const gradient = b !== undefined
+    if (!gradient) target = 0
+    pressed(button('solid'), !gradient)
+    pressed(button('gradient'), gradient)
+    pressed(button('erase'), drawing.erase)
+    const sample = $('sample')
+    const name = gradient ? palette[a][0] + ' → ' + palette[b][0] : palette[a][0]
+    sample.style.background = gradient
+      ? 'linear-gradient(90deg,' + palette[a][1] + ',' + palette[b][1] + ')'
+      : palette[a][1]
+    sample.setAttribute('aria-label', '선택한 색 · ' + name)
+    sample.title = name
+    $('endpoints').hidden = !gradient
+    if (gradient) {
+      for (const [index, id] of ['color-a', 'color-b'].entries()) {
+        const el = button(id)
+        const [label, hex] = palette[index === 0 ? a : b]
+        el.querySelector('i')!.style.background = hex
+        el.title = (index === 0 ? '첫 색 · ' : '끝 색 · ') + label
+        el.setAttribute('aria-label', el.title)
+        pressed(el, target === index && !drawing.erase)
+      }
+    }
+    swatches.forEach((el, i) => pressed(el, !drawing.erase && i === drawing.color[target]))
     button('undo').disabled = !drawing.canUndo
     button('redo').disabled = !drawing.canRedo
-    $('stroke-value').textContent = String(drawing.size)
-    tip.style.background = drawing.erase ? 'white' : drawing.color
+    button('clear').disabled = !count
+    button('fill-empty').disabled = count === fills.length
   }
-  custom.oninput = () => {
-    drawing.color = custom.value
+  button('solid').onclick = () => {
+    other = drawing.color[1] ?? other
+    drawing.color = [drawing.color[0]]
     drawing.erase = false
     refresh()
   }
-  $('brush').onclick = () => {
+  button('gradient').onclick = () => {
+    const [a, b] = drawing.color
+    drawing.color = [a, b ?? (a === other ? (a === 3 ? 0 : 3) : other)]
+    target = 0
     drawing.erase = false
     refresh()
   }
-  $('erase').onclick = () => {
-    drawing.erase = true
+  function endpoint(index: number) {
+    target = index
+    drawing.erase = false
     refresh()
   }
-  weights.oninput = () => {
-    drawing.size = Number(weights.value)
+  button('color-a').onclick = () => endpoint(0)
+  button('color-b').onclick = () => endpoint(1)
+  button('swap').onclick = () => {
+    const [a, b] = drawing.color
+    if (b !== undefined) drawing.color = [b, a]
+    endpoint(target)
+  }
+  button('erase').onclick = () => {
+    drawing.erase = !drawing.erase
     refresh()
   }
-  $('undo').onclick = () => drawing.undo()
-  $('redo').onclick = () => drawing.undo(true)
-  $('clear').onclick = () => drawing.clear()
-  art.onpointermove = (e) => {
-    if (e.pointerType !== 'mouse') return
-    const b = art.getBoundingClientRect()
-    tip.style.width = tip.style.height = (drawing.size * b.width) / art.width + 'px'
-    tip.style.left = e.clientX - b.left + 'px'
-    tip.style.top = e.clientY - b.top + 'px'
-    tip.hidden = false
-  }
-  art.onpointerleave = () => (tip.hidden = true)
+  button('undo').onclick = () => drawing.undo()
+  button('redo').onclick = () => drawing.undo(true)
+  button('clear').onclick = () => drawing.clear()
+  button('fill-empty').onclick = () => drawing.fillEmpty()
   refresh()
   return drawing
 }

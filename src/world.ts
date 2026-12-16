@@ -180,6 +180,9 @@ export const sites: Site[] = [
   { id: 'woods', name: '대숲 산책길', x: 305, z: 120.1 },
   { id: 'willow', name: '버드나무길', x: 229, z: 90 },
   { id: 'cosmos', name: '코스모스 언덕', x: 316, z: 103.7 },
+  { id: 'samho', name: '삼호지구 꽃길', x: 53, z: 45 },
+  { id: 'birds', name: '삼호대숲', x: 128, z: 74 },
+  { id: 'south', name: '남산 강변길', x: 216, z: 137 },
 ]
 export const labels: (Point & { text: string; major?: boolean })[] = [
   { x: 57, z: 39, text: '삼호지구', major: true },

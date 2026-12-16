@@ -1,3 +1,4 @@
+import type { Film } from '../films.ts'
 import {
   PerspectiveCamera,
   Raycaster,
@@ -11,6 +12,10 @@ import {
   type Material,
   type Texture,
 } from 'three'
+import { RiverFilm } from './movie.ts'
+import { Backdrop } from './backdrop.ts'
+import { Coins } from './coins.ts'
+import { Wildlife } from './wildlife.ts'
 import { InkWash } from './ink.ts'
 import { Daylight } from './daylight.ts'
 import { Reflection } from './river.ts'
@@ -42,6 +47,12 @@ export class Garden {
   private crowns: (fine: boolean) => void
   private skies: Partial<Record<Look, Texture>> = {}
   private look: Look = 'plain'
+  readonly coins: Coins
+  private wildlife: Wildlife
+  private moving = new Scene()
+  private backdrop?: Backdrop
+  animated = false
+  private film?: RiverFilm
 
   setLook(look: Look) {
     if (this.look === look) return
@@ -82,11 +93,22 @@ export class Garden {
   private height = 1
   private draft = false
 
-  plant(site: Point, art: HTMLCanvasElement) {
+  setZoom(zoom: number) {
+    if (this.camera.zoom === zoom) return
+    this.camera.zoom = zoom
+    this.camera.updateProjectionMatrix()
+    this.reflection.reset()
+  }
+  plant(site: Point | undefined, art: HTMLCanvasElement) {
     if (this.bloom) {
       this.bloom.removeFromParent()
       this.release(this.bloom)
+      this.bloom = undefined
+      this.art = undefined
     }
+    this.light.refresh()
+    this.reflection.reset()
+    if (!site) return
     const created = createBloom(site, art)
     this.bloom = created.group
     this.art = created.top
@@ -121,6 +143,9 @@ export class Garden {
     this.buildings = skyline(this.scene)
     this.light = new Daylight(this.scene, this.dome)
     this.reflection = new Reflection(this.water)
+    this.scene.add(this.moving)
+    this.coins = new Coins(this.moving)
+    this.wildlife = new Wildlife(this.moving)
     this.resize()
   }
   resize() {
@@ -138,7 +163,28 @@ export class Garden {
     this.reflection.reset()
     this.light.refresh()
   }
-  render(pose: Pose, now: number, draft = false, elevated = false) {
+  renderFilm(kind: Film, time: number, compact = false) {
+    if (this.film?.kind !== kind) {
+      this.finishFilm()
+      this.film = new RiverFilm(kind)
+    }
+    const ratio = compact ? Math.min(1, Math.sqrt(342000 / (this.width * this.height))) : 1
+    const width = Math.round(this.width * ratio),
+      height = Math.round(this.height * ratio)
+    if (this.renderer.domElement.width !== width || this.renderer.domElement.height !== height)
+      this.renderer.setSize(width, height, false)
+    this.film.render(this.renderer, this.camera.aspect, time)
+  }
+  finishFilm() {
+    if (!this.film) return
+    this.film.dispose()
+    this.film = undefined
+    this.draft = false
+    this.renderer.setSize(this.width, this.height, false)
+    if (this.backdrop) this.backdrop.valid = false
+  }
+  render(pose: Pose, now: number, draft = false, elevated = false, idle = false) {
+    if (this.backdrop && !idle) this.backdrop.valid = false
     if (this.draft !== draft) {
       // Only reduce moving frames when the browser can't keep up. A settled
       // view or an explicit photo always gets the full drawing buffer.
@@ -163,6 +209,8 @@ export class Garden {
     }
     this.light.moving(draft)
     this.water.uniforms.time.value = now * 0.001
+    this.coins.root.visible = false
+    this.wildlife.root.visible = false
     if (this.look !== 'plain') {
       this.water.visible = false
       this.dome.visible = false
@@ -171,10 +219,18 @@ export class Garden {
       this.reflection.draw(this.renderer, this.scene, this.dome, this.camera, pose, draft)
       this.water.visible = true
     }
+    this.animated = this.coins.update(pose, now * 0.001)
+    this.animated = this.wildlife.update(pose, now * 0.001) || this.animated
+    const draw = () => {
+      if (idle) {
+        this.backdrop ??= new Backdrop()
+        this.backdrop.draw(this.renderer, this.scene, this.camera, this.moving)
+      } else this.renderer.render(this.scene, this.camera)
+    }
     if (this.look === 'ink') {
       this.ink ??= new InkWash()
-      this.ink.render(this.renderer, this.scene, this.camera, this.art)
-    } else this.renderer.render(this.scene, this.camera)
+      this.ink.render(this.renderer, draw, this.camera, this.art)
+    } else draw()
   }
   private release(root: Scene | Group) {
     const materials = new Set<Material & { map?: Texture }>()
@@ -190,6 +246,8 @@ export class Garden {
     }
   }
   dispose() {
+    this.film?.dispose()
+    this.backdrop?.dispose()
     this.ink?.dispose()
     this.light.dispose()
     this.reflection.dispose()

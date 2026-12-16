@@ -11,7 +11,6 @@ import {
   Vector2,
   WebGLRenderTarget,
   type Camera,
-  type Scene,
   type WebGLRenderer,
 } from 'three'
 import { random } from '../world.ts'
@@ -118,13 +117,13 @@ export class InkWash {
     }),
   )
 
-  render(renderer: WebGLRenderer, scene: Scene, camera: Camera, art?: Mesh) {
+  render(renderer: WebGLRenderer, draw: () => void, camera: Camera, art?: Mesh) {
     const { x, y } = renderer.getDrawingBufferSize(this.size)
     this.dest.setSize(x, y)
     this.pixel.set(1 / x, 1 / y)
     if (art) art.visible = false
     renderer.setRenderTarget(this.dest)
-    renderer.render(scene, camera)
+    draw()
     renderer.setRenderTarget(null)
     renderer.render(this.sheet, this.page)
     // Reuse the original drawing with the scene's depth, so shrubs may still

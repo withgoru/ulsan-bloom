@@ -13,5 +13,5 @@ export function initialLook(): Look {
   } catch {
     /* Private browsing can disable storage. */
   }
-  return name === 'ink' || name === 'film' ? name : 'plain'
+  return name === 'ink' || name === 'plain' ? name : 'film'
 }

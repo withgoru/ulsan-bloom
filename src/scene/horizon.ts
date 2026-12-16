@@ -5,8 +5,8 @@ import { Batch, color, tau, v } from './mesh.ts'
 import { Structure } from './structure.ts'
 
 // Tileable value noise for one continuous horizon, including the seam due west.
-function cloudField() {
-  const rng = random(247)
+export function cloudField(seed = 247) {
+  const rng = random(seed)
   const lattice = Float32Array.from({ length: 256 * 256 }, () => rng())
   const at = (x: number, y: number) => lattice[(y & 255) * 256 + (x & 255)]
   function noise(x: number, y: number, n: number) {

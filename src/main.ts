@@ -1,9 +1,18 @@
+import { Guidance } from './guidance.ts'
+import { beginJourney, stage, practice, collect, nextStop, type Lesson } from './journey.ts'
+import { taskHud, drawJournal, journal, reward } from './journal.ts'
 import { looks, initialLook, type Look } from './looks.ts'
+import { album, lesson, openAlbum, showLesson, silverCounter, silverTask } from './album.ts'
+import { collectSilver, remainingSilver, restoreSilver, type Destination } from './silver.ts'
+import { Cinema } from './cinema.ts'
+import type { Film } from './films.ts'
+import { RiverSecret } from './riverSecret.ts'
 import { Arrival } from './arrival.ts'
 import { drawPlace } from './elevations.ts'
-import { places, type Place } from './places.ts'
+import { places } from './places.ts'
 import { Controls } from './controls.ts'
-import { imageFrom, trim } from './drawing.ts'
+import { artwork } from './drawing.ts'
+import { validFlower } from './templates.ts'
 import { icon, mountIcons } from './icons.ts'
 import { GardenMap } from './map.ts'
 import { postcard } from './postcard.ts'
@@ -12,7 +21,7 @@ import { Sound } from './sound.ts'
 import { gardenRecord, validLocation, validPose, type Bloom } from './storage.ts'
 import { $, button, confirmDialog, editor, petals, toast } from './ui.ts'
 import { canWalk, passable, nearbyPlace } from './walk.ts'
-import { bearing, distance, district, sites, start, version, type Pose } from './world.ts'
+import { bearing, distance, district, start, type Pose } from './world.ts'
 
 mountIcons()
 petals()
@@ -22,17 +31,21 @@ const help = $<HTMLDialogElement>('help')
 const placeCard = $<HTMLDialogElement>('place-card')
 const arrival = new Arrival($<HTMLCanvasElement>('arrival'))
 let lookoutPose: Pose | undefined
+let visit: Cinema | undefined
+const secret = new RiverSecret(() => playFilm('stars'))
 const cameraPose = () => lookoutPose ?? bloom!.pose
 const mini = $<HTMLCanvasElement>('mini'),
   chart = $<HTMLCanvasElement>('chart')
 const actions = document.querySelector<HTMLElement>('.camera-actions')!
 const drawing = editor()
 const sound = new Sound()
+const guidance = new Guidance()
 let look = initialLook()
 const choices = Object.keys(looks) as Look[]
 const orientation = matchMedia('(max-aspect-ratio:1/1)')
 let screen: 'home' | 'editor' | 'garden' = 'home'
 let bloom: Bloom | undefined
+let keepJourney = false
 let image: HTMLCanvasElement
 let scene: Garden | undefined
 let maps: GardenMap
@@ -40,7 +53,6 @@ let busy = false,
   lost = false,
   storageWarning = false
 let url = '',
-  tipsTimer = 0,
   lastFrame = 0,
   lastWater = 0,
   frameId = 0
@@ -53,15 +65,36 @@ const landscape = () => !orientation.matches
 const unblocked = () =>
   landscape() &&
   !busy &&
+  !secret.panel.open &&
   !placeCard.open &&
+  !journal.open &&
+  !lesson.open &&
+  !album.open &&
   !help.open &&
   !$<HTMLDialogElement>('confirm').open &&
   !document.hidden
 const walking = () =>
   unblocked() && screen === 'garden' && !lost && Boolean($('map').hidden && $('preview').hidden)
-const controls = new Controls(walking, cameraPose, selectObject)
+const controls = new Controls(
+  () => !visit && walking(),
+  cameraPose,
+  selectObject,
+  () => learn('look'),
+  zoomed,
+)
+let walked = 0
+function zoomed() {
+  const z = controls.lens.value
+  scene?.setZoom(z)
+  $('zoom-level').hidden = z === 1
+  $('magnification').textContent = z.toFixed(1) + '×'
+  rendered = undefined
+}
+button('zoom-level').onclick = () => {
+  if (controls.lens.set(1)) zoomed()
+}
 const touch = () => navigator.maxTouchPoints > 0 || matchMedia('(any-pointer:coarse)').matches
-// Consume only direct manipulation gestures. Otherwise a fast completed stroke
+// Consume only direct manipulation gestures. Otherwise a fast swipe
 // may be treated as a fling, suppressing the very next palette or action tap.
 for (const surface of [$('art'), view, $('pad'), chart]) {
   surface.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false })
@@ -76,13 +109,15 @@ app.addEventListener(
 )
 
 function stop() {
+  visit?.hold()
+  if (!secret.panel.open) secret.reset()
   closeLooks()
+  closeMixer()
   controls.stop()
   drawing.stop()
   lastFrame = 0
   cancelAnimationFrame(frameId)
   frameId = 0
-  $('brush-tip').hidden = true
 }
 function switchScreen(next: typeof screen) {
   stop()
@@ -128,16 +163,19 @@ function resetHome() {
   const resuming = bloom && validLocation(bloom)
   button('begin').replaceChildren(
     icon(resuming ? 'walk' : 'paint'),
-    resuming ? '산책 이어가기' : bloom ? '그림 복구하기' : '꽃 그리기',
+    resuming ? '산책 이어가기' : validFlower(bloom?.flower) ? '내 꽃 복구하기' : '꽃 색칠하기',
     icon('arrow'),
   )
   button('begin').disabled = false
-  button('redraw').hidden = !resuming
+  button('redraw').hidden = !bloom
+  button('begin').className = bloom ? 'secondary' : 'primary'
+  button('replay').hidden = !resuming || !validFlower(bloom?.flower)
   switchScreen('home')
 }
 async function init() {
   try {
     bloom = await gardenRecord()
+    if (bloom) restoreSilver(bloom)
     if (bloom && !validPose(bloom.pose)) bloom.pose = { ...start }
   } catch {
     resetHome()
@@ -145,43 +183,45 @@ async function init() {
     return
   }
   resetHome()
-  if (bloom && !validLocation(bloom)) toast('지도가 바뀌었어요. 그림을 복구해 새 위치에 심어주세요.', 5500)
-  try {
-    if (bloom && validLocation(bloom) && sessionStorage.getItem('bloom-screen') === 'walk' && landscape())
-      await enter()
-  } catch {
-    /* Session hints are optional. */
-  }
+  if (bloom && !validLocation(bloom)) toast('지도가 바뀌었어요. 꽃을 확인하고 새 위치에 심어주세요.', 5500)
 }
-function markScreen(value: 'home' | 'walk') {
-  try {
-    sessionStorage.setItem('bloom-screen', value)
-  } catch {
-    /* No persistent storage. */
-  }
-}
-function drawNew() {
-  drawing.reset()
+function drawNew(resume = false) {
+  keepJourney = !!(resume && bloom && validLocation(bloom))
+  drawing.reset(resume ? bloom?.flower : undefined)
+  $('editor-title').textContent = keepJourney ? '새 꽃 색칠하기' : '꽃송이 색칠하기'
+  $('plant-title').textContent = keepJourney ? '산책 이어가기' : '퀘스트 시작'
+  $('studio-tip').textContent = keepJourney
+    ? '새 꽃으로 위치와 수집 기록을 이어가요.'
+    : '도안과 색을 고르고 꽃잎을 눌러 보세요.'
   switchScreen('editor')
+  if (keepJourney) toast('꽃을 만드는 방법이 바뀌었어요. 새 도안을 한 번만 색칠해 주세요.', 5500)
+  else if (resume && validFlower(bloom?.flower)) toast('내 꽃을 복구했어요. 퀘스트를 시작해 꽃을 피워보세요.')
 }
 button('begin').onclick = async () => {
   if (!bloom) return drawNew()
-  if (validLocation(bloom)) return enter()
-  try {
-    await drawing.restore(bloom.art)
-    switchScreen('editor')
-    toast('그림을 복구했어요. 다시 심으면 새 위치가 정해져요.')
-  } catch {
-    toast('저장된 그림을 열 수 없어요. 새로 그려주세요.')
-    button('redraw').hidden = false
-  }
+  if (!validFlower(bloom.flower) || !validLocation(bloom)) return drawNew(true)
+  await enter()
 }
-button('redraw').onclick = drawNew
+button('redraw').onclick = () => drawNew()
+button('replay').onclick = async () => {
+  if (
+    !bloom ||
+    !validFlower(bloom.flower) ||
+    busy ||
+    !(await confirmDialog(
+      '같은 꽃으로 다시 출발할까요?',
+      '꽃은 그대로 두고 산책 기록을 새로 시작해요. 코인을 모으면 꽃이 다른 곳에 필 수 있어요.',
+      '퀘스트 시작',
+    ))
+  )
+    return
+  await enter(beginJourney(bloom.art, bloom.flower))
+}
 button('back').onclick = async () => {
   drawing.stop()
   if (
-    drawing.canUndo &&
-    !(await confirmDialog('처음으로 돌아갈까요?', '지금 그리고 있는 꽃송이는 사라져요.', '돌아가기'))
+    drawing.dirty &&
+    !(await confirmDialog('처음으로 돌아갈까요?', '지금 색칠한 내용은 저장되지 않아요.', '돌아가기'))
   )
     return
   resetHome()
@@ -192,67 +232,65 @@ button('plant').onclick = async () => {
     busy = true
     button('plant').disabled = true
     const art = await drawing.finish()
-    if (!art) return toast('꽃송이를 먼저 그려주세요.')
+    if (!art) return toast('한 면 이상 색칠해 주세요.')
     if (!landscape() || screen !== 'editor') return
+    if (keepJourney && bloom) {
+      if (
+        !(await confirmDialog(
+          '새 꽃으로 산책을 이어갈까요?',
+          '이전 손그림을 지금 색칠한 꽃으로 바꿔요. 위치와 수집·발견 기록은 유지돼요.',
+          '교체하고 이어가기',
+        ))
+      )
+        return
+      await enter({ ...bloom, art: art.art, flower: art.flower }, art)
+      return
+    }
     if (
       bloom &&
       !(await confirmDialog(
-        '새 꽃을 심을까요?',
-        '지금 심으면 이전 꽃과 산책 기록이 새 꽃으로 바뀌어요.',
-        '새로 심기',
+        '새 꽃으로 출발할까요?',
+        '이전 꽃과 산책 기록이 새 퀘스트로 바뀌어요.',
+        '다시 시작',
       ))
     )
       return
-    const next: Bloom = {
-      site: sites[Math.floor(Math.random() * sites.length)],
-      mapVersion: version,
-      pose: { ...start },
-      found: false,
-      art: art.art,
-    }
-    await enter(next, art.image)
+    await enter(beginJourney(art.art, art.flower), art)
   } catch {
-    toast('그림을 저장하지 못했어요. 다시 시도해 주세요.')
+    toast('꽃을 저장하지 못했어요. 다시 시도해 주세요.')
   } finally {
     busy = false
     button('plant').disabled = false
   }
 }
 
-async function enter(next = bloom!, cut?: HTMLCanvasElement) {
+async function enter(next = bloom!, output?: Awaited<ReturnType<typeof artwork>>) {
   loading(true)
   try {
-    const art =
-      cut ??
-      (await imageFrom(next.art)
-        .then(trim)
-        .catch(() => null))
-    if (!art) {
-      markScreen('home')
-      button('redraw').hidden = false
-      return toast('저장된 그림을 열 수 없어요. 새로 그려주세요.', 6000)
-    }
+    const renderedArt = output ?? (await artwork(next.flower))
+    if (!renderedArt) return drawNew(true)
+    const art = renderedArt.image
     const [{ Garden }] = await Promise.all([import('./scene/index.ts'), document.fonts.ready])
     scene ??= new Garden(view)
     scene.setLook(look)
-    const map = new GardenMap(next.site)
+    const map = new GardenMap(next)
     scene.plant(next.site, art)
     maps = map
-    updateDestinations()
+    const starting = next !== bloom
+    next.art = renderedArt.art
     arrival.end()
     setLookout(false)
     image = art
     bloom = next
     $<HTMLImageElement>('portrait').src = image.toDataURL()
-    $('site').textContent = bloom.site.name
-    const targetName = document.createElement('span')
-    targetName.textContent = ' · ' + bloom.site.name
-    button('destination').replaceChildren(icon('flower'), '내 꽃', targetName)
-    $('mission-title').textContent = bloom.found ? '내 꽃을 찾았어요' : '내 꽃을 찾아보세요'
+    walked = 0
+    controls.lens.set(1)
+    zoomed()
+    $('reward').hidden = true
+    syncJourney()
     $('face').hidden = $('discover').hidden = actions.hidden = true
-    markScreen('walk')
     switchScreen('garden')
-    if (cut) {
+    if (starting) {
       storageWarning = false
       void save()
       sound.chime()
@@ -261,7 +299,8 @@ async function enter(next = bloom!, cut?: HTMLCanvasElement) {
       scene.render(bloom.pose, performance.now())
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     }
-    showTips()
+    guidance.reset()
+    if (bloom.memory === 'pending') playFilm('stone')
   } catch (e) {
     console.error(e)
     const graphics = e instanceof Error && e.message.includes('WebGL')
@@ -276,29 +315,65 @@ async function enter(next = bloom!, cut?: HTMLCanvasElement) {
   }
 }
 
-function showTips() {
-  $('tips').textContent = touch()
-    ? '왼쪽 패드로 걷고, 화면을 밀어 둘러보세요'
-    : 'WASD 또는 방향키로 이동  ·  마우스 드래그로 시선 이동'
-  $('tips').hidden = false
-  clearTimeout(tipsTimer)
-  tipsTimer = window.setTimeout(() => ($('tips').hidden = true), 5300)
-}
 button('return').onclick = () => {
-  markScreen('home')
   arrival.end()
   setLookout(false)
   void save()
   resetHome()
 }
 
+function syncJourney() {
+  const current = bloom!
+  const phase = stage(current)
+  const coins = phase === 'coins' ? current.quest!.coins : undefined
+  scene!.coins.show(coins, current.silver ?? [])
+  maps.select(maps.silver ?? nextStop(current))
+  button('destination').hidden = !current.site
+  $('flower-key').hidden = !current.site
+  $('coin-key').hidden = !coins
+  $('routes').classList.toggle('coins', !!coins)
+  if (coins) $('coin-key').querySelector('b')!.textContent = '코인 ' + coins.length + '/4'
+  if (current.site) {
+    const name = document.createElement('span')
+    name.textContent = ' · ' + current.site.name
+    button('destination').replaceChildren(icon('flower'), '내 꽃', name)
+  }
+  for (const [i, place] of places.entries()) {
+    const el = button('route-' + place.id)
+    const done = coins?.includes(place.id)
+    el.classList.toggle('collected', !!done)
+    const number = el.querySelector('b')!
+    number.replaceChildren(done ? icon('check') : String(i + 1))
+    el.setAttribute('aria-label', place.name + (coins ? (done ? ' 수집 완료' : ' 코인') : ''))
+  }
+  updateDestinations()
+  rendered = undefined
+}
+
+function learn(task: Lesson) {
+  if (!bloom || lookoutPose || !practice(bloom, task)) return
+  if (stage(bloom) === 'coins') {
+    syncJourney()
+    sound.chime()
+  } else sound.coin()
+  void save()
+  rendered = undefined
+}
+
 function nearby() {
-  return distance(bloom!.site, bloom!.pose) <= 4.6 && passable(bloom!.pose, bloom!.site)
+  const site = bloom!.site
+  return Boolean(site && distance(site, bloom!.pose) <= 4.6 && passable(bloom!.pose, site))
 }
 function hud() {
-  const { found } = bloom!
+  const step = maps.paint(mini, cameraPose(), true, bloom!.pose)
+  drawHud(step)
+  if (maps.silver && !lookoutPose) silverTask(bloom!, maps.silver, step)
+  guidance.update(bloom!, touch(), Boolean(lookoutPose), maps.target, Boolean(maps.silver))
+}
+function drawHud(step: ReturnType<GardenMap['paint']>) {
+  const { found, site } = bloom!
   const pose = cameraPose()
-  maps.paint(mini, pose, true, bloom!.pose)
+  taskHud(bloom!, touch(), maps.target, step, Boolean(lookoutPose))
   if (lookoutPose) {
     $('district').textContent = '태화강 전망대 옥상'
     $('mission-title').textContent = '강 건너 십리대숲'
@@ -310,6 +385,10 @@ function hud() {
   $('read-place').hidden = !place
   if (place) $('read-title').textContent = place.name + ' 안내판'
   $('district').textContent = district(pose)
+  if (!site) {
+    $('discover').hidden = $('face').hidden = actions.hidden = true
+    return
+  }
   const near = nearby()
   $('discover').hidden = found || !near || !scene!.projection().visible
   $('face').hidden = found || !near || !$('discover').hidden
@@ -321,9 +400,9 @@ function hud() {
     void save()
   }
   if (!near) arrival.end()
-  $('site').textContent = bloom!.site.name
+  $('site').textContent = site.name
   if (maps.target && (!near || maps.target === place)) {
-    $('site').textContent = '내 꽃 · ' + bloom!.site.name
+    $('site').textContent = '내 꽃 · ' + site.name
     $('mission-title').textContent = maps.target.name + (place === maps.target ? ' 도착' : ' 가는 길')
     return
   }
@@ -338,19 +417,66 @@ function hud() {
       : '내 꽃을 찾아보세요'
 }
 function run() {
-  if (!frameId && walking()) frameId = requestAnimationFrame(tick)
+  if (!frameId && walking()) {
+    if (!lastFrame) visit?.resume()
+    frameId = requestAnimationFrame(tick)
+  }
 }
 function tick(t: number) {
   frameId = 0
   if (!walking()) return
   const dt = lastFrame ? (t - lastFrame) / 1000 : 0
   lastFrame = t
-  const { site } = bloom!
+  if (visit) {
+    if (visit.tick(scene!, dt, slowFrames >= 2)) {
+      finishFilm()
+    } else {
+      if (!dt) lastFrame = performance.now()
+      run()
+    }
+    return
+  }
+  guidance.tick(dt)
+  const current = bloom!
+  const site = current.site
   const pose = cameraPose()
   const x = pose.x,
     z = pose.z
   controls.update(pose, dt, Boolean(lookoutPose))
-  if (!lookoutPose && distance(site, pose) < 1.46) {
+  if (!lookoutPose && !site) {
+    walked += Math.hypot(pose.x - x, pose.z - z)
+    if (walked >= 1.4) learn('walk')
+    const coin = collect(current)
+    if (coin) {
+      if (current.site) {
+        scene!.plant(current.site, image)
+        sound.chime()
+      } else sound.coin()
+      $('toast').hidden = true
+      syncJourney()
+      reward(coin, current)
+      void save()
+    }
+  }
+  if (!lookoutPose) {
+    const coin = collectSilver(current)
+    if (coin) {
+      void save()
+      const next = remainingSilver(current)[0]
+      const tracking = maps.silver
+      if (!next || tracking === coin) maps.select(next ?? nextStop(current))
+      scene!.coins.show(stage(current) === 'coins' ? current.quest?.coins : undefined, current.silver)
+      updateDestinations()
+      rendered = undefined
+      if (!next) {
+        playFilm('stone')
+        return
+      }
+      sound.coin()
+      reward(coin, current)
+    }
+  }
+  if (!lookoutPose && site && distance(site, pose) < 1.46) {
     // Keep the head in view even if the player walks directly at the flower.
     const angle = bearing(site, pose)
     pose.x = site.x + Math.sin(angle) * 1.46
@@ -366,6 +492,7 @@ function tick(t: number) {
   if (dt > 0.065) slowFrames = Math.min(6, slowFrames + 1)
   else if (moved && dt > 0 && dt < 0.027) slowFrames = Math.max(0, slowFrames - 0.12)
   const lowPower = slowFrames >= 2
+  const interval = scene!.animated ? (lowPower ? 70 : 32) : 50
   if (moved) {
     settling = lowPower && rendered !== undefined
     scene!.render(pose, t, settling, Boolean(lookoutPose))
@@ -373,8 +500,11 @@ function tick(t: number) {
     if (rendered && !lookoutPose) scheduleSave()
     rendered = { ...pose }
     hud()
-  } else if ((settling && t - lastWater > 170) || (!lowPower && t - lastWater > 90)) {
-    scene!.render(pose, t, false, Boolean(lookoutPose))
+  } else if (
+    (settling && t - lastWater > 170) ||
+    (!settling && (scene!.animated || !lowPower) && t - lastWater > interval)
+  ) {
+    scene!.render(pose, t, false, Boolean(lookoutPose), lowPower && scene!.animated)
     lastWater = t
     settling = false
   }
@@ -389,6 +519,7 @@ function selectObject(x: number, y: number) {
     if (sign !== nearbyPlace(bloom!.pose)) return toast('안내판 가까이 다가가 보세요.')
     return readPlace()
   }
+  if (!bloom!.site) return
   const target = scene!.projection()
   if (!target.visible || Math.hypot(x - target.x, y - target.y) > Math.max(34, target.radius * 1.15)) return
   if (!nearby()) return toast('꽃 가까이 다가가 보세요.')
@@ -406,13 +537,15 @@ function discover() {
 button('discover').onclick = discover
 button('face').onclick = button('frame').onclick = () => {
   const { pose, site } = bloom!
+  if (!site) return
+  if (controls.lens.set(1)) zoomed()
   pose.yaw = bearing(pose, site)
   const d = distance(pose, site)
   pose.pitch = Math.atan2(d > 2.15 ? -0.52 : -0.33, d)
   $('toast').hidden = true
 }
 button('shoot').onclick = async () => {
-  if (!walking() || !bloom?.found || !nearby()) return
+  if (!walking() || !bloom?.site || !bloom.found || !nearby()) return
   stop()
   try {
     busy = true
@@ -454,9 +587,10 @@ button('again').onclick = () => {
   run()
 }
 function readPlace() {
-  if (!walking() || lookoutPose) return
+  if (!walking() || lookoutPose || visit) return
   const place = nearbyPlace(bloom!.pose)
   if (!place) return
+  $('reward').hidden = true
   stop()
   $('place-area').textContent = '0' + (places.indexOf(place) + 1) + '  ·  ' + place.area
   $('place-name').textContent = place.name
@@ -470,8 +604,48 @@ function readPlace() {
   placeCard.showModal()
   placeCard.scrollTop = 0
 }
-function setLookout(elevated: boolean) {
+function playFilm(kind: Film) {
+  if (visit || (kind === 'stars' && !lookoutPose)) return
+  stop()
+  arrival.end()
+  visit = new Cinema(kind, sound)
+  run()
+}
+function finishFilm() {
+  if (!visit) return
+  const stone = visit.kind === 'stone'
+  closeMixer()
   controls.stop()
+  visit.end(scene!)
+  visit = undefined
+  rendered = undefined
+  lastFrame = 0
+  if (stone) {
+    bloom!.memory = 'watched'
+    void save()
+    // Draw the actual Samho bank before the lesson, so the visitor sees
+    // the new location even with their first frame paused behind a dialog.
+    scene!.render(bloom!.pose, performance.now())
+    hud()
+    showLesson()
+  } else run()
+}
+button('pause-film').onclick = () => visit?.toggle()
+button('skip-film').onclick = finishFilm
+button('film-map').onclick = () => button('open-map').click()
+button('riddle').onclick = () => {
+  if (!lookoutPose || !walking() || visit) return
+  stop()
+  secret.open()
+}
+secret.panel.onclose = () => {
+  secret.reset()
+  run()
+}
+function setLookout(elevated: boolean) {
+  secret.reset()
+  controls.stop()
+  $('riddle').hidden = !elevated
   lookoutPose = elevated ? scene!.terracePose() : undefined
   $('descend').hidden = !elevated
   if (elevated) $('read-place').hidden = true
@@ -492,18 +666,21 @@ function paintMap() {
   maps.paint(chart, cameraPose(), false, bloom!.pose)
 }
 function updateDestinations() {
-  button('destination').setAttribute('aria-pressed', String(!maps.target))
+  silverCounter(bloom!, maps.silver)
+  button('destination').setAttribute('aria-pressed', String(!maps.target && !maps.silver))
   for (const place of places) {
     button('route-' + place.id).setAttribute('aria-pressed', String(maps.target === place))
   }
 }
-function chooseRoute(place?: Place) {
+function chooseRoute(place?: Destination) {
   maps.select(place)
   updateDestinations()
-  paintMap()
+  if (!$('map').hidden) paintMap()
   rendered = undefined
 }
-button('destination').onclick = () => chooseRoute()
+button('destination').onclick = () => {
+  if (bloom?.site) chooseRoute()
+}
 for (const [i, place] of places.entries()) {
   const target = document.createElement('button')
   target.id = 'route-' + place.id
@@ -516,6 +693,7 @@ for (const [i, place] of places.entries()) {
 controls.setupMap(() => maps, paintMap, chooseRoute)
 button('open-map').onclick = () => {
   if (!walking()) return
+  if (!visit) learn('map')
   stop()
   maps.reset()
   $('map').hidden = false
@@ -535,15 +713,17 @@ function closeLooks() {
   button('choose-look').setAttribute('aria-expanded', 'false')
 }
 function lookLabel() {
+  app.dataset.look = look
   $('look-name').textContent = looks[look]
-  button('choose-look').title = '화풍 바꾸기 · ' + looks[look]
+  button('choose-look').title = '배경 화풍 바꾸기 · ' + looks[look]
   for (const id of choices) button('look-' + id).setAttribute('aria-pressed', String(id === look))
 }
+const canChooseLook = () => !visit && (screen === 'garden' ? walking() : unblocked())
 function changeLook(next: Look) {
-  if (!walking() || next === look) return
+  if (!canChooseLook()) return
   controls.stop()
   look = next
-  scene!.setLook(look)
+  if (screen === 'garden') scene!.setLook(look)
   rendered = undefined
   lookLabel()
   try {
@@ -564,49 +744,154 @@ for (const [i, name] of choices.entries()) {
   key.textContent = String(i + 1)
   choice.append(document.createElement('i'), looks[name], key, icon('check'))
   choice.setAttribute('aria-label', looks[name])
-  choice.onclick = () => changeLook(name)
+  choice.onclick = () => {
+    changeLook(name)
+    closeLooks()
+    button('choose-look').focus({ preventScroll: true })
+  }
   $('looks').append(choice)
 }
 lookLabel()
 button('choose-look').onclick = () => {
-  if (!walking()) return
+  if (!canChooseLook()) return
   if (!$('looks').hidden) return closeLooks()
   controls.stop()
+  closeMixer()
   $('looks').hidden = false
   button('choose-look').setAttribute('aria-expanded', 'true')
 }
 document.addEventListener(
   'pointerdown',
   (e) => {
-    if (!(e.target as Element).closest('#looks,#choose-look')) closeLooks()
+    const target = e.target as Element
+    if (!target.closest('#looks,#choose-look')) closeLooks()
+    if (!target.closest('#mixer,#sound')) closeMixer()
   },
   { capture: true },
 )
+function readAlbum() {
+  if (!walking() || visit || lookoutPose) return
+  stop()
+  openAlbum(bloom!, maps.silver, chooseRoute)
+}
+button('silver').onclick = readAlbum
+button('close-album').onclick = () => album.close()
+album.onclose = run
+button('next-silver').onclick = () => {
+  album.close()
+  chooseRoute(remainingSilver(bloom!)[0])
+}
+button('main-route').onclick = () => {
+  album.close()
+  chooseRoute(nextStop(bloom!))
+}
+button('memory-open').onclick = () => {
+  album.close()
+  showLesson()
+}
+button('continue-walk').onclick = button('close-lesson').onclick = () => lesson.close()
+lesson.onclose = run
+button('revisit').onclick = () => {
+  lesson.close()
+  playFilm('stone')
+}
+button('mission').onclick = () => {
+  if (!walking() || visit) return
+  if (maps.silver && !lookoutPose) return readAlbum()
+  stop()
+  drawJournal(bloom!, touch(), (place) => {
+    maps.select(place)
+    updateDestinations()
+    rendered = undefined
+    run()
+  })
+  journal.showModal()
+  journal.scrollTop = 0
+}
+button('close-journal').onclick = () => journal.close()
+journal.onclose = run
+button('journal-map').onclick = () => {
+  journal.close()
+  button('open-map').click()
+}
 button('guide').onclick = () => {
   stop()
   help.showModal()
 }
 button('close-help').onclick = () => help.close()
 help.onclose = run
+const volume = $<HTMLInputElement>('volume')
+function closeMixer() {
+  $('mixer').hidden = true
+  button('sound').setAttribute('aria-expanded', 'false')
+}
+function showVolume() {
+  const level = volume.value + '%'
+  $('volume-value').textContent = level
+  volume.setAttribute('aria-valuetext', level)
+  volume.style.setProperty('--level', level)
+  button('sound').title = '음량 조절 · ' + level
+  button('sound').replaceChildren(icon(volume.valueAsNumber ? 'sound' : 'mute'))
+}
 button('sound').onclick = () => {
+  if (!$('mixer').hidden) return closeMixer()
+  closeLooks()
+  controls.stop()
+  $('mixer').hidden = false
+  button('sound').setAttribute('aria-expanded', 'true')
+  volume.focus({ preventScroll: true })
+}
+volume.oninput = () => {
   try {
-    sound.toggle()
-    const btn = button('sound')
-    btn.setAttribute('aria-pressed', String(sound.enabled))
-    btn.title = sound.enabled ? '소리 끄기' : '소리 켜기'
-    btn.setAttribute('aria-label', btn.title)
-    btn.replaceChildren(icon(sound.enabled ? 'sound' : 'mute'))
+    sound.setVolume(volume.valueAsNumber)
+    visit?.resume()
   } catch {
+    volume.value = '0'
     toast('이 브라우저에서는 소리를 재생할 수 없어요.')
   }
+  showVolume()
 }
+volume.onchange = () => sound.coin()
+volume.onkeydown = (event) => {
+  // Native range keys must never steer the visitor or solve the rooftop puzzle.
+  if (event.key !== 'Escape') event.stopPropagation()
+}
+$('utilities').addEventListener('focusout', (e) => {
+  if (!(e.relatedTarget as Element | null)?.closest('#mixer,#sound')) closeMixer()
+})
 window.addEventListener('keydown', (e) => {
+  if (lookoutPose && !visit && landscape() && !document.hidden && !lost && (walking() || secret.panel.open)) {
+    secret.key(e)
+  }
   if (!unblocked()) return
-  if (walking() && !e.repeat && !e.metaKey && !e.altKey && !e.ctrlKey && /^Digit[123]$/.test(e.code)) {
+  if (visit && walking() && e.code === 'Space' && !e.repeat && !(e.target instanceof HTMLButtonElement)) {
+    e.preventDefault()
+    visit.toggle()
+    return
+  }
+  if (
+    !visit &&
+    walking() &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    ['Minus', 'Equal', 'Digit0', 'NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(e.code)
+  ) {
+    e.preventDefault()
+    const sign = e.code === 'Minus' || e.code === 'NumpadSubtract' ? -1 : 1
+    if (controls.lens.set(e.code.endsWith('0') ? 1 : controls.lens.value + sign * 0.2)) zoomed()
+    return
+  }
+  if (canChooseLook() && !e.repeat && !e.metaKey && !e.altKey && !e.ctrlKey && /^Digit[123]$/.test(e.code)) {
     changeLook(choices[Number(e.code.slice(-1)) - 1])
     return
   }
   if (e.code === 'Escape') {
+    if (!$('mixer').hidden) {
+      closeMixer()
+      button('sound').focus({ preventScroll: true })
+      return
+    }
     if (!$('looks').hidden) {
       closeLooks()
       button('choose-look').focus()
@@ -614,6 +899,7 @@ window.addEventListener('keydown', (e) => {
     }
     if (!$('map').hidden) button('close-map').click()
     else if (!$('preview').hidden) button('again').click()
+    else if (visit) finishFilm()
     else if (lookoutPose) setLookout(false)
   }
   if (e.code === 'KeyE' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) readPlace()
@@ -641,7 +927,7 @@ orientation.addEventListener('change', resize)
 window.addEventListener('blur', stop)
 window.addEventListener('focus', run)
 document.addEventListener('visibilitychange', () => {
-  sound.pause(document.hidden)
+  if (!visit) sound.pause(document.hidden)
   if (document.hidden) {
     stop()
     if (changes) void save()

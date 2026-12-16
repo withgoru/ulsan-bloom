@@ -30,16 +30,451 @@
       .triptych + p{margin-bottom:2.2em}
       main h2 {scroll-margin-block:16px}
       @media(max-width:740px) {section,.triptych{grid-template-columns:1fr}header{padding-top:34px}}
+      .feature {background:#102b38; border-radius:22px; margin:1.6em 0 1.5em; overflow:hidden; color:#f5f8f2}
+      .feature figcaption {padding:16px 24px 20px; display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:5px 15px}
+      .feature a {color:#c2e5ff; background:transparent; text-underline-offset:.26em; font-weight:650; border-radius:0}
+      .feature strong {font-size:1.14rem}
+      video {display:block; width:100%; aspect-ratio:16/9; max-height:78vh; object-fit:contain; background:#0a1e2a}
+      .intro {display:grid; grid-template-columns:1fr 1fr; align-items:center; margin:1.8rem 0; gap:20px}
+      .intro p:last-child {margin-bottom:0}
+      .intro img,.exact img {aspect-ratio:auto}
+      .line {height:1px; background:#b9ccbc; border:0; margin:2.1rem 0}
+      summary {cursor:pointer; font-weight:680; color:#155c47}
+      details {background:#eaf0e4; padding:1em 1.25em; border-radius:14px; margin:.65em 0 1.2em}
+      details[open] summary {margin-bottom:.75em}
+      details p:last-child {margin-bottom:.2em}
+      h3 {margin:1.5em 0 .4em; letter-spacing:-.025em}
+      a {color:#155c47}
+      .byline {color:#3b665b; font-size:.91em; font-weight:580; margin-top:2rem}
+      footer {margin-top:3.2em; padding-top:1.4em; border-top:1px solid #a8bcae}
+      footer a {color:#0a614b; text-underline-offset:.35em}
+      @media(max-width:740px) {.intro{grid-template-columns:1fr} .feature figcaption{padding:12px 16px} nav {gap:9px 16px}}
+      .rock-view {position:relative; overflow:hidden; border-radius:16px; background:#173439; margin:0 auto; max-width:min(100%,124vh)}
+      .rock-view a {display:block; border-radius:0; background:transparent}
+      .rock-view img {aspect-ratio:16/9; width:100%}
+      .rock-view .outline {position:absolute; inset:0; pointer-events:none; visibility:hidden}
+      .rock-view[data-mode=overlay] .outline,.rock-view[data-mode=outline] .outline {visibility:visible}
+      .rock-view[data-mode=outline] .still {opacity:0}
+      .switcher {display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px auto 18px}
+      .switcher button {appearance:none; border-radius:100px; padding:.55em 1.1em; border:1px solid #95aca0; color:#143f35; font:inherit; font-weight:650; cursor:pointer; background:transparent}
+      .switcher button[aria-pressed=true] {background:#143f35; border-color:#143f35; color:#fff7dd}
+      .switcher button:focus-visible,.rock-view:focus-within {outline:3px solid #be4560; outline-offset:3px}
+      .rock-caption {font-size:.95rem; margin:12px auto 24px; max-width:min(100%,124vh)}
+      @media(max-width:560px) {.switcher {gap:6px} .switcher button {font-size:.87rem; padding:.54em .82em; min-height:42px}}
+      .petals {grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
+      .petals figure {background:#fffdf8; border-radius:16px; border:1px solid #e2e5d9; text-align:center; padding:.65em}
+      .petals a {background:transparent}
+      .petals img {aspect-ratio:1;max-width:188px;object-fit:cover;object-position:right center}
+      .petals[data-mode="outline"] img {object-position:left center}
+      .petals[data-mode="solid"] img {object-position:center}
+      .petals figcaption {padding:.28em 0 0;font-weight:660}
+      .petals figcaption span {color:#5c6f64;font-size:.84em;font-weight:480}
+      .petals + p {margin-top:1.05em}
+      .pair {align-items:start}
+      .pair img {aspect-ratio:auto}
+      @media (max-width:790px) {.petals {grid-template-columns:repeat(3,minmax(0,1fr))}.petals figure {padding:.44em}}
+      @media (max-width:580px) {.petals {grid-template-columns:repeat(2,minmax(0,1fr))}.petals figcaption {font-size:.9rem}}
     </style>
   </head>
   <body>
-    <header>
-      <b>태화강국가정원 · 2026년 12월 15일</b>
+    <header id="top">
+      <b>태화강국가정원 · 정원 산책 기록</b>
       <h1>나의 꽃을 찾아서</h1>
-      <p>Debian 13의 Chromium 156에서 정적 빌드로 산책하고 JPG를 저장했습니다. 아래에서 화풍을 비교하거나 검증 화면을 원본 크기로 열 수 있습니다. 터치 동작은 데스크톱 브라우저에서 에뮬레이션했습니다. 모바일 실기기와 공개 배포 환경은 미검증입니다.</p>
-      <nav><a href="./looks/">화풍 3종 비교 ↗</a><a href="#landmarks">관람시설과 안내판</a><a href="#arrival">꽃의 첫 반응</a><a href="#files">다운로드한 JPG</a><a href="#desktop">PC 산책</a><a href="#touch">터치 조작</a><a href="#sites">아홉 식재 지점</a></nav>
+      <p>꽃을 색칠하고 두 지구를 걸으며 만난 풍경을 모았습니다. 기본 산책은 Chromium 156에서 진행했습니다. Firefox와 WebKit에서 확인한 화면은 따로 모았습니다. 아래의 각 사진을 누르면 원본 크기로 열립니다.</p>
+      <nav aria-label="검증 기록 차례">
+        <a id="play" hidden>정원 열기 ↗</a>
+        <a href="#flowers">꽃 도안 10종</a>
+        <a href="#silver">삼호 강변과 은화</a>
+        <a href="#rock">암면 윤곽 비교</a>
+        <a href="#start">처음과 이어가기</a>
+        <a href="#quests">금화와 내 꽃</a>
+        <a href="#walks">두 번의 산책</a>
+        <a href="#wildlife">물가의 동물</a>
+        <a href="#secret">강의 암호</a>
+        <a href="#ideas">다음 산책 아이디어</a>
+        <a href="#landmarks">네 명소</a>
+        <a href="#arrival">꽃의 반응</a>
+        <a href="#files">저장한 JPG</a>
+        <a href="#desktop">PC</a>
+        <a href="#touch">터치</a>
+        <a href="#browsers">Firefox와 WebKit</a>
+        <a href="#sites">식재 12곳</a>
+        <a href="./looks/">세 화풍 비교 ↗</a>
+      </nav>
     </header>
     <main>
+      <h2 id="flowers">열 가지 꽃에 색을 입혀 보세요</h2>
+      <p>세 가지 버튼으로 같은 도안이 어떻게 달라지는지 비교해 보세요. 꽃 하나를 누르면 빈 도안과 두 가지 색칠 예시가 나란히 열립니다.</p>
+      <div class="switcher" role="group" aria-label="꽃 도안 색칠 비교" data-target="flower-sheet">
+        <button type="button" data-mode="outline" aria-pressed="false">빈 도안</button>
+        <button type="button" data-mode="solid" aria-pressed="false">단색</button>
+        <button type="button" data-mode="gradient" aria-pressed="true">그라데이션</button>
+      </div>
+      <section class="petals" aria-label="꽃 도안 열 가지" id="flower-sheet" data-mode="gradient">
+        <figure>
+          <a href="flowers/cosmos.webp"><img src="flowers/cosmos.webp" alt="코스모스의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>코스모스 <span>· 9면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/tulip.webp"><img src="flowers/tulip.webp" alt="튤립의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>튤립 <span>· 6면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/cherry.webp"><img src="flowers/cherry.webp" alt="벚꽃의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>벚꽃 <span>· 6면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/sunflower.webp"><img src="flowers/sunflower.webp" alt="해바라기의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>해바라기 <span>· 15면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/rose.webp"><img src="flowers/rose.webp" alt="장미의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>장미 <span>· 10면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/lotus.webp"><img src="flowers/lotus.webp" alt="연꽃의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>연꽃 <span>· 10면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/hydrangea.webp"><img src="flowers/hydrangea.webp" alt="수국의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>수국 <span>· 7면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/pansy.webp"><img src="flowers/pansy.webp" alt="팬지의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>팬지 <span>· 9면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/narcissus.webp"><img src="flowers/narcissus.webp" alt="수선화의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>수선화 <span>· 8면</span></figcaption>
+        </figure>
+        <figure>
+          <a href="flowers/morning.webp"><img src="flowers/morning.webp" alt="나팔꽃의 빈 도안, 단색과 그라데이션 비교"></a>
+          <figcaption>나팔꽃 <span>· 11면</span></figcaption>
+        </figure>
+      </section>
+      <p>게임에서는 13색 중 한 가지나 두 가지를 고르고 꽃잎 또는 꽃술을 누릅니다. 첫 색과 끝 색을 맞바꾸면 그라데이션의 방향이 바뀝니다. <a class="start-game" hidden>직접 색칠하러 가기 ↗</a></p>
+      <figure class="feature" id="coloring">
+        <video controls playsinline muted preload="none" poster="62-gradient.jpg" aria-label="두 가지 그라데이션으로 튤립 색칠하기" src="studio.mp4"></video>
+        <figcaption>
+          <strong>두 가지 그라데이션으로 튤립 색칠하기</strong>
+          <a href="studio.mp4">영상 열기 · 15초 · 무음 ↗</a>
+        </figcaption>
+      </figure>
+      <p>먼저 빨강과 노랑으로 꽃잎 세 장을 칠했습니다. 첫 색을 분홍, 끝 색을 흰색으로 바꾸고 <b>빈 곳 채우기</b>를 누르면 남은 세 면에만 새 색이 들어갑니다. 영상에는 마우스를 누르는 자리에 흰 고리를 표시했습니다.</p>
+      <section class="pair">
+        <figure>
+          <a href="61-studio.jpg"><img src="61-studio.jpg" alt="01 · 튤립을 고르면 여섯 면이 나타납니다." loading="lazy"></a>
+          <figcaption>01 · 튤립을 고르면 여섯 면이 나타납니다.</figcaption>
+        </figure>
+        <figure>
+          <a href="62-gradient.jpg"><img src="62-gradient.jpg" alt="02 · 꽃잎 세 장에 빨강과 노랑을 넣었습니다." loading="lazy"></a>
+          <figcaption>02 · 꽃잎 세 장에 빨강과 노랑을 넣었습니다.</figcaption>
+        </figure>
+        <figure>
+          <a href="63-mobile.jpg"><img src="63-mobile.jpg" alt="03 · 분홍과 흰색으로 빈 곳만 채웠습니다. 568×320 터치 화면입니다." loading="lazy"></a>
+          <figcaption>03 · 분홍과 흰색으로 빈 곳만 채웠습니다. 568×320 터치 화면입니다.</figcaption>
+        </figure>
+        <figure>
+          <a href="64-compact.jpg"><img src="64-compact.jpg" alt="04 · 작은 화면에서는 이름으로 도안을 바꿉니다. 390×320에서 색칠한 수국입니다." loading="lazy"></a>
+          <figcaption>04 · 작은 화면에서는 이름으로 도안을 바꿉니다. 390×320에서 색칠한 수국입니다.</figcaption>
+        </figure>
+      </section>
+      <details>
+        <summary>색칠과 이전 손그림 교체를 어떻게 확인했나요?</summary>
+        <p>열 도안의 91개 면을 1280×720 마우스와 568×320, 390×320 터치 에뮬레이션으로 각각 한 번씩 채웠습니다. 도안 바깥을 누르거나 끌어도 흔적이 남지 않았습니다. 키보드에서는 도안에 초점을 맞추고 방향키로 면을 고른 뒤 Enter 또는 스페이스로 채울 수 있습니다.</p>
+        <p>정원과 JPG에는 미리 정해진 도안과 색 번호로 다시 만든 꽃만 사용합니다. 편집 화면의 픽셀을 바꾸거나 저장된 PNG를 손상시킨 뒤에도 도안대로 표시됐습니다.</p>
+        <p>이전 손그림이 있으면 <b>산책 이어가기</b>에서 새 꽃을 한 번 색칠합니다. <a href="65-replace.jpg">교체 확인 창</a>에서 취소하면 기존 기록이 남고, 확인하면 이전 위치와 금화, 은화, 발견 기록을 유지합니다.</p>
+      </details>
+      <hr class="line">
+      <h2 id="silver">바위에 남은 기억</h2>
+      <p>왼쪽 위 은화 수첩을 열고 찾고 싶은 그림을 누릅니다. 동쪽 언덕부터 삼호 서쪽 끝까지 이어지는 산책에서 여덟 그림을 모두 모으면, 어느 곳에서 마쳤든 삼호지구 강변으로 이동합니다.</p>
+      <figure class="feature">
+        <video controls playsinline muted preload="none" poster="stone.webp" aria-label="삼호 강변에서 만난 반구대 암각화" src="stone.mp4"></video>
+        <figcaption>
+          <strong>삼호 강변에서 만난 반구대 암각화</strong>
+          <a href="stone.mp4">영상 열기 · 30초 · 무음 ↗</a>
+        </figcaption>
+      </figure>
+      <h2 id="rock">암면의 윤곽을 겹쳐 보세요</h2>
+      <p>수면 위로 올라온 7.65초의 정면 장면입니다. 형상도에서 따라 그린 선을 겹치면 왼쪽으로 뻗은 돌과 가운데의 깊은 홈, 오른쪽 끝의 작은 조각이 보입니다.</p>
+      <div class="switcher" role="group" aria-label="암면 비교 방식" data-target="rock-view">
+        <button type="button" data-mode="scene" aria-pressed="true">정면 장면</button>
+        <button type="button" data-mode="overlay" aria-pressed="false">윤곽 겹치기</button>
+        <button type="button" data-mode="outline" aria-pressed="false">윤곽만 보기</button>
+      </div>
+      <figure>
+        <div class="rock-view" id="rock-view" data-mode="scene">
+          <a href="stone-front.jpg" aria-label="암각화 정면 장면 원본 열기">
+            <img class="still" src="stone-front.jpg" width="1280" height="720" alt="강 위로 솟은 갈색 암면 왼쪽에 고래 무리가, 오른쪽에 뭍짐승이 새겨져 있다.">
+            <img class="outline" src="stone-outline.svg" width="1280" height="720" alt="">
+          </a>
+        </div>
+        <figcaption class="rock-caption">새김 면의 가로 길이는 높이의 약 1.97배입니다. 게임에서는 이 면이 바위 전체 너비의 약 84%를 차지합니다. 도면을 따라 아홉 면으로 만들고 주변 바위의 폭과 깊이, 개별 형상의 위치는 장면에 맞춰 조정했습니다. <a href="https://whc.unesco.org/en/list/1740/gallery/">세계유산센터 현장 사진 ↗</a></figcaption>
+      </figure>
+      <div class="intro">
+        <figure><a href="silver.jpg"><img src="silver.jpg" alt="사슴, 호랑이, 고래, 그물, 배, 사람, 물고기, 어미와 새끼 고래" loading="lazy"></a></figure>
+        <div>
+          <h3>은화 속 형상을 바위에서 찾아보세요</h3>
+          <p>삼호지구 동쪽의 사람, 대숲의 물고기, 서쪽 끝의 어미와 새끼 고래까지 세 개를 삼호에 뒀습니다. 나머지 다섯 개는 초화정원, 동쪽 언덕, 십리대숲, 실개천 돌다리, 남산 강변길에서 찾을 수 있습니다.</p>
+          <p>실제 울주 대곡리 반구대 암각화는 <b>울주군 반구천</b>에 있습니다. 삼호의 장면은 오랜 풍화를 23초로 압축한 가상 연출입니다. 영상 끝에 보존 안내를 7초간 실었습니다. 게임에서는 원하는 만큼 읽을 수 있습니다.</p>
+          <p><a href="https://whc.unesco.org/en/list/1740/">세계유산센터 등재 설명 ↗</a> · <a href="https://whc.unesco.org/document/219112#page=33">3D 스캔을 이용한 관찰 ↗</a></p>
+        </div>
+      </div>
+      <h3>동쪽에서 삼호를 다녀와 호랑이 은화로 마친 산책</h3>
+      <p>직접 색칠한 꽃으로 출발해 키보드와 마우스로 여덟 곳을 걸었습니다. 사슴을 주운 뒤 새로고침해 이어갔습니다. 그물, 배, 사람, 물고기, 어미와 새끼 고래, 고래, 호랑이 순으로 나머지를 모았습니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="43-album.jpg"><img src="43-album.jpg" alt="여덟 가지 은화와 지역을 담은 수첩" loading="lazy"></a>
+          <figcaption>여덟 가지 은화와 지역을 담은 수첩</figcaption>
+        </figure>
+        <figure>
+          <a href="44-trail.jpg"><img src="44-trail.jpg" alt="초화정원 사슴까지 이어지는 파란 길" loading="lazy"></a>
+          <figcaption>초화정원 사슴까지 이어지는 파란 길</figcaption>
+        </figure>
+        <figure>
+          <a href="45-silver.jpg"><img src="45-silver.jpg" alt="정원 길에서 만난 첫 은화" loading="lazy"></a>
+          <figcaption>정원 길에서 만난 첫 은화</figcaption>
+        </figure>
+        <figure>
+          <a href="46-silver-pickup.jpg"><img src="46-silver-pickup.jpg" alt="사슴을 모은 뒤의 알림과 수집 수" loading="lazy"></a>
+          <figcaption>사슴을 모은 뒤의 알림과 수집 수</figcaption>
+        </figure>
+        <figure>
+          <a href="47-stamps.jpg"><img src="47-stamps.jpg" alt="삼호 서쪽을 거쳐 여섯 개를 모은 기록" loading="lazy"></a>
+          <figcaption>삼호 서쪽을 거쳐 여섯 개를 모은 기록</figcaption>
+        </figure>
+        <figure>
+          <a href="50-samho-map.jpg"><img src="50-samho-map.jpg" alt="마지막 수집 직후 지도로 확인한 삼호 강변 위치" loading="lazy"></a>
+          <figcaption>마지막 수집 직후 지도로 확인한 삼호 강변 위치</figcaption>
+        </figure>
+      </section>
+      <section class="triptych">
+        <figure>
+          <a href="48-rise.jpg"><img src="48-rise.jpg" alt="강물 위로 솟아오르는 바위" loading="lazy"></a>
+          <figcaption>강물 위로 솟아오르는 바위</figcaption>
+        </figure>
+        <figure>
+          <a href="49-stone.jpg"><img src="49-stone.jpg" alt="바위의 고래와 사람, 사슴과 배" loading="lazy"></a>
+          <figcaption>바위의 고래와 사람, 사슴과 배</figcaption>
+        </figure>
+        <figure>
+          <a href="51-rain.jpg"><img src="51-rain.jpg" alt="빗물이 흐르며 옅어지는 새김" loading="lazy"></a>
+          <figcaption>빗물이 흐르며 옅어지는 새김</figcaption>
+        </figure>
+        <figure>
+          <a href="52-fading.jpg"><img src="52-fading.jpg" alt="형상이 희미해진 암면" loading="lazy"></a>
+          <figcaption>형상이 희미해진 암면</figcaption>
+        </figure>
+        <figure>
+          <a href="53-water.jpg"><img src="53-water.jpg" alt="바위가 가라앉은 뒤 남은 물결" loading="lazy"></a>
+          <figcaption>바위가 가라앉은 뒤 남은 물결</figcaption>
+        </figure>
+        <figure>
+          <a href="54-conservation.jpg"><img src="54-conservation.jpg" alt="풍화와 3D 기록을 설명하는 보존 안내" loading="lazy"></a>
+          <figcaption>풍화와 3D 기록을 설명하는 보존 안내</figcaption>
+        </figure>
+      </section>
+      <section>
+        <figure>
+          <a href="55-samho.jpg"><img src="55-samho.jpg" alt="설명을 닫고 삼호 강변에서 이전 퀘스트 계속하기" loading="lazy"></a>
+          <figcaption>설명을 닫고 삼호 강변에서 이전 퀘스트 계속하기</figcaption>
+        </figure>
+        <figure>
+          <a href="59-touch-stone.jpg"><img src="59-touch-stone.jpg" alt="터치로 보던 중 새로고침한 뒤 이어서 본 장면" loading="lazy"></a>
+          <figcaption>터치로 보던 중 새로고침한 뒤 이어서 본 장면</figcaption>
+        </figure>
+      </section>
+      <h3>작은 화면에서 마지막 순서를 바꾸면</h3>
+      <p>별도 터치 시험은 이미 발견한 꽃과 일곱 은화가 담긴 기록을 준비했습니다. 남산 강변길의 배를 주운 뒤 같은 삼호 강변에 도착했습니다. 장면 도중 재접속과 화면 회전을 거쳐도 그림과 식재·발견 기록이 남았습니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="57-touch-album.jpg"><img src="57-touch-album.jpg" alt="568×320의 수첩" loading="lazy"></a>
+          <figcaption>568×320의 수첩</figcaption>
+        </figure>
+        <figure>
+          <a href="58-touch-trail.jpg"><img src="58-touch-trail.jpg" alt="390×320에서도 확대 버튼과 은화를 따로 누르기" loading="lazy"></a>
+          <figcaption>390×320에서도 확대 버튼과 은화를 따로 누르기</figcaption>
+        </figure>
+        <figure>
+          <a href="60-touch-lesson.jpg"><img src="60-touch-lesson.jpg" alt="건너뛰어도 읽을 수 있는 보존 이야기" loading="lazy"></a>
+          <figcaption>건너뛰어도 읽을 수 있는 보존 이야기</figcaption>
+        </figure>
+      </section>
+      <hr class="line">
+      <h2 id="start">처음부터, 또는 내 꽃으로 이어서</h2>
+      <p>항상 첫 화면에서 시작합니다. 처음에는 강변 필름을 사용합니다. 첫 화면, 색칠 화면과 산책에서 배경 버튼이나 숫자 1·2·3으로 화풍을 선택하세요. 같은 꽃으로 퀘스트만 새로 시작할 수도 있습니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="35-backgrounds.jpg"><img src="35-backgrounds.jpg" alt="첫 화면의 배경 선택" loading="lazy"></a>
+          <figcaption>첫 화면의 배경 선택</figcaption>
+        </figure>
+        <figure>
+          <a href="36-ink-home.jpg"><img src="36-ink-home.jpg" alt="수묵 담채로 바꾼 십리대밭교" loading="lazy"></a>
+          <figcaption>수묵 담채로 바꾼 십리대밭교</figcaption>
+        </figure>
+        <figure>
+          <a href="37-resume.jpg"><img src="37-resume.jpg" alt="이전 작품이 있을 때의 세 가지 선택" loading="lazy"></a>
+          <figcaption>이전 작품이 있을 때의 세 가지 선택</figcaption>
+        </figure>
+      </section>
+      <h3>산책 안내와 음량</h3>
+      <p>새 안내는 처음 4초 동안 두 배 크기로 나타납니다. 작은 안내가 계속 남고, 다음 조작으로 넘어가면 새 안내가 커집니다. 스피커를 누르면 0%에서 시작하는 음량 슬라이더가 열립니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="22-practice.jpg"><img src="22-practice.jpg" alt="처음 보이는 큰 조작 안내" loading="lazy"></a>
+          <figcaption>처음 보이는 큰 조작 안내</figcaption>
+        </figure>
+        <figure>
+          <a href="38-guide.jpg"><img src="38-guide.jpg" alt="네 초 뒤 남아 있는 같은 안내" loading="lazy"></a>
+          <figcaption>네 초 뒤 남아 있는 같은 안내</figcaption>
+        </figure>
+        <figure>
+          <a href="56-touch-guide.jpg"><img src="56-touch-guide.jpg" alt="작은 화면에서는 패드와 미니맵 사이에 안내 표시" loading="lazy"></a>
+          <figcaption>작은 화면에서는 패드와 미니맵 사이에 안내 표시</figcaption>
+        </figure>
+      </section>
+      <section>
+        <figure>
+          <a href="39-volume.jpg"><img src="39-volume.jpg" alt="키보드로 배경음과 효과음 조절" loading="lazy"></a>
+          <figcaption>키보드로 배경음과 효과음 조절</figcaption>
+        </figure>
+        <figure>
+          <a href="40-touch-volume.jpg"><img src="40-touch-volume.jpg" alt="손가락으로 슬라이더 조절" loading="lazy"></a>
+          <figcaption>손가락으로 슬라이더 조절</figcaption>
+        </figure>
+      </section>
+      <h2 id="quests">명소에서 모은 금화, 정원 어딘가에 핀 꽃</h2>
+      <p>걸음과 시선, 지도를 연습한 뒤 네 안내판을 찾아갔습니다. 첫 금화를 얻고 다시 접속해 나머지 세 곳으로 향했습니다. 네 번째 금화를 주운 뒤에야 꽃이 핀 곳을 알 수 있습니다. 은화의 수와 순서는 꽃이 피는 조건에 영향을 주지 않습니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="23-checklist.jpg"><img src="23-checklist.jpg" alt="산책 수첩의 조작 연습" loading="lazy"></a>
+          <figcaption>산책 수첩의 조작 연습</figcaption>
+        </figure>
+        <figure>
+          <a href="24-zoom.jpg"><img src="24-zoom.jpg" alt="마우스 휠로 확대한 3.0배 시야" loading="lazy"></a>
+          <figcaption>마우스 휠로 확대한 3.0배 시야</figcaption>
+        </figure>
+        <figure>
+          <a href="25-coin.jpg"><img src="25-coin.jpg" alt="십리대밭교 입구의 금화" loading="lazy"></a>
+          <figcaption>십리대밭교 입구의 금화</figcaption>
+        </figure>
+        <figure>
+          <a href="26-coin-map.jpg"><img src="26-coin-map.jpg" alt="금빛 점선과 네 곳의 도착점" loading="lazy"></a>
+          <figcaption>금빛 점선과 네 곳의 도착점</figcaption>
+        </figure>
+        <figure>
+          <a href="27-pickup.jpg"><img src="27-pickup.jpg" alt="첫 금화 획득" loading="lazy"></a>
+          <figcaption>첫 금화 획득</figcaption>
+        </figure>
+        <figure>
+          <a href="28-collection.jpg"><img src="28-collection.jpg" alt="다음 명소를 고르는 산책 수첩" loading="lazy"></a>
+          <figcaption>다음 명소를 고르는 산책 수첩</figcaption>
+        </figure>
+      </section>
+      <section class="exact">
+        <figure>
+          <a href="02-drawing.jpg"><img src="02-drawing.jpg" alt="두 번의 산책에서 똑같이 색칠한 코스모스와 노란 꽃술" loading="lazy"></a>
+          <figcaption>두 번의 산책에서 똑같이 색칠한 코스모스와 노란 꽃술</figcaption>
+        </figure>
+        <figure>
+          <a href="29-plant.jpg"><img src="29-plant.jpg" alt="전망대에서 네 번째 금화를 모은 순간" loading="lazy"></a>
+          <figcaption>전망대에서 네 번째 금화를 모은 순간</figcaption>
+        </figure>
+      </section>
+      <h2 id="walks">같은 꽃으로 두 번 걸었습니다</h2>
+      <p>같은 코스모스를 색칠하고 네 명소를 같은 순서로 찾았습니다. 첫 산책에서는 초화정원, 두 번째에는 코스모스 언덕에 꽃이 피었습니다. 지도에서 분홍색 꽃이 있는 곳을 보고 두 사진의 배경과 오른쪽 아래 좌표를 비교해 보세요.</p>
+      <section class="exact">
+        <figure>
+          <a href="32-flower-map.jpg"><img src="32-flower-map.jpg" alt="첫 산책 · 전망대에서 초화정원으로" loading="lazy"></a>
+          <figcaption>첫 산책 · 전망대에서 초화정원으로</figcaption>
+        </figure>
+        <figure>
+          <a href="repeat-map.jpg"><img src="repeat-map.jpg" alt="두 번째 산책 · 전망대에서 코스모스 언덕으로" loading="lazy"></a>
+          <figcaption>두 번째 산책 · 전망대에서 코스모스 언덕으로</figcaption>
+        </figure>
+        <figure>
+          <a href="taehwa-quest.jpg"><img src="taehwa-quest.jpg" alt="초화정원에서 저장한 JPG · X 245.0　Z 90.3" loading="lazy"></a>
+          <figcaption>초화정원에서 저장한 JPG · X 245.0　Z 90.3</figcaption>
+        </figure>
+        <figure>
+          <a href="taehwa-repeat.jpg"><img src="taehwa-repeat.jpg" alt="코스모스 언덕에서 저장한 JPG · X 316.0　Z 103.7" loading="lazy"></a>
+          <figcaption>코스모스 언덕에서 저장한 JPG · X 316.0　Z 103.7</figcaption>
+        </figure>
+        <figure>
+          <a href="33-quest-end.jpg"><img src="33-quest-end.jpg" alt="첫 산책 · 꽃을 발견한 뒤 촬영 직전의 화면" loading="lazy"></a>
+          <figcaption>첫 산책 · 꽃을 발견한 뒤 촬영 직전의 화면</figcaption>
+        </figure>
+        <figure>
+          <a href="repeat-end.jpg"><img src="repeat-end.jpg" alt="두 번째 산책 · 왼쪽에 십리대밭교 아치가 보이는 구도" loading="lazy"></a>
+          <figcaption>두 번째 산책 · 왼쪽에 십리대밭교 아치가 보이는 구도</figcaption>
+        </figure>
+      </section>
+      <p>두 번 모두 정적 빌드에서 키보드와 마우스로 이동하며 시험용 시계로 이동 시간을 조절했습니다. 식재 위치와 시점은 따로 지정하지 않았습니다.</p>
+      <hr class="line">
+      <h2 id="wildlife">물가의 새와 연어</h2>
+      <p>출발한 다리 옆의 백로는 몸을 낮춰 긴 부리로 물을 찍습니다. 청둥오리 한 쌍은 머리를 돌리며 유영하고, 연어가 수면을 박차면 작은 물방울과 파문이 남습니다. 제비는 네 마리가 서로 다른 박자로 날갯짓합니다.</p>
+      <section>
+        <figure>
+          <a href="egret.webp"><img src="egret.webp" alt="백로 · 접히는 목과 뻗은 부리" loading="lazy"></a>
+          <figcaption>백로 · 접히는 목과 뻗은 부리</figcaption>
+        </figure>
+        <figure>
+          <a href="mallards.webp"><img src="mallards.webp" alt="청둥오리 · 얼굴 색과 날개 무늬가 다른 한 쌍" loading="lazy"></a>
+          <figcaption>청둥오리 · 얼굴 색과 날개 무늬가 다른 한 쌍</figcaption>
+        </figure>
+        <figure>
+          <a href="salmon.webp"><img src="salmon.webp" alt="연어 · 옆구리 무늬와 휘어지는 꼬리" loading="lazy"></a>
+          <figcaption>연어 · 옆구리 무늬와 휘어지는 꼬리</figcaption>
+        </figure>
+        <figure>
+          <a href="swallows.webp"><img src="swallows.webp" alt="제비 · 갈라진 꼬리와 날개" loading="lazy"></a>
+          <figcaption>제비 · 갈라진 꼬리와 날개</figcaption>
+        </figure>
+      </section>
+      <h2 id="secret">달빛을 가르는 고래 무리</h2>
+      <p>태화강 전망대의 안내판을 읽고 옥상에 오르면 강에 관한 수수께끼가 나옵니다. 암호를 맞히면 고래와 돌고래가 별빛을 따라 강 위로 솟아오릅니다. 18초 후에는 옥상에서 보던 방향과 배율로 돌아옵니다.</p>
+      <details><summary>전망대의 암호 보기</summary><p>옥상에서 키보드로 <b>BLUE</b>를 입력하거나 ‘강의 암호’ 글자판에서 B → L → U → E 순으로 누르세요. 암호를 다시 입력하면 여러 번 볼 수 있습니다.</p></details>
+      <figure class="feature">
+        <video controls playsinline muted preload="none" poster="pod.webp" aria-label="실개천의 동물과 전망대의 별빛 여행" src="wildlife.mp4"></video>
+        <figcaption>
+          <strong>실개천의 동물과 전망대의 별빛 여행</strong>
+          <a href="wildlife.mp4">영상 열기 · 31초 · 무음 ↗</a>
+        </figcaption>
+      </figure>
+      <p>영상 앞 13초는 산책로에서 바라본 동물, 뒤 18초는 비밀 장면입니다. 동물과 암각화 영상은 게임의 3D 장면을 시각별로 다시 그려 초당 24장으로 합쳤습니다. 기기에서의 실제 처리 속도는 환경에 따라 달라집니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="30-riddle.jpg"><img src="30-riddle.jpg" alt="옥상에서 만나는 글자판" loading="lazy"></a>
+          <figcaption>옥상에서 만나는 글자판</figcaption>
+        </figure>
+        <figure>
+          <a href="31-whale.jpg"><img src="31-whale.jpg" alt="고래와 돌고래가 떠오르는 장면" loading="lazy"></a>
+          <figcaption>고래와 돌고래가 떠오르는 장면</figcaption>
+        </figure>
+        <figure>
+          <a href="41-close.jpg"><img src="41-close.jpg" alt="흰 가슴지느러미와 배의 주름" loading="lazy"></a>
+          <figcaption>흰 가슴지느러미와 배의 주름</figcaption>
+        </figure>
+        <figure>
+          <a href="42-bridge.jpg"><img src="42-bridge.jpg" alt="무리를 따라 달라지는 카메라 각도" loading="lazy"></a>
+          <figcaption>무리를 따라 달라지는 카메라 각도</figcaption>
+        </figure>
+        <figure>
+          <a href="34-touch-pod.jpg"><img src="34-touch-pod.jpg" alt="작은 가로 화면에서의 재생" loading="lazy"></a>
+          <figcaption>작은 가로 화면에서의 재생</figcaption>
+        </figure>
+        <figure>
+          <a href="moonlight.jpg"><img src="moonlight.jpg" alt="보름달 아래의 혹등고래와 별빛" loading="lazy"></a>
+          <figcaption>보름달 아래의 혹등고래와 별빛</figcaption>
+        </figure>
+      </section>
+      <h2 id="ideas">다음 산책을 위한 아이디어</h2>
+      <p>아래 네 가지는 다음 버전 제안입니다. 이번에 추가한 확대 기능으로 동물을 오래 바라볼 이유를 만드는 첫 번째 아이디어를 추천합니다.</p>
+      <details open><summary>물가 관찰 수첩</summary><p>2배 이상으로 백로나 청둥오리를 2초간 바라보면 수첩에 작은 세밀화와 장소가 남습니다. 다음 장에는 깃털과 물결 같은 단서를 그려 둡니다. 관찰 보상은 사진 여백에 선택해서 넣을 수 있는 작은 무늬입니다.</p></details>
+      <details><summary>은하수 다리의 별자리</summary><p>유리 바닥 위에서 잠깐 아래를 보면 강물에 별 일곱 개가 고래 모양으로 이어지고 전망대 쪽에 마지막 빛이 남습니다.</p></details>
+      <details><summary>만회정의 풍경 소리</summary><p>마루 두 기둥 사이에 강 너머 대숲을 담으면 처마 끝 풍경이 흔들리고, 그 구도가 수첩에 한 장의 그림으로 남습니다.</p></details>
+      <details><summary>십리대숲에 내리는 꽃빛</summary><p>발견 뒤 대숲을 다시 찾아 고개를 들면, 내가 색칠한 꽃의 색을 띤 빛이 대나무 사이로 흩어지며 꽃의 방향을 가리킵니다.</p></details>
+      <hr class="line">
       <h2>같은 정원, 세 가지 화풍</h2>
       <p>세 장 모두 십리대밭교를 바라보는 같은 구도입니다. <a href="./looks/">비교 화면</a>에서 대숲이나 만회정으로 장소를 바꾸고 가운데 선을 밀어 보세요.</p>
       <section class="triptych">
@@ -48,8 +483,8 @@
           <figcaption>1 · 햇살 정원</figcaption>
         </figure>
         <figure>
-          <a href="./looks/#arch"><img src="looks/arch-film.webp" alt="2 · 강변 필름" loading="lazy"></a>
-          <figcaption>2 · 강변 필름</figcaption>
+          <a href="./looks/#arch"><img src="looks/arch-film.webp" alt="2 · 강변 필름 (기본)" loading="lazy"></a>
+          <figcaption>2 · 강변 필름 (기본)</figcaption>
         </figure>
         <figure>
           <a href="./looks/#arch"><img src="looks/arch-ink.webp" alt="3 · 수묵 담채" loading="lazy"></a>
@@ -70,15 +505,15 @@
         </figure>
       </section>
       <h2>직접 저장한 기념사진</h2>
-      <p>PC와 터치 산책에서 식재 추첨 한 번을 고정해 같은 지점으로 걸어갔습니다. PC에서는 화풍 세 가지로, 터치에서는 기본 화풍으로 저장했습니다. 왼쪽 아래에는 직접 그린 원본, 오른쪽 아래에는 십리대숲의 꽃 좌표 X 260.0, Z 124.2가 보입니다. 촬영자 위치는 약 X 262.59, Z 125.21입니다.</p>
+      <p>이전 저장본 복원 시험에서는 직접 색칠한 꽃에 이전 형식의 십리대숲 좌표를 붙여 같은 장소까지 걸어갔습니다. PC에서는 화풍 세 가지로, 터치에서는 기본 화풍으로 저장했습니다. 왼쪽 아래에는 직접 색칠한 원본, 오른쪽 아래에는 십리대숲의 꽃 좌표 X 260.0, Z 124.2가 보입니다. 촬영자 위치는 약 X 262.59, Z 125.21입니다.</p>
       <section id="files">
         <figure>
-          <a href="taehwa-bloom.jpg"><img src="taehwa-bloom.jpg" alt="햇살 정원 · 마우스로 그린 여섯 장의 꽃잎 · 1600×1128" loading="lazy"></a>
-          <figcaption>햇살 정원 · 마우스로 그린 여섯 장의 꽃잎 · 1600×1128</figcaption>
+          <a href="taehwa-bloom.jpg"><img src="taehwa-bloom.jpg" alt="햇살 정원 · 마우스로 칠한 여덟 장의 꽃잎 · 1600×1128" loading="lazy"></a>
+          <figcaption>햇살 정원 · 마우스로 칠한 여덟 장의 꽃잎 · 1600×1128</figcaption>
         </figure>
         <figure>
-          <a href="taehwa-touch.jpg"><img src="taehwa-touch.jpg" alt="터치로 그린 파란 꽃 · 1600×967" loading="lazy"></a>
-          <figcaption>터치로 그린 파란 꽃 · 1600×967</figcaption>
+          <a href="taehwa-touch.jpg"><img src="taehwa-touch.jpg" alt="터치로 칠한 파란 꽃 · 1600×967" loading="lazy"></a>
+          <figcaption>터치로 칠한 파란 꽃 · 1600×967</figcaption>
         </figure>
         <figure>
           <a href="taehwa-film.jpg"><img src="taehwa-film.jpg" alt="강변 필름 · 같은 그림과 좌표로 저장 · 1600×1128" loading="lazy"></a>
@@ -125,11 +560,11 @@
           <figcaption>태화강 전망대 · 옛 취수탑의 역사와 옥상 시점 선택</figcaption>
         </figure>
       </section>
-      <p>전체 지도에서 목적지를 바꾸면 찾고 있는 꽃의 위치는 그대로 남습니다. 전망대에서 둘러본 뒤 다시 내려왔을 때도 안내판 앞 시점이 유지됐습니다.</p>
+      <p>전체 지도에서 목적지를 고르면 갈 수 있는 길이 표시됩니다. 전망대에서 둘러본 뒤 다시 내려왔을 때도 안내판 앞 시점이 유지됐습니다.</p>
       <section>
         <figure>
-          <a href="17-route.jpg"><img src="17-route.jpg" alt="태화강 전망대로 가는 초록 점선과 분홍색 내 꽃" loading="lazy"></a>
-          <figcaption>태화강 전망대로 가는 초록 점선과 분홍색 내 꽃</figcaption>
+          <a href="17-route.jpg"><img src="17-route.jpg" alt="태화강 전망대 입구까지 금화가 남은 길" loading="lazy"></a>
+          <figcaption>태화강 전망대 입구까지 금화가 남은 길</figcaption>
         </figure>
         <figure>
           <a href="18-terrace.jpg"><img src="18-terrace.jpg" alt="옥상에서 강 건너 십리대숲을 바라본 모습" loading="lazy"></a>
@@ -145,15 +580,15 @@
         </figure>
       </section>
       <h2 id="desktop">키보드와 마우스로 걷기</h2>
-      <p>1280×720 가로 창에서 꽃을 그리고 지도를 열었습니다. 새로고침 후 실개천을 건너 서쪽으로 돌아서서 꽃송이를 눌러 발견했습니다.</p>
+      <p>1280×720 가로 창에서 꽃을 색칠하고 지도를 열었습니다. 새로고침 후 실개천을 건너 서쪽으로 돌아서서 꽃송이를 눌러 발견했습니다.</p>
       <section>
         <figure>
           <a href="01-home.jpg"><img src="01-home.jpg" alt="01  ·  체험 입장" loading="lazy"></a>
           <figcaption>01  ·  체험 입장</figcaption>
         </figure>
         <figure>
-          <a href="02-drawing.jpg"><img src="02-drawing.jpg" alt="02  ·  두 가지 색으로 그린 꽃송이" loading="lazy"></a>
-          <figcaption>02  ·  두 가지 색으로 그린 꽃송이</figcaption>
+          <a href="02-drawing.jpg"><img src="02-drawing.jpg" alt="02  ·  두 색을 섞은 꽃잎과 노란 꽃술" loading="lazy"></a>
+          <figcaption>02  ·  두 색을 섞은 꽃잎과 노란 꽃술</figcaption>
         </figure>
         <figure>
           <a href="03-walk.jpg"><img src="03-walk.jpg" alt="03  ·  실개천과 오른쪽 아래 미니맵" loading="lazy"></a>
@@ -177,7 +612,7 @@
         </figure>
       </section>
       <h2 id="touch">두 손가락 조작과 화면 회전</h2>
-      <p>844×390과 390×844를 오갔습니다. 첫 산책에서는 무작위로 심은 꽃과 산책 위치를 복원했습니다. 두 번째 산책에서는 패드로 십리대숲까지 걸어가 촬영하고, 미리보기에서 화면을 돌렸다 돌아와 JPG를 저장했습니다.</p>
+      <p>844×390과 390×844를 오갔습니다. 첫 산책에서는 연습 중인 그림과 보행 위치를 복원했습니다. 두 번째 산책에서는 패드로 십리대숲까지 걸어가 촬영하고, 미리보기에서 화면을 돌렸다 돌아와 JPG를 저장했습니다.</p>
       <section>
         <figure>
           <a href="08-portrait.jpg"><img src="08-portrait.jpg" alt="08  ·  세로 전환 시 일시정지" loading="lazy"></a>
@@ -220,14 +655,84 @@
           <figcaption>수묵 담채 · 옥상에서 화풍 바꾸기</figcaption>
         </figure>
       </section>
-      <h2 id="sites">아홉 곳의 접근 시야</h2>
-      <p>이 비교에서는 각 경로에서 꽃과 약 2.4~3.8 가상 단위 떨어진 지점에 시험용 카메라를 놓고, 동일한 기준 꽃이 보이는지 확인했습니다. 위 두 산책의 입력 시험과 별도로 촬영한 화면입니다.</p>
-      <section>
-        <figure class="wide">
-          <a href="sites.jpg"><img src="sites.jpg" alt="각 행의 왼쪽부터 십리대숲, 실개천 꽃길, 햇살마당 / 십리대밭교 앞, 태화강 강변길, 초화정원 / 대숲 산책길, 버드나무길, 코스모스 언덕" loading="lazy"></a>
-          <figcaption>각 행의 왼쪽부터 십리대숲, 실개천 꽃길, 햇살마당 / 십리대밭교 앞, 태화강 강변길, 초화정원 / 대숲 산책길, 버드나무길, 코스모스 언덕</figcaption>
+      <h2 id="browsers">삼호지구에서 다른 브라우저로도 확인했습니다</h2>
+      <p>Linux의 Firefox 162와 WebKit 27.2에서 동작 줄이기를 켰습니다. 색칠한 꽃에 은화 일곱 개를 모은 시험용 기록을 붙이고 물고기를 마지막으로 주웠습니다. 두 브라우저 모두 같은 강변으로 이동했습니다. 일시 정지, 지도, 건너뛰기, 보존 안내를 거쳐 다시 걸었습니다.</p>
+      <section class="triptych">
+        <figure>
+          <a href="firefox-map.jpg"><img src="firefox-map.jpg" alt="Firefox · 물고기 은화로 이어지는 길" loading="lazy"></a>
+          <figcaption>Firefox · 물고기 은화로 이어지는 길</figcaption>
+        </figure>
+        <figure>
+          <a href="firefox-film.jpg"><img src="firefox-film.jpg" alt="Firefox · 동작 줄이기를 켠 암각화 장면" loading="lazy"></a>
+          <figcaption>Firefox · 동작 줄이기를 켠 암각화 장면</figcaption>
+        </figure>
+        <figure>
+          <a href="webkit-garden.jpg"><img src="webkit-garden.jpg" alt="WebKit · 가로 화면에서 산책 시작" loading="lazy"></a>
+          <figcaption>WebKit · 가로 화면에서 산책 시작</figcaption>
+        </figure>
+        <figure>
+          <a href="webkit-film.jpg"><img src="webkit-film.jpg" alt="WebKit · 물고기 은화로 장면 시작" loading="lazy"></a>
+          <figcaption>WebKit · 물고기 은화로 장면 시작</figcaption>
+        </figure>
+        <figure>
+          <a href="webkit-lesson.jpg"><img src="webkit-lesson.jpg" alt="WebKit · 보존 이야기" loading="lazy"></a>
+          <figcaption>WebKit · 보존 이야기</figcaption>
+        </figure>
+        <figure>
+          <a href="webkit-samho.jpg"><img src="webkit-samho.jpg" alt="WebKit · 삼호 강변에서 다시 걷기" loading="lazy"></a>
+          <figcaption>WebKit · 삼호 강변에서 다시 걷기</figcaption>
         </figure>
       </section>
+      <section class="pair">
+        <figure>
+          <a href="firefox-drawing.jpg"><img src="firefox-drawing.jpg" alt="Firefox 162 · 빨강과 주황으로 칠한 튤립" loading="lazy"></a>
+          <figcaption>Firefox 162 · 빨강과 주황으로 칠한 튤립</figcaption>
+        </figure>
+        <figure>
+          <a href="webkit-drawing.jpg"><img src="webkit-drawing.jpg" alt="WebKit 27.2 · 보라와 흰색으로 칠한 연꽃" loading="lazy"></a>
+          <figcaption>WebKit 27.2 · 보라와 흰색으로 칠한 연꽃</figcaption>
+        </figure>
+      </section>
+      <p>별도 촬영 시험에서는 삼호지구 꽃길에 꽃이 피어 있고 은화 여덟 개를 모두 모은 상태를 준비했습니다. 직접 색칠한 도안과 색을 저장하고 다시 열어 발견과 촬영을 거쳐 JPG를 내려받았습니다. WebKit에서는 IndexedDB에서 Blob 저장이 실패한 뒤 같은 PNG를 바이트로 보관했습니다. 두 브라우저 모두 도안과 색을 읽어 꽃송이를 재구성했습니다.</p>
+      <section class="exact">
+        <figure>
+          <a href="firefox-samho-art.jpg"><img src="firefox-samho-art.jpg" alt="Firefox · 삼호지구 꽃길의 원본과 좌표를 담은 JPG" loading="lazy"></a>
+          <figcaption>Firefox · 삼호지구 꽃길의 원본과 좌표를 담은 JPG</figcaption>
+        </figure>
+        <figure>
+          <a href="webkit-samho-art.jpg"><img src="webkit-samho-art.jpg" alt="WebKit · 같은 장소의 터치 화면에서 저장한 JPG" loading="lazy"></a>
+          <figcaption>WebKit · 같은 장소의 터치 화면에서 저장한 JPG</figcaption>
+        </figure>
+      </section>
+      <h2 id="sites">열두 곳의 접근 시야</h2>
+      <p>열두 곳의 보행 경로에서 꽃과 줄기가 어떻게 보이는지 확인했습니다. 열 가지 도안을 차례로 심고 마지막 두 곳에는 코스모스와 튤립을 다시 심었습니다. 이 비교 사진은 꽃에서 2.4~4.6 가상 단위 떨어진 길에 시험용 카메라를 놓고 촬영했습니다.</p>
+      <section>
+        <figure class="wide">
+          <a href="sites.jpg"><img src="sites.jpg" alt="각 행의 왼쪽부터 십리대숲, 실개천 꽃길, 햇살마당 / 십리대밭교 앞, 태화강 강변길, 초화정원 / 대숲 산책길, 버드나무길, 코스모스 언덕 / 삼호지구 꽃길, 삼호대숲, 남산 강변길" loading="lazy"></a>
+          <figcaption>각 행의 왼쪽부터 십리대숲, 실개천 꽃길, 햇살마당 / 십리대밭교 앞, 태화강 강변길, 초화정원 / 대숲 산책길, 버드나무길, 코스모스 언덕 / 삼호지구 꽃길, 삼호대숲, 남산 강변길</figcaption>
+        </figure>
+      </section>
+      <p class="byline">시험 환경 · Debian 13, Chromium 156, WebGL 2와 SwiftShader. 추가 시험은 Linux용 Firefox 162와 WebKit 27.2에서 진행했습니다. 터치 입력은 데스크톱에서 에뮬레이션했습니다. 실제 스마트폰 및 다른 브라우저의 성능은 미검증입니다.</p>
     </main>
+    <footer><a href="#top">기록 맨 위로 ↑</a></footer>
+    <script>
+      for (const group of document.querySelectorAll('.switcher')) {
+        const view = document.getElementById(group.dataset.target)
+        const modes = group.querySelectorAll('button')
+        for (const button of modes) {
+          button.onclick = () => {
+            view.dataset.mode = button.dataset.mode
+            for (const option of modes) option.setAttribute('aria-pressed', String(button === option))
+          }
+        }
+      }
+      const path = location.pathname.replace(/index\.html$/, '')
+      if (/^https?:$/.test(location.protocol) && /\/(verification|docs\/evidence)\/$/.test(path)) {
+        for (const play of document.querySelectorAll('#play, .start-game')) {
+          play.href = path.endsWith('/verification/') ? '../quests/' : '../../'
+          play.hidden = false
+        }
+      }
+    </script>
   </body>
 </html>

@@ -1,7 +1,8 @@
 import { $, button } from './ui.ts'
 import { advance, turn } from './walk.ts'
 import { clamp, distance, p, type Point, type Pose } from './world.ts'
-import type { Place } from './places.ts'
+import type { Destination } from './silver.ts'
+import { Lens } from './zoom.ts'
 import type { GardenMap } from './map.ts'
 
 type Look = { id: number; x: number; y: number; travel: number }
@@ -11,10 +12,19 @@ export class Controls {
   private stick?: number
   private move = p(0, 0)
   private look?: Look
+  readonly lens = new Lens()
+  private fingers = new Map<number, Point>()
+  private pinch?: { separation: number; zoom: number }
   private touches = new Map<number, Point>()
   private keysEnabled: () => boolean
 
-  constructor(active: () => boolean, pose: () => Pose, tap: (x: number, y: number) => void) {
+  constructor(
+    active: () => boolean,
+    pose: () => Pose,
+    tap: (x: number, y: number) => void,
+    turned: () => void,
+    zoomed: () => void,
+  ) {
     this.keysEnabled = active
     const view = $('view'),
       pad = $('pad')
@@ -44,20 +54,54 @@ export class Controls {
       movePad(e)
     }
     pad.onpointermove = movePad
+    view.addEventListener(
+      'wheel',
+      (e) => {
+        if (!active() || e.metaKey || e.ctrlKey || !e.deltaY) return
+        e.preventDefault()
+        if (this.lens.wheel(e.deltaY, e.deltaMode)) zoomed()
+      },
+      { passive: false },
+    )
+    const separation = () => {
+      const [a, b] = this.fingers.values()
+      return Math.max(10, distance(a, b))
+    }
     view.onpointerdown = (e) => {
-      if (!active() || this.look || e.button !== 0) return
+      if (!active() || e.button !== 0) return
+      if (e.pointerType === 'touch') {
+        if (this.fingers.size >= 2) return
+        this.fingers.set(e.pointerId, p(e.clientX, e.clientY))
+        if (this.fingers.size === 2) {
+          this.look = undefined
+          this.pinch = { separation: separation(), zoom: this.lens.value }
+          view.setPointerCapture(e.pointerId)
+          return
+        }
+      }
+      if (this.look || this.pinch) return
       e.preventDefault()
       view.setPointerCapture(e.pointerId)
       this.look = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: 0 }
     }
     view.onpointermove = (e) => {
-      if (!active() || this.look?.id !== e.pointerId) return
+      if (!active()) return
+      if (this.fingers.has(e.pointerId)) {
+        this.fingers.set(e.pointerId, p(e.clientX, e.clientY))
+        if (this.pinch && this.fingers.size === 2) {
+          if (this.lens.set((this.pinch.zoom * separation()) / this.pinch.separation)) zoomed()
+          return
+        }
+      }
+      if (this.look?.id !== e.pointerId) return
       const dx = e.clientX - this.look.x,
         dy = e.clientY - this.look.y
+      const previous = this.look.travel
       this.look.travel += Math.hypot(dx, dy)
       this.look.x = e.clientX
       this.look.y = e.clientY
-      turn(pose(), dx, dy, clamp(2.85 / view.clientWidth, 0.0025, 0.0075))
+      turn(pose(), dx, dy, clamp(2.85 / view.clientWidth, 0.0025, 0.0075) / this.lens.value)
+      if (previous < 18 && this.look.travel >= 18) turned()
     }
     view.onpointerup = (e) => {
       if (this.look?.id !== e.pointerId) return
@@ -70,6 +114,7 @@ export class Controls {
         if (this.stick === e.pointerId) this.resetPad()
       })
       view.addEventListener(name, (e) => {
+        if (this.fingers.delete(e.pointerId)) this.pinch = undefined
         if (this.look?.id === e.pointerId) this.look = undefined
       })
     }
@@ -83,6 +128,8 @@ export class Controls {
   stop() {
     this.resetPad()
     this.look = undefined
+    this.pinch = undefined
+    this.fingers.clear()
     this.keys.clear()
     this.touches.clear()
   }
@@ -94,7 +141,7 @@ export class Controls {
     if (elevated) turn(pose, right, -forward, Math.min(0.18, seconds) * 1.31)
     else advance(pose, right, forward, seconds)
   }
-  setupMap(getMap: () => GardenMap, paint: () => void, select: (place: Place) => void) {
+  setupMap(getMap: () => GardenMap, paint: () => void, select: (place: Destination) => void) {
     let tap: Point | undefined
     const chart = $('chart')
     button('plus').onclick = () => {

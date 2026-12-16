@@ -28,6 +28,22 @@ export class Batch {
     this.uv.push(u, t)
   }
 
+  // Share vertices around each ring so smoothly varying surfaces can use
+  // continuous normals, including the join at the last segment.
+  rings(rows: number, sides: number, sample: (row: number, angle: number) => [Vector3, Color]) {
+    const base = this.pos.length / 3
+    for (let row = 0; row <= rows; row++) {
+      for (let i = 0; i < sides; i++) {
+        const [at, tint] = sample(row, (i * tau) / sides)
+        this.vertex(at, tint, row / rows, i / sides)
+        if (!row) continue
+        const k = base + row * sides + i,
+          n = base + row * sides + ((i + 1) % sides)
+        this.indices.push(k, k - sides, n, n, k - sides, n - sides)
+      }
+    }
+  }
+
   quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, bottom: Color, top = bottom, tile = 0) {
     const i = this.pos.length / 3
     const x = (tile % 4) / 4,
@@ -104,7 +120,7 @@ export class Batch {
     )
   }
 
-  build(material: Material) {
+  build<M extends Material>(material: M) {
     const g = new BufferGeometry()
     g.setAttribute('position', new Float32BufferAttribute(this.pos, 3))
     g.setAttribute('color', new Float32BufferAttribute(this.rgb, 3))

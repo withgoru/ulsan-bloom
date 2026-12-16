@@ -1,0 +1,412 @@
+/* The optional trail has its own count. Blue is reserved for silver,
+   leaving the gold landmark route and the pink flower route distinct. */
+#silver {
+  position: absolute;
+  left: var(--left);
+  top: calc(var(--edge) + var(--control) + var(--gap));
+  padding: 0.36em 0.93em 0.36em 0.41em;
+  border: 1px solid #f1f8ffae;
+  border-radius: 3em;
+  font-size: clamp(14px, 1.97vmin, 19px);
+  background: #f8fbfff2;
+  color: #28476e;
+  font-weight: 690;
+  box-shadow: 0 2px 10px #0f254326;
+}
+#silver.tracking,
+#silver.complete {
+  background: #213b5bea;
+  color: #fff;
+}
+#silver img {
+  height: 2.03em;
+  width: 2.03em;
+}
+#silver b {
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.22em;
+}
+.elevated #silver,
+#mission[data-stage='silver'] #task-icon svg:first-child {
+  display: none;
+}
+#mission[data-stage='silver'],
+#reward.silver {
+  --gold: #c2eaff;
+  background: #153251f5;
+  border-color: #d4e9ff;
+}
+#mission[data-stage='silver'] #task-icon::before {
+  background: #153251;
+}
+#reward.silver,
+#mission[data-stage='silver'] .mission-text span {
+  color: #cbeafa;
+}
+#silver-key i {
+  width: 1.17em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b8d8f7, white 60%, #7292b1);
+  border: 2px solid #345884;
+}
+#silver-key {
+  color: #284c73;
+}
+#album,
+#lesson {
+  font-size: clamp(15px, 2.12vmin, 20px);
+  padding: clamp(19px, 3.5vmin, 32px);
+  max-height: 94dvh;
+  width: min(94vw, 760px);
+  color: #193650;
+  background: #f9faf9;
+  overflow-y: auto;
+}
+#lesson {
+  width: min(94vw, 596px);
+}
+#album header button,
+#lesson header button {
+  background: #e1ebf1;
+}
+#album-count {
+  background: #213e60;
+  padding: 0.39em 0.91em;
+  border-radius: 3em;
+  font-size: 0.96em;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+#silver-prompt {
+  margin: 0.85em 0 1.2em;
+  font-size: 1.04em;
+  color: #425e71;
+}
+#motifs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.68em;
+}
+#motifs button {
+  flex-direction: column;
+  gap: 0.37em;
+  background: #edf2f4;
+  color: #284467;
+  padding: 0.83em 0.12em 0.95em;
+  border: 1px solid #d9e1e8;
+  border-radius: 1em;
+  font-size: 0.94em;
+}
+#motifs button:is([aria-pressed='true'], :enabled:hover) {
+  border-color: #2e6189;
+  background: #dbeaf5;
+}
+#motifs button:disabled {
+  color: white;
+  opacity: 1;
+  background: #254361;
+  border-color: #1a3b61;
+}
+#motifs button small {
+  font-size: 0.89em;
+}
+#motifs button:disabled small {
+  color: #b5e3f6;
+}
+#motifs button img {
+  display: block;
+  width: clamp(40px, 10vh, 94px);
+  aspect-ratio: 1;
+  margin-bottom: 0.21em;
+  filter: drop-shadow(0 3px 3px #162d4533);
+}
+#motifs button:enabled img {
+  opacity: 0.65;
+}
+#album footer,
+#lesson footer {
+  justify-content: space-between;
+  margin-top: 1.12em;
+}
+:is(#album, #lesson) footer button {
+  font-size: 0.97em;
+  height: 3.04em;
+  padding: 0 1.36em;
+  margin: 0;
+}
+:is(#album, #lesson) footer .primary {
+  background: #244e7b;
+}
+:is(#album, #lesson) footer .secondary {
+  background: #e4ebf2;
+  color: #224e74;
+}
+#lesson header small {
+  font-weight: 780;
+  color: #466f90;
+}
+#lesson h2 {
+  margin: 0.26em 0 0.72em;
+  font-size: 1.4em;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+#impressions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 0.5em;
+}
+#impressions img {
+  width: 10.7%;
+  filter: drop-shadow(0 3px 2px #223f541f);
+}
+#lesson p {
+  line-height: 1.64;
+  margin: 0.71em 0;
+  word-break: keep-all;
+}
+#lesson > small {
+  display: block;
+  color: #4f6a7e;
+  font-size: 0.86em;
+  line-height: 1.4;
+}
+@media (max-height: 590px), (max-width: 740px) {
+  #silver {
+    font-size: 12px;
+  }
+  #album,
+  #lesson {
+    font-size: clamp(12px, 3.72vmin, 15px);
+    padding: 2.5vh 3.2vw;
+    max-height: 96dvh;
+  }
+  #album header h2,
+  #lesson h2 {
+    font-size: 1.38em;
+  }
+  #silver-prompt {
+    margin: 0.46em 0 0.64em;
+  }
+  #motifs {
+    gap: 0.48em;
+  }
+  #motifs button {
+    padding: 0.51em 0;
+    gap: 0.15em;
+  }
+  #motifs button img {
+    width: clamp(27px, 10.8vh, 58px);
+    margin: 0;
+  }
+  #lesson p {
+    margin: 0.5em 0;
+    line-height: 1.47;
+  }
+  #lesson h2 {
+    margin: 0.02em 0 0.36em;
+  }
+  #impressions img {
+    width: min(10%, 10.5vh);
+  }
+  #album footer,
+  #lesson footer {
+    margin-top: 0.65em;
+  }
+  #album footer button,
+  #lesson footer button {
+    height: 2.94em;
+  }
+}
+/* Leave the easternmost silver coin and the bridge tappable at map fit. */
+@media (max-width: 760px) {
+  .map-view {
+    display: flex;
+  }
+  #chart {
+    min-width: 0;
+    flex: 1;
+  }
+  .map-zoom {
+    position: static;
+    justify-content: center;
+    padding: 0 1.4vmin;
+    background: #e9f0e1;
+  }
+}
+@media (max-width: 710px) {
+  #silver span {
+    display: none;
+  }
+  #silver {
+    gap: 0.14em;
+  }
+  #silver-key b {
+    max-width: 10em;
+    text-align: center;
+    text-wrap: balance;
+    word-break: keep-all;
+    line-height: 1.22;
+  }
+}
+@media (max-width: 520px), (max-height: 335px) {
+  #album header button,
+  #lesson header button {
+    width: 32px;
+    height: 32px;
+  }
+  #motifs button strong {
+    font-size: 0.96em;
+  }
+  #album-count {
+    font-size: 0.92em;
+  }
+  #silver-prompt {
+    font-size: 0.95em;
+  }
+  #lesson #impressions {
+    display: none;
+  }
+  #lesson header {
+    margin: 0;
+  }
+}
+@media (max-width: 464px) {
+  #motif-calf strong {
+    font-size: 0.84em !important;
+  }
+  #silver-key b {
+    max-width: 5.5em;
+  }
+  .atlas header h2 svg {
+    display: none;
+  }
+}
+
+/* Only film controls and the volume slider remain while the camera moves. */
+#app[data-cinema] #garden > :not(#view, #cinema),
+#app[data-cinema] #utilities > :not(#sound, #mixer) {
+  display: none;
+}
+#app[data-cinema] #sound,
+#cinema button {
+  background: #0d192780;
+  border: 1px solid #fbf9eb53;
+  color: #fffced;
+  backdrop-filter: blur(7px);
+}
+#cinema {
+  color: white;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#030b1b83 0%, transparent 18%, transparent 78%, #020811b0);
+  pointer-events: auto;
+  font-size: clamp(14px, 2.04vmin, 19px);
+  --fade: 1;
+  --credit: 1;
+}
+#cinema::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--fade);
+  background: #050c17;
+  pointer-events: none;
+}
+#film-credit {
+  position: absolute;
+  top: var(--edge);
+  left: var(--left);
+  display: grid;
+  gap: 0.43em;
+  opacity: var(--credit);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 7px #041322b5;
+}
+#film-credit small {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+#film-credit b {
+  font-family: Yeon, serif;
+  font-weight: 400;
+  font-size: 1.84em;
+  line-height: 1;
+}
+#subtitle {
+  position: absolute;
+  bottom: calc(var(--bottom) + var(--control) + 0.7em);
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+  color: #fffcf0;
+  text-shadow:
+    0 2px 6px #010e1d,
+    0 1px 2px #010e1d,
+    0 1px 10px #010e1d;
+  font-size: clamp(16px, 2.78vmin, 30px);
+  line-height: 1.4;
+  text-wrap: balance;
+  padding: 0 3vw;
+  word-break: keep-all;
+}
+.film-controls {
+  position: absolute;
+  bottom: var(--bottom);
+  left: var(--left);
+  right: var(--right);
+  display: flex;
+  gap: 0.65em;
+  align-items: center;
+}
+#cinema button {
+  width: var(--control);
+  height: var(--control);
+  border-radius: 3em;
+}
+#cinema button:hover,
+#app[data-cinema] #sound:hover {
+  background: #0c2034cc;
+  border-color: #fff9;
+}
+#cinema #skip-film {
+  padding: 0 1.2em;
+  margin-left: auto;
+  width: auto;
+  font-weight: 630;
+}
+#cinema .track {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: #e2e8f429;
+}
+#film-progress {
+  background: #f8e7ac;
+  transform-origin: left;
+  width: 100%;
+  height: 100%;
+}
+#film-time {
+  font-weight: 600;
+  font-size: 0.94em;
+  color: #fffdf4;
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.33em;
+  text-shadow: 0 1px 5px #001023;
+}
+@media (max-height: 430px) {
+  #cinema {
+    font-size: 12px;
+  }
+  #subtitle {
+    font-size: clamp(14px, 4.55vh, 18px);
+    bottom: calc(var(--bottom) + 43px);
+  }
+  #film-credit b {
+    font-size: 1.51em;
+  }
+}

@@ -33,19 +33,20 @@ export function fixtures(scene: Scene, c: Pen) {
         end = ((j + 1) * length) / boards
       const wood = color(['#d6a873', '#e4b880', '#d5a574', '#eaba7d'][j % 4])
       mesh.quad(
-        point(start, 0.06, -r),
-        point(start, 0.06, r),
+        point(start + 0.018, 0.06, -r),
+        point(start + 0.018, 0.06, r),
         point(end, 0.06, r),
         point(end, 0.06, -r),
         wood,
         color(wood, 0.88),
       )
       mesh.quad(
-        point(start, 0.062, -r),
-        point(start, 0.062, r),
-        point(start + 0.014, 0.062, r),
-        point(start + 0.014, 0.062, -r),
-        color('#654738'),
+        point(start, 0.06, -r),
+        point(start, 0.06, r),
+        point(start + 0.018, 0.06, r),
+        point(start + 0.018, 0.06, -r),
+        color('#99724b'),
+        color('#b0875c'),
       )
     }
     for (const side of [-1, 1]) {

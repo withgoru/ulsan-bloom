@@ -19,7 +19,7 @@ export function createBloom(at: Point, art: HTMLCanvasElement) {
   group.position.set(at.x, 0, at.z)
   const scale = 1.08 / Math.max(art.width, art.height)
   const height = scale * art.height
-  // Connect the stem to a real stroke, even for off-centre or hollow sketches.
+  // Join the stem to the lower petal outline, including uneven and lobed shapes.
   const pixels = art.getContext('2d')!.getImageData(0, 0, art.width, art.height).data
   let endX = 0,
     endY = flowerHeight - height / 2,

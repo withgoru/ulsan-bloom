@@ -79,7 +79,7 @@ export const places: Place[] = [
     story:
       '1963년 세운 태화취수장의 취수탑은 1995년 이후 쓰임을 다했습니다. 옛 시설을 살려 지금은 태화강과 국가정원을 내려다보는 높이 28m의 전망대로 바뀌었습니다.',
     detail:
-      '강 위에 서 있는 원통형 기단과 푸른 유리창을 살펴보세요. 전망대에 오르면 강 건너 십리대숲이 물길을 따라 띠처럼 이어집니다.',
+      '원통형 기단과 푸른 유리창을 살펴보세요. 옥상에서는 맑은 하늘빛을 영어 네 글자로 불러 보세요. 강에 손님이 찾아옵니다.',
   },
 ]
 // Ground-level fixtures use the same offsets in the meshes and the walking model.

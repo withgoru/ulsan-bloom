@@ -7,8 +7,8 @@ const locations = {
   terrace: '전망대 옥상',
 }
 const looks = [
-  ['plain', '햇살 정원', '밝은 연두색과 파란 강물, 둥근 나무를 살린 기존 화풍입니다.'],
-  ['film', '강변 필름', '아치와 도심이 물에 비치고, 잎 사이로 빛이 들어옵니다.'],
+  ['plain', '햇살 정원', '밝은 연두색과 파란 강물, 둥근 나무를 살린 화풍입니다.'],
+  ['film', '강변 필름', '기본 화풍입니다. 아치와 도심이 물에 비치고, 잎 사이로 빛이 들어옵니다.'],
   ['ink', '수묵 담채', '처마와 대나무를 가는 먹선으로 두르고 종이결에 옅은 색을 얹었습니다.'],
 ]
 const get = (id) => document.getElementById(id)
@@ -17,7 +17,7 @@ const gallery = get('gallery')
 // Include the play links when the game and the comparison are served together.
 const path = location.pathname.replace(/index\.html$/, '')
 const garden = path.endsWith('/verification/looks/')
-  ? '../../landmarks/'
+  ? '../../quests/'
   : path.endsWith('/docs/evidence/looks/') && /^https?:$/.test(location.protocol)
     ? '../../../'
     : undefined

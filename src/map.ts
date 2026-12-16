@@ -1,3 +1,5 @@
+import { isSilver, motifs, type Destination, type Motif } from './silver.ts'
+import { silverMedal } from './engravings.ts'
 import {
   bounds,
   bridges,
@@ -19,7 +21,9 @@ import {
   type Point,
   type Pose,
 } from './world.ts'
-import { trailTo, trees } from './walk.ts'
+import { stage } from './journey.ts'
+import type { Bloom } from './storage.ts'
+import { passable, trailTo, trees } from './walk.ts'
 import { places, type Place } from './places.ts'
 import { dot, fitCanvas, flowerIcon, sheet, trace, type Pen } from './canvas.ts'
 
@@ -140,22 +144,24 @@ export class GardenMap {
   private zoom = 1
   private focus: Point = { ...center }
   private scale = 1
-  private route: (from: Point) => Path
-  private flower: Point
+  private route?: (from: Point) => Path
+  private bloom: Bloom
 
   target?: Place
-  private pins: { point: Point; place: Place }[] = []
-  constructor(flower: Point) {
-    this.flower = flower
-    this.route = trailTo(flower)
+  silver?: Motif
+  private pins: { point: Point; place: Destination }[] = []
+  constructor(bloom: Bloom) {
+    this.bloom = bloom
   }
-  select(place?: Place) {
-    this.target = place
-    this.route = trailTo(place?.approach ?? this.flower)
+  select(place?: Destination) {
+    this.target = isSilver(place) ? undefined : place
+    this.silver = isSilver(place) ? place : undefined
+    const destination = place?.approach ?? this.bloom.site
+    this.route = destination ? trailTo(destination) : undefined
     this.reset()
   }
   pinAt(x: number, y: number) {
-    let nearest: Place | undefined
+    let nearest: Destination | undefined
     let limit = 17
     for (const { point, place } of this.pins) {
       const d = Math.hypot(point.x - x, point.z - y)
@@ -199,29 +205,36 @@ export class GardenMap {
     c.drawImage(this.art, origin.x, origin.z, artWidth * scale, artHeight * scale)
     c.lineJoin = c.lineCap = 'round'
     // At the lookout the player marker is upstairs but the trail starts at the entrance.
-    const route = this.route(walkFrom)
-    if (route.points.length > 1) {
+    const route = this.route?.(walkFrom)
+    const collected = stage(this.bloom) === 'coins' ? this.bloom.quest!.coins : undefined
+    const gold = collected && this.target && !collected.includes(this.target.id)
+    if (route && route.points.length > 1) {
       trace(c, route.points.map(map))
+      if (gold || this.silver) {
+        c.lineWidth = mini ? 4 : 6
+        c.strokeStyle = this.silver ? '#f1fcffed' : '#fff7c9db'
+        c.stroke()
+      }
       c.lineWidth = mini ? 2.7 : 3.4
-      c.strokeStyle = this.target ? '#085747' : '#c5405a'
+      c.strokeStyle = this.silver ? '#21489b' : gold ? '#9f5709' : this.target ? '#085747' : '#c5405a'
       c.setLineDash([0.2, mini ? 5 : 6])
       c.stroke()
       c.setLineDash([])
     }
     const here = map(player),
-      flower = map(this.flower)
+      flower = this.bloom.site ? map(this.bloom.site) : undefined
     const size = mini ? clamp(w / 12, 9, 14) : clamp(w / 74, 11, 18)
     const clip = (pt: Point, radius: number) => {
       const d = distance(here, pt)
       if (d <= radius) return pt
       return p(here.x + ((pt.x - here.x) * radius) / d, here.z + ((pt.z - here.z) * radius) / d)
     }
-    if (mini) Object.assign(flower, clip(flower, w / 2 - size * 1.45))
+    if (mini && flower) Object.assign(flower, clip(flower, w / 2 - size * 1.45))
     // Reserve the flower's drawn position before placing the landmark pins.
     // When the two overlap, move it outward along the actual bearing and
     // connect it to the true point. At the map edge use the nearest free side.
     let blossom = flower
-    if (distance(here, flower) < size * 2.6) {
+    if (flower && distance(here, flower) < size * 2.6) {
       const direction = Math.atan2(flower.z - here.z, flower.x - here.x)
       const r = size * 2.6,
         margin = size * 1.28
@@ -236,15 +249,17 @@ export class GardenMap {
       }
     }
     const radius = mini ? size * 0.86 : clamp(size * 0.92, 10, 15)
-    const boxes: number[][] = [
-      [here.x, here.z, size * 1.18],
-      [blossom.x, blossom.z, size * 1.2],
-    ]
+    const boxes: number[][] = [[here.x, here.z, size * 1.18]]
+    if (blossom) boxes.push([blossom.x, blossom.z, size * 1.2])
     if (!mini) this.pins = []
-    for (const [i, place] of places.entries()) {
-      const active = this.target === place
-      if (mini && !active) continue
-      const anchor = map(mini ? place.board : place.center)
+    for (const [i, place] of [...places, ...motifs].entries()) {
+      const silver = isSilver(place)
+      if (silver && this.bloom.silver?.includes(place.id)) continue
+      const active = this.target === place || this.silver === place
+      const taken = !silver && collected?.includes(place.id)
+      const coin = silver || (collected && !taken)
+      if (mini && !active && (!coin || distance(player, place.approach) > 22)) continue
+      const anchor = map(silver || coin ? place.approach : mini ? place.board : place.center)
       if (!mini && (anchor.x < 0 || anchor.z < 0 || anchor.x > w || anchor.z > h)) continue
       const base = mini ? clip(anchor, w / 2 - radius * 1.6) : anchor
       const d = radius + size * 1.3 + 4
@@ -277,13 +292,36 @@ export class GardenMap {
         c.strokeStyle = '#155d51'
         c.stroke()
       }
-      dot(c, pt.x, pt.z, radius + 2, active ? '#ffc565' : '#fffdf3')
-      dot(c, pt.x, pt.z, radius, active ? '#113c33' : '#2c7068')
+      if (silver) {
+        if (active) dot(c, pt.x, pt.z, radius + 5, '#21489b')
+        dot(c, pt.x, pt.z, radius + 2.5, '#f3fbff')
+        dot(c, pt.x, pt.z, radius + 1.2, '#1d3c68')
+        c.drawImage(silverMedal(place.id), pt.x - radius, pt.z - radius, 2 * radius, 2 * radius)
+        continue
+      }
+      if (coin) {
+        if (active) dot(c, pt.x, pt.z, radius + 4, '#185447')
+        dot(c, pt.x, pt.z, radius + 2, '#fff8d9')
+        dot(c, pt.x, pt.z, radius, '#9c5b1a')
+        dot(c, pt.x, pt.z, radius - 1.6, '#ffcd53')
+      } else {
+        dot(c, pt.x, pt.z, radius + 2, active ? '#ffc565' : '#fffdf3')
+        dot(c, pt.x, pt.z, radius, active ? '#113c33' : '#2c7068')
+      }
       c.font = '750 ' + radius * 1.23 + 'px GardenSans'
       c.textAlign = 'center'
       c.textBaseline = 'middle'
-      c.fillStyle = active ? '#ffe5a8' : 'white'
-      c.fillText(String(i + 1), pt.x, pt.z - 0.47)
+      c.fillStyle = coin ? '#583407' : active ? '#ffe5a8' : 'white'
+      if (taken) {
+        c.lineWidth = radius * 0.22
+        c.strokeStyle = '#fff'
+        trace(c, [
+          p(pt.x - radius * 0.48, pt.z),
+          p(pt.x - radius * 0.14, pt.z + radius * 0.33),
+          p(pt.x + radius * 0.5, pt.z - radius * 0.35),
+        ])
+        c.stroke()
+      } else c.fillText(String(i + 1), pt.x, pt.z - 0.47)
     }
     if (!mini) {
       for (const label of labels) {
@@ -299,7 +337,7 @@ export class GardenMap {
           .find((y) => {
             if (y < 9 || y > h - 9 || x < half || x > w - half) return false
             if (
-              [here, blossom].some(
+              (blossom ? [here, blossom] : [here]).some(
                 (pt) => Math.abs(x - pt.x) < half + size && Math.abs(y - pt.z) < size + fs * 0.75,
               )
             )
@@ -315,7 +353,7 @@ export class GardenMap {
         c.fillText(label.text, x, y)
       }
     }
-    if (blossom !== flower) {
+    if (flower && blossom && blossom !== flower) {
       trace(c, [flower, blossom])
       c.strokeStyle = '#fff'
       c.lineWidth = 3
@@ -325,6 +363,13 @@ export class GardenMap {
       c.stroke()
     }
     marker(c, here, size, player.yaw)
-    marker(c, blossom, size)
+    if (blossom) marker(c, blossom, size)
+    // Point to a reachable leg, so the compass won't direct a visitor
+    // straight through an intervening grove or across the river.
+    if (mini && (gold || this.silver) && route) {
+      for (let i = Math.min(6, route.points.length - 1); i >= 1; i--) {
+        if (passable(walkFrom, route.points[i])) return route.points[i]
+      }
+    }
   }
 }
