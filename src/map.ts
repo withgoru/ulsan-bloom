@@ -17,6 +17,8 @@ import {
   p,
   paths,
   random,
+  taehwaRoadBridge,
+  taehwaru,
   type Path,
   type Point,
   type Pose,
@@ -69,6 +71,12 @@ function baseLayer() {
       c.restore()
     }
   }
+  // The distant road bridge is part of the scenery, not a walkable route.
+  const { x, north, south } = taehwaRoadBridge
+  c.fillStyle = '#9caca5'
+  c.fillRect(x - 2, north, 4, south - north)
+  c.fillStyle = '#ded9c1'
+  c.fillRect(x - 1.4, north, 2.8, south - north)
   for (const area of groves) {
     trace(c, area, true)
     c.fillStyle = '#589a69'
@@ -136,6 +144,40 @@ function marker(c: Pen, pt: Point, size: number, yaw?: number) {
     c.fillStyle = '#2069ce'
     c.fill()
   }
+  c.restore()
+}
+
+function hallMarker(c: Pen, at: Point, size: number) {
+  c.save()
+  c.translate(at.x, at.z)
+  c.scale(size, size)
+  c.fillStyle = '#fff5dd'
+  c.strokeStyle = '#fffdf5'
+  c.lineWidth = 0.26
+  c.beginPath()
+  c.rect(-0.74, -0.12, 1.48, 0.71)
+  c.fill()
+  c.stroke()
+  c.fillStyle = '#ad3723'
+  for (let i = -2; i <= 2; i++) c.fillRect(i * 0.32, -0.15, 0.098, 0.64)
+  c.fillRect(-0.8, 0.26, 1.6, 0.21)
+  c.fillStyle = '#805031'
+  c.fillRect(-0.85, 0.51, 1.7, 0.13)
+  c.beginPath()
+  c.moveTo(-1.11, -0.25)
+  c.quadraticCurveTo(-0.7, -0.33, -0.6, -0.76)
+  c.quadraticCurveTo(0, -0.61, 0.6, -0.76)
+  c.quadraticCurveTo(0.7, -0.33, 1.11, -0.25)
+  c.quadraticCurveTo(0, 0.11, -1.11, -0.25)
+  c.stroke()
+  c.fillStyle = '#203e41'
+  c.fill()
+  c.font = '760 1.1px GardenSans'
+  c.textAlign = 'right'
+  c.textBaseline = 'middle'
+  c.strokeText('태화루', -1.39, -0.21)
+  c.fillStyle = '#663423'
+  c.fillText('태화루', -1.39, -0.21)
   c.restore()
 }
 
@@ -224,6 +266,7 @@ export class GardenMap {
     const here = map(player),
       flower = this.bloom.site ? map(this.bloom.site) : undefined
     const size = mini ? clamp(w / 12, 9, 14) : clamp(w / 74, 11, 18)
+    if (!mini) hallMarker(c, map(taehwaru), size)
     const clip = (pt: Point, radius: number) => {
       const d = distance(here, pt)
       if (d <= radius) return pt

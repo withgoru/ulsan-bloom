@@ -29,6 +29,21 @@ export class Sound {
     this.note(880, 0.86, 0.039, 0)
     this.note(1318.5, 1.02, 0.029, 0.14)
   }
+  windBell() {
+    // The strike and the inharmonic partials decay independently through
+    // the same volume control as the river, including its silent default.
+    for (const [delay, power] of [
+      [0, 1],
+      [0.41, 0.66],
+      [1.14, 0.48],
+    ]) {
+      const pitch = 1268 + delay * 19
+      this.note(pitch, 0.16, 0.055 * power, delay)
+      this.note(pitch, 3, 0.041 * power, delay)
+      this.note(pitch * 1.004, 2.9, 0.026 * power, delay)
+      this.note(pitch * 2.46, 1.07, 0.011 * power, delay)
+    }
+  }
   coin() {
     this.note(1046.5, 0.31, 0.049, 0, 1174.66)
     this.note(1567.98, 0.52, 0.043, 0.112)

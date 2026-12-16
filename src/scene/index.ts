@@ -1,5 +1,11 @@
+import { sightline } from './sightline.ts'
+import { Fireflies } from './fireflies.ts'
+import { sheet } from '../canvas.ts'
+import { Chime } from './chime.ts'
+import type { Animal, Notes, RecordAt } from '../field.ts'
 import type { Film } from '../films.ts'
 import {
+  InstancedMesh,
   PerspectiveCamera,
   Raycaster,
   Vector2,
@@ -24,8 +30,9 @@ import type { Look } from '../looks.ts'
 import { placeSigns } from './signs.ts'
 import { lookout, terrace } from './lookout.ts'
 import { manhoejeong } from './pavilion.ts'
+import { addTaehwaru } from './taehwaru.ts'
 import { archBridge, milkyBridge } from './bridges.ts'
-import { floorHeight, type Point, type Pose } from '../world.ts'
+import { eyeHeight, floorHeight, type Point, type Pose } from '../world.ts'
 import { createBloom, flowerHeight } from './bloom.ts'
 import { v } from './mesh.ts'
 import { fixtures } from './fixtures.ts'
@@ -44,15 +51,21 @@ export class Garden {
   private reflection: Reflection
   private buildings: Group
   private railShadows: ReturnType<typeof fixtures>
-  private crowns: (fine: boolean) => void
+  private plants: ReturnType<typeof planting>
   private skies: Partial<Record<Look, Texture>> = {}
   private look: Look = 'plain'
   readonly coins: Coins
   private wildlife: Wildlife
+  readonly chime: Chime
+  readonly lights: Fireflies
   private moving = new Scene()
   private backdrop?: Backdrop
-  animated = false
+  private movingActors = false
   private film?: RiverFilm
+
+  get animated() {
+    return this.movingActors || this.lights.needsFrame
+  }
 
   setLook(look: Look) {
     if (this.look === look) return
@@ -71,7 +84,7 @@ export class Garden {
           : new Fog('#b4c8cf', 9, 86)
     this.buildings.visible = fine
     this.railShadows.visible = !fine
-    this.crowns(fine)
+    this.plants.setLook(fine)
     this.light.set(fine)
     this.water.uniforms.natural.value = fine ? 1 : 0
     this.reflection.reset()
@@ -115,6 +128,70 @@ export class Garden {
     this.light.include(this.bloom, created.top)
     this.scene.add(this.bloom)
   }
+  observe(notes: Notes | undefined, tracking?: Animal) {
+    let visible: ReturnType<typeof sightline> | undefined
+    return this.wildlife.frame(
+      this.camera,
+      notes,
+      (point) => {
+        visible ??= sightline(this.scene, this.moving, this.dome, this.camera)
+        return visible(point)
+      },
+      tracking,
+    )
+  }
+  // Recreate the horizontal field print with the original lens and aspect.
+  // Keep the active walk and its drawing buffer intact when reopening it.
+  panorama(record: RecordAt, back: Pose) {
+    const { aspect, fov, zoom } = this.camera
+    const look = this.look,
+      age = this.chime.age
+    const c = sheet(924, 396)
+    const canvas = this.renderer.domElement
+    const ratio = record.aspect / (c.canvas.width / c.canvas.height)
+    const w = canvas.width / Math.max(1, ratio),
+      h = canvas.height * Math.min(1, ratio)
+    const sx = (canvas.width - w) / 2 / canvas.width,
+      sy = (canvas.height - h) / 2 / canvas.height
+    try {
+      this.setLook(record.look)
+      this.camera.aspect = record.aspect
+      this.camera.fov = Math.max(49, Math.min(72, 108 / record.aspect))
+      this.camera.zoom = record.zoom
+      this.camera.updateProjectionMatrix()
+      this.chime.age = 1.06
+      this.render(record.pose, record.frame)
+      c.drawImage(
+        canvas,
+        sx * canvas.width,
+        sy * canvas.height,
+        (1 - 2 * sx) * canvas.width,
+        (1 - 2 * sy) * canvas.height,
+        0,
+        0,
+        c.canvas.width,
+        c.canvas.height,
+      )
+      return c.canvas
+    } finally {
+      this.chime.age = age
+      this.setLook(look)
+      Object.assign(this.camera, { aspect, fov, zoom })
+      this.camera.updateProjectionMatrix()
+      this.render(back, performance.now())
+    }
+  }
+  glint(pose: Pose) {
+    const reach = 1.875 / Math.tan(-pose.pitch)
+    const point = v(pose.x + Math.sin(pose.yaw) * reach, -0.21, pose.z - Math.cos(pose.yaw) * reach).project(
+      this.camera,
+    )
+    return {
+      x: (point.x + 1) * 0.5,
+      y: (1 - point.y) * 0.5,
+      visible: Math.abs(point.z) < 1 && Math.abs(point.x) < 1.3 && Math.abs(point.y) < 1.3,
+    }
+  }
   projection() {
     const at = this.bloom!.position
     const center = v(at.x, flowerHeight, at.z).project(this.camera)
@@ -137,7 +214,8 @@ export class Garden {
     manhoejeong(this.scene, surface)
     lookout(this.scene, surface)
     this.signs = placeSigns(this.scene, surface)
-    this.crowns = planting(this.scene, surface)
+    this.plants = planting(this.scene, surface)
+    addTaehwaru(this.scene, this.plants.bluff)
     this.water = terrain(this.scene, surface, this.renderer)
     this.skies.plain = this.dome.material.map!
     this.buildings = skyline(this.scene)
@@ -146,6 +224,8 @@ export class Garden {
     this.scene.add(this.moving)
     this.coins = new Coins(this.moving)
     this.wildlife = new Wildlife(this.moving)
+    this.chime = new Chime(this.moving)
+    this.lights = new Fireflies(this.moving)
     this.resize()
   }
   resize() {
@@ -192,7 +272,7 @@ export class Garden {
       this.renderer.setSize(Math.round(this.width * ratio), Math.round(this.height * ratio), false)
       this.draft = draft
     }
-    this.camera.position.set(pose.x, elevated ? terrace.y : 1.56 + floorHeight(pose), pose.z)
+    this.camera.position.set(pose.x, elevated ? terrace.y : eyeHeight + floorHeight(pose), pose.z)
     if (this.bloom) {
       const at = this.bloom.position
       this.bloom.rotation.y = Math.atan2(pose.x - at.x, pose.z - at.z)
@@ -207,10 +287,11 @@ export class Garden {
       const limit = draft ? (object.userData.movingRange ?? Math.min(49, range * 0.7)) : range
       object.visible = sphere.center.distanceTo(this.camera.position) < limit + sphere.radius
     }
+    this.plants.meadow.update(pose, this.camera, !draft && !elevated)
     this.light.moving(draft)
     this.water.uniforms.time.value = now * 0.001
     this.coins.root.visible = false
-    this.wildlife.root.visible = false
+    this.moving.visible = false
     if (this.look !== 'plain') {
       this.water.visible = false
       this.dome.visible = false
@@ -219,8 +300,13 @@ export class Garden {
       this.reflection.draw(this.renderer, this.scene, this.dome, this.camera, pose, draft)
       this.water.visible = true
     }
-    this.animated = this.coins.update(pose, now * 0.001)
-    this.animated = this.wildlife.update(pose, now * 0.001) || this.animated
+    this.moving.visible = true
+    const seconds = now * 0.001
+    const coins = this.coins.update(pose, seconds)
+    const wildlife = this.wildlife.update(pose, seconds)
+    const chime = this.chime.update(pose, seconds)
+    this.movingActors = coins || wildlife || chime
+    this.lights.update(this.renderer.domElement.height)
     const draw = () => {
       if (idle) {
         this.backdrop ??= new Backdrop()
@@ -237,6 +323,7 @@ export class Garden {
     root.traverse((obj) => {
       const mesh = obj as Mesh
       if (!mesh.isMesh) return
+      if (mesh instanceof InstancedMesh) mesh.dispose()
       mesh.geometry.dispose()
       for (const m of [mesh.material].flat()) materials.add(m)
     })
@@ -249,6 +336,7 @@ export class Garden {
     this.film?.dispose()
     this.backdrop?.dispose()
     this.ink?.dispose()
+    this.lights.dispose()
     this.light.dispose()
     this.reflection.dispose()
     for (const sky of Object.values(this.skies)) if (sky !== this.dome.material.map) sky.dispose()

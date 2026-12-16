@@ -55,6 +55,40 @@ export class Batch {
     this.indices.push(i, i + 1, i + 2, i + 2, i + 3, i)
   }
 
+  // Carry the cross section along a crooked branch. Repeat the first
+  // vertex on each ring to unwrap the bark without a dark longitudinal seam.
+  branch(nodes: [Vector3, number][], bark: Color, sides: number, offset: number) {
+    let tangent = v(0, 0, 1),
+      length = offset
+    const circumference = nodes[0][1] * tau
+    for (let j = 0; j < nodes.length; j++) {
+      const [p, r] = nodes[j]
+      const prev = nodes[Math.max(j - 1, 0)][0],
+        next = nodes[Math.min(j + 1, nodes.length - 1)][0]
+      const axis = next.clone().sub(prev).normalize()
+      if (Math.abs(axis.dot(tangent)) > 0.995) tangent = v(1, 0, 0)
+      tangent.addScaledVector(axis, -axis.dot(tangent)).normalize()
+      const b = axis.clone().cross(tangent)
+      length += prev.distanceTo(p)
+      for (let k = 0; k <= sides; k++) {
+        const theta = (tau * k) / sides
+        const dir = tangent.clone().multiplyScalar(Math.cos(theta)).addScaledVector(b, Math.sin(theta))
+        const grain = theta * 3 + offset
+        const ridge = 1 + 0.065 * Math.sin(grain) + 0.038 * Math.cos(grain * 2 + length)
+        const sun = clamp(0.79 + 0.36 * dir.y + 0.21 * dir.z - 0.38 * dir.x, 0.33, 1.36)
+        const value = sun * (0.62 + 0.4 * clamp(p.y / 0.53, 0, 1)) * ridge
+        const i = this.pos.length / 3
+        this.vertex(
+          p.clone().addScaledVector(dir, r * ridge),
+          color(bark, value),
+          offset + (k / sides) * circumference * 0.81,
+          length * 0.81,
+        )
+        if (j && k) this.indices.push(i - sides - 2, i - sides - 1, i, i, i - 1, i - sides - 2)
+      }
+    }
+  }
+
   // A stem tapers along an arbitrary axis, with the light facing south-west.
   pole(a: Vector3, b: Vector3, r: number, end: number, hex: string | Color, sides = 6, shade = 0.78) {
     const axis = b.clone().sub(a).normalize()
@@ -65,8 +99,10 @@ export class Batch {
       const angle = (i * tau) / sides
       const normal = u.clone().multiplyScalar(Math.cos(angle)).addScaledVector(w, Math.sin(angle))
       const tint = color(hex, clamp(0.84 + 0.34 * normal.z - 0.39 * normal.x + 0.29 * normal.y, 0.4, 1.25))
-      this.vertex(a.clone().addScaledVector(normal, r), color(tint, shade))
-      this.vertex(b.clone().addScaledVector(normal, end), tint)
+      // A longitudinal coordinate that follows even leaning bamboo stems.
+      const fibre = normal.x * 0.73 + normal.z * 0.46 + a.x * 0.16
+      this.vertex(a.clone().addScaledVector(normal, r), color(tint, shade), fibre, a.y)
+      this.vertex(b.clone().addScaledVector(normal, end), tint, fibre, b.y)
       const j = base + 2 * i,
         k = base + 2 * ((i + 1) % sides)
       this.indices.push(j, k, k + 1, k + 1, j, j + 1)

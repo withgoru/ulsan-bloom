@@ -1,3 +1,4 @@
+import { woodland } from './woodland.ts'
 import {
   BackSide,
   BufferGeometry,
@@ -21,7 +22,18 @@ import {
   type WebGLRenderer,
 } from 'three'
 import { dot, sheet, trace, type Pen } from '../canvas.ts'
-import { bounds, bridges, creek, garden, groves, island, land, paths, random, type Point } from '../world.ts'
+import {
+  gardenExtent as bounds,
+  bridges,
+  creek,
+  garden,
+  groves,
+  island,
+  land,
+  paths,
+  random,
+  type Point,
+} from '../world.ts'
 import { Batch, color, tau, v } from './mesh.ts'
 
 const scale = 10
@@ -134,21 +146,42 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
   }
   const flecks = new CanvasTexture(grain.canvas)
   flecks.wrapS = flecks.wrapT = RepeatWrapping
+  const groundCover = woodland('meadow')
   floor.onBeforeCompile = (shader) => {
+    shader.uniforms.groundCover = { value: groundCover }
     shader.uniforms.flecks = { value: flecks }
     shader.fragmentShader =
-      'uniform sampler2D flecks;\n' +
+      'uniform sampler2D flecks, groundCover;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
       #include <map_fragment>
       vec2 base = vMapUv * vec2(376.,154.) * .19;
       vec3 textureColor = texture2D(flecks,base).rgb;
-      diffuseColor.rgb *= .79 + textureColor*.42;`,
+      diffuseColor.rgb *= .79 + textureColor*.42;
+      // The underlying plan already separates grass and paths by hue.
+      // Re-use that mask to leave the dirt, wooden decks and gravel intact.
+      vec3 g=diffuseColor.rgb;
+      float lawn=smoothstep(.978,1.30,g.g/max(g.r,.001));
+      if(lawn>.003) {
+        vec2 uv=base*2.38;
+        vec3 a=texture2D(groundCover,uv).rgb;
+        vec3 b=texture2D(groundCover,uv.yx*1.53).rgb;
+        vec3 cover=mix(a,b,.27);
+        float grain=dot(cover,vec3(.5,1.25,.25));
+        vec3 field=g*vec3(.56,.67,.89)*(.24+1.5*grain);
+        field+=cover*min(.19,g.g*.33);
+        diffuseColor.rgb=mix(g,field,lawn);
+      }`,
       )
   }
-  floor.addEventListener('dispose', () => flecks.dispose())
-  const bank = new MeshBasicMaterial({ color: '#85b559', side: DoubleSide })
+  floor.addEventListener('dispose', () => {
+    flecks.dispose()
+    groundCover.dispose()
+  })
+  const verge = woodland('meadow')
+  verge.repeat.set(bounds.width / 3, bounds.height / 3)
+  const bank = new MeshBasicMaterial({ map: verge, color: '#a4fb87', side: DoubleSide })
   const edge = new Batch()
   const rng = random(2783)
   for (const shape of land) {

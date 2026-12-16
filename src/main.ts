@@ -1,3 +1,6 @@
+import { restoreNotes, ribbonReady } from './field.ts'
+import { fieldbook, openBook } from './fieldbook.ts'
+import { Fieldwork } from './fieldwork.ts'
 import { Guidance } from './guidance.ts'
 import { beginJourney, stage, practice, collect, nextStop, type Lesson } from './journey.ts'
 import { taskHud, drawJournal, journal, reward } from './journal.ts'
@@ -21,7 +24,7 @@ import { Sound } from './sound.ts'
 import { gardenRecord, validLocation, validPose, type Bloom } from './storage.ts'
 import { $, button, confirmDialog, editor, petals, toast } from './ui.ts'
 import { canWalk, passable, nearbyPlace } from './walk.ts'
-import { bearing, distance, district, start, type Pose } from './world.ts'
+import { bearing, distance, district, start, viewOfHall, type Pose } from './world.ts'
 
 mountIcons()
 petals()
@@ -39,6 +42,7 @@ const mini = $<HTMLCanvasElement>('mini'),
 const actions = document.querySelector<HTMLElement>('.camera-actions')!
 const drawing = editor()
 const sound = new Sound()
+const field = new Fieldwork(sound, save)
 const guidance = new Guidance()
 let look = initialLook()
 const choices = Object.keys(looks) as Look[]
@@ -52,8 +56,8 @@ let maps: GardenMap
 let busy = false,
   lost = false,
   storageWarning = false
-let url = '',
-  lastFrame = 0,
+let photos: string[] = []
+let lastFrame = 0,
   lastWater = 0,
   frameId = 0
 let rendered: Pose | undefined
@@ -68,6 +72,7 @@ const unblocked = () =>
   !secret.panel.open &&
   !placeCard.open &&
   !journal.open &&
+  !fieldbook.open &&
   !lesson.open &&
   !album.open &&
   !help.open &&
@@ -114,6 +119,7 @@ function stop() {
   closeLooks()
   closeMixer()
   controls.stop()
+  field.pause()
   drawing.stop()
   lastFrame = 0
   cancelAnimationFrame(frameId)
@@ -175,7 +181,10 @@ function resetHome() {
 async function init() {
   try {
     bloom = await gardenRecord()
-    if (bloom) restoreSilver(bloom)
+    if (bloom) {
+      restoreSilver(bloom)
+      restoreNotes(bloom)
+    }
     if (bloom && !validPose(bloom.pose)) bloom.pose = { ...start }
   } catch {
     resetHome()
@@ -210,7 +219,7 @@ button('replay').onclick = async () => {
     busy ||
     !(await confirmDialog(
       '같은 꽃으로 다시 출발할까요?',
-      '꽃은 그대로 두고 산책 기록을 새로 시작해요. 코인을 모으면 꽃이 다른 곳에 필 수 있어요.',
+      '꽃은 그대로 두고 코인과 관찰 기록을 지워요. 다시 모으면 꽃이 다른 곳에 필 수 있어요.',
       '퀘스트 시작',
     ))
   )
@@ -282,6 +291,7 @@ async function enter(next = bloom!, output?: Awaited<ReturnType<typeof artwork>>
     setLookout(false)
     image = art
     bloom = next
+    field.begin(scene, bloom)
     $<HTMLImageElement>('portrait').src = image.toDataURL()
     walked = 0
     controls.lens.set(1)
@@ -382,8 +392,19 @@ function drawHud(step: ReturnType<GardenMap['paint']>) {
     return
   }
   const place = nearbyPlace(pose)
-  $('read-place').hidden = !place
-  if (place) $('read-title').textContent = place.name + ' 안내판'
+  const target = !place && viewOfHall(pose)
+  const turn =
+    target && (Math.cos(pose.yaw - target.yaw) < 0.996 || Math.abs(pose.pitch - target.pitch) > 0.07)
+  $('read-place').hidden = !place && !turn
+  if (place || turn) {
+    const title = place ? place.name + ' 안내판' : '태화루 바라보기'
+    if ($('read-title').textContent !== title) {
+      $('read-title').textContent = title
+      $('read-place')
+        .querySelector('svg')
+        ?.replaceWith(icon(place ? 'book' : 'binoculars'))
+    }
+  }
   $('district').textContent = district(pose)
   if (!site) {
     $('discover').hidden = $('face').hidden = actions.hidden = true
@@ -508,6 +529,8 @@ function tick(t: number) {
     lastWater = t
     settling = false
   }
+  if (!lookoutPose && $('mixer').hidden && $('looks').hidden)
+    field.tick(scene!, current, look, t, dt, pose.x !== x || pose.z !== z, moved)
   if (!lookoutPose && !$('arrival').hidden) arrival.paint(dt, scene!.projection())
   run()
 }
@@ -561,13 +584,12 @@ button('shoot').onclick = async () => {
     ) {
       return toast('‘꽃 보기’를 눌러 꽃송이를 화면에 담아주세요.')
     }
-    const jpeg = await postcard(view, image, bloom.site)
-    URL.revokeObjectURL(url)
-    url = URL.createObjectURL(jpeg)
-    const result = $<HTMLImageElement>('result')
-    result.src = url
-    await result.decode()
-    $<HTMLAnchorElement>('download').href = url
+    const pictures = await postcard(view, image, bloom.site, ribbonReady(bloom.notes))
+    for (const url of photos) URL.revokeObjectURL(url)
+    photos = pictures.map((blob) => URL.createObjectURL(blob))
+    button('ribbon').hidden = photos.length === 1
+    showPicture(false)
+    await $<HTMLImageElement>('result').decode()
     $('toast').hidden = true
     $('preview').hidden = false
     $('garden').inert = true
@@ -580,19 +602,38 @@ button('shoot').onclick = async () => {
     run()
   }
 }
+function showPicture(adorned: boolean) {
+  const url = photos[adorned ? 1 : 0]
+  $<HTMLImageElement>('result').src = url
+  $<HTMLAnchorElement>('download').href = url
+  button('ribbon').setAttribute('aria-pressed', String(adorned))
+}
+button('ribbon').onclick = () => showPicture(button('ribbon').getAttribute('aria-pressed') !== 'true')
 button('again').onclick = () => {
   $('preview').hidden = true
   $('garden').inert = false
   app.classList.remove('modal')
   run()
 }
+function faceHall() {
+  const { pose } = bloom!
+  const target = viewOfHall(pose)
+  if (!target) return
+  controls.stop()
+  Object.assign(pose, target)
+  if (pose.z > 80) toast('태화루 · 북쪽 난간에 서면 더 잘 보여요', 2400)
+}
 function readPlace() {
   if (!walking() || lookoutPose || visit) return
-  const place = nearbyPlace(bloom!.pose)
-  if (!place) return
+  const { pose } = bloom!
+  const place = nearbyPlace(pose)
+  if (!place) return faceHall()
   $('reward').hidden = true
   stop()
-  $('place-area').textContent = '0' + (places.indexOf(place) + 1) + '  ·  ' + place.area
+  const hall = place.id === 'hall'
+  placeCard.classList.toggle('hall-board', hall)
+  $('hall-address').hidden = $('hall-more').hidden = $('face-hall').hidden = !hall
+  $('place-area').textContent = hall ? place.area : '0' + (places.indexOf(place) + 1) + '  ·  ' + place.area
   $('place-name').textContent = place.name
   $('place-feature').textContent = place.feature
   $('place-story').textContent = place.story
@@ -616,6 +657,7 @@ function finishFilm() {
   const stone = visit.kind === 'stone'
   closeMixer()
   controls.stop()
+  field.pause()
   visit.end(scene!)
   visit = undefined
   rendered = undefined
@@ -645,6 +687,7 @@ secret.panel.onclose = () => {
 function setLookout(elevated: boolean) {
   secret.reset()
   controls.stop()
+  field.pause()
   $('riddle').hidden = !elevated
   lookoutPose = elevated ? scene!.terracePose() : undefined
   $('descend').hidden = !elevated
@@ -655,6 +698,11 @@ function setLookout(elevated: boolean) {
 button('read-place').onclick = readPlace
 button('close-place').onclick = () => placeCard.close()
 placeCard.onclose = run
+button('face-hall').onclick = () => {
+  faceHall()
+  placeCard.close()
+  run()
+}
 button('ascend').onclick = () => {
   placeCard.close()
   setLookout(true)
@@ -722,6 +770,7 @@ const canChooseLook = () => !visit && (screen === 'garden' ? walking() : unblock
 function changeLook(next: Look) {
   if (!canChooseLook()) return
   controls.stop()
+  field.pause()
   look = next
   if (screen === 'garden') scene!.setLook(look)
   rendered = undefined
@@ -756,6 +805,7 @@ button('choose-look').onclick = () => {
   if (!canChooseLook()) return
   if (!$('looks').hidden) return closeLooks()
   controls.stop()
+  field.pause()
   closeMixer()
   $('looks').hidden = false
   button('choose-look').setAttribute('aria-expanded', 'true')
@@ -769,6 +819,15 @@ document.addEventListener(
   },
   { capture: true },
 )
+function readBook() {
+  if (!walking() || visit || lookoutPose) return
+  stop()
+  openBook(bloom!, (at) => scene!.panorama(at, bloom!.pose), field.latest)
+}
+button('field-open').onclick = readBook
+button('close-book').onclick = () => fieldbook.close()
+fieldbook.onclose = run
+
 function readAlbum() {
   if (!walking() || visit || lookoutPose) return
   stop()
@@ -837,6 +896,7 @@ button('sound').onclick = () => {
   if (!$('mixer').hidden) return closeMixer()
   closeLooks()
   controls.stop()
+  field.pause()
   $('mixer').hidden = false
   button('sound').setAttribute('aria-expanded', 'true')
   volume.focus({ preventScroll: true })
@@ -902,6 +962,7 @@ window.addEventListener('keydown', (e) => {
     else if (visit) finishFilm()
     else if (lookoutPose) setLookout(false)
   }
+  if (e.code === 'KeyN' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) readBook()
   if (e.code === 'KeyE' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) readPlace()
   if (screen === 'editor' && e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault()

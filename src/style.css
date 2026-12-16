@@ -872,6 +872,8 @@ dialog {
   fill: var(--ink);
 }
 .map-zoom {
+  top: auto;
+  bottom: 1.7vmin;
   right: 1.7vmin;
   gap: 0.7vmin;
 }
@@ -1235,6 +1237,124 @@ main[data-screen='editor'] #toast {
   }
 }
 
+/* The bridge panel pairs a view of the facade with the history of the site.
+   Keep its links reachable by touch and let the text scroll on short screens. */
+@media (orientation: landscape) {
+  #place-card.hall-board[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+    grid-template-rows: auto auto 1fr;
+    width: min(94vw, 920px);
+    gap: 0.85em 1.55em;
+    line-height: 1.58;
+    word-break: keep-all;
+    overscroll-behavior: contain;
+  }
+}
+.hall-board header {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid #d0ddcb;
+  padding-bottom: 0.8em;
+}
+.hall-board #place-name::after {
+  content: '太和樓';
+  color: #976531;
+  font-size: 0.63em;
+  letter-spacing: 0.12em;
+}
+.hall-board .place-plate {
+  grid-area: 2 / 1;
+}
+.hall-board #place-picture {
+  margin: 0;
+}
+#hall-address {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 560;
+  text-align: center;
+  color: #546858;
+  margin-top: 0.6em;
+}
+#place-card.hall-board article {
+  grid-area: 2 / 2 / 4 / 3;
+}
+#face-hall {
+  grid-area: 3 / 1;
+  align-self: start;
+  width: 100%;
+  padding: 0 0.45em;
+  font-size: 1em;
+  height: 3em;
+}
+#hall-more nav {
+  display: flex;
+  gap: 0 1em;
+  flex-wrap: wrap;
+  margin-top: 0.8em;
+  border-top: 1px solid #d0ddcb;
+  padding-top: 0.45em;
+}
+#hall-more a {
+  font-size: max(12px, 0.88em);
+  min-height: 2.6em;
+  font-weight: 680;
+  color: #235e52;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  #place-card.hall-board[open] {
+    grid-template-columns: 34% 1fr;
+    gap: 0.56em 1.05em;
+    padding: 0.94em 1.18em;
+  }
+  .hall-board header {
+    padding-bottom: 0.42em;
+  }
+  #hall-more nav {
+    margin-top: 0.45em;
+    padding-top: 0.24em;
+    gap: 0 0.8em;
+  }
+  #hall-address {
+    margin-top: 0.4em;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  #place-card.hall-board[open] {
+    grid-template-columns: 31% 1fr;
+    padding: 0.64em 1em;
+    gap: 0.42em 1em;
+  }
+  #place-card.hall-board header {
+    padding-bottom: 0.34em;
+    margin-bottom: 0;
+  }
+  #place-card.hall-board article p {
+    line-height: 1.44;
+    margin-top: 0.31em;
+  }
+  #hall-more nav {
+    margin-top: 0.36em;
+  }
+  #hall-more a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 524px) and (orientation: landscape) {
+  #place-card.hall-board[open] {
+    display: block;
+  }
+  .hall-board .place-plate {
+    margin-block: 0.7em;
+  }
+  #face-hall {
+    margin-top: 0.6em;
+  }
+}
+
 @media (max-width: 450px) and (orientation: landscape) {
   #routes {
     padding-inline: 4px;
@@ -1250,14 +1370,18 @@ main[data-screen='editor'] #toast {
   }
 }
 
-/* Change only the scenery, in place, so the same frame can be compared. */
-#app[data-look='film'] {
+/* In the garden the active cover is already loaded. Reuse it on rotation
+   so the landscape prompt also works when the connection drops. */
+#app[data-look='film'],
+#app[data-screen='garden'][data-look='film'] + #rotate {
   background-image: url('/film.webp');
 }
-#app[data-look='ink'] {
+#app[data-look='ink'],
+#app[data-screen='garden'][data-look='ink'] + #rotate {
   background-image: url('/ink.webp');
 }
-#app[data-look='plain'] {
+#app[data-look='plain'],
+#app[data-screen='garden'][data-look='plain'] + #rotate {
   background-image: url('/plain.webp');
 }
 #home::before {

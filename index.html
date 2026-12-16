@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./src/quest.css" />
     <link rel="stylesheet" href="./src/river.css" />
     <link rel="stylesheet" href="./src/studio.css" />
+    <link rel="stylesheet" href="./src/field.css" />
     <title>나의 꽃을 찾아서 · 태화강국가정원</title>
   </head>
   <body>
@@ -134,6 +135,7 @@
       </section>
       <section id="garden" class="page" aria-label="정원 산책" hidden>
         <canvas id="view" aria-label="태화강국가정원 1인칭 시점"></canvas>
+        <canvas id="field-art" aria-hidden="true" hidden></canvas>
         <canvas id="arrival" aria-hidden="true" hidden></canvas>
         <div class="walk-info">
           <button class="glass round" id="return" title="처음으로" aria-label="처음으로">
@@ -149,6 +151,14 @@
           <span>암각화 은화</span>
           <b id="silver-count">0 / 8</b>
         </button>
+        <button id="field-open" aria-haspopup="dialog" aria-controls="fieldbook" title="관찰 수첩 열기 (N)">
+          <i data-i="binoculars"></i>
+          <span>관찰 수첩</span><b id="field-count">0 / 7</b>
+        </button>
+        <div id="field-hint" role="status" hidden>
+          <span id="field-direction" hidden><i data-i="direction"></i></span>
+          <span id="field-text"></span><b id="field-progress" hidden></b>
+        </div>
         <button id="mission" aria-haspopup="dialog" aria-controls="journal" title="산책 수첩 열기">
           <img id="portrait" alt="내 꽃" />
           <i id="task-icon" hidden>
@@ -336,6 +346,9 @@
               <i data-i="camera"></i>
               다시 찍기
             </button>
+            <button id="ribbon" aria-pressed="false" class="secondary" hidden>
+              <i data-i="feather"></i>흔적 띠<i data-i="check"></i>
+            </button>
             <a class="primary" id="download" download="taehwa-bloom.jpg">
               <i data-i="download"></i>
               JPG 저장
@@ -375,6 +388,30 @@
             지도 열기
           </button>
         </footer>
+      </dialog>
+      <dialog id="fieldbook" class="panel" aria-labelledby="book-title">
+        <header>
+          <h2 id="book-title"><i data-i="binoculars"></i>관찰 수첩</h2>
+          <b id="book-count"></b>
+          <button id="close-book" class="round" aria-label="관찰 수첩 닫기"><i data-i="x"></i></button>
+        </header>
+        <div class="leaves">
+          <div class="entries">
+            <h3>물가의 동물 <b id="animals-count"></b></h3>
+            <p>2배 이상 확대해 2초 동안 바라보세요.</p>
+            <div id="animals"></div>
+            <h3>숨은 풍경 <b id="spots-count"></b></h3>
+            <div id="spots"></div>
+          </div>
+          <section id="open-leaf" aria-live="polite" aria-labelledby="entry-name">
+            <div id="specimen" role="img"></div>
+            <span id="entry-status"></span>
+            <h3 id="entry-name"></h3>
+            <p id="entry-note"></p>
+            <small id="entry-where"></small>
+          </section>
+        </div>
+        <p id="book-ribbon" hidden><i data-i="feather"></i> 기념사진에 네 동물의 흔적 띠를 넣을 수 있어요.</p>
       </dialog>
       <dialog id="album" class="panel" aria-labelledby="album-title">
         <header>
@@ -447,14 +484,27 @@
           </div>
           <button id="close-place" class="round" aria-label="안내판 닫기"><i data-i="x"></i></button>
         </header>
-        <div class="plate">
+        <div class="place-plate">
           <canvas width="1200" height="560" id="place-picture" aria-hidden="true"></canvas>
+          <span id="hall-address" hidden>울산 중구 태화로 300</span>
         </div>
         <article>
           <h3 id="place-feature"></h3>
           <p id="place-story"></p>
           <p id="place-detail"></p>
+          <div id="hall-more" hidden>
+            <p>2014년에 다시 지은 태화루는 정면 일곱 칸, 옆면 네 칸입니다. 팔각 돌기둥 위로 붉은 기둥과 팔작지붕이 보입니다.</p>
+            <nav aria-label="태화루 자료 원문">
+              <a href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=686d16cd-bfca-4abc-8b4b-6e3db9e1ee03" target="_blank" rel="noopener noreferrer">한국관광공사 ↗</a>
+              <a href="https://db.history.go.kr/id/kr_003r_0180_0020_0010" target="_blank" rel="noopener noreferrer">『고려사』 ↗</a>
+              <a href="https://www.grandculture.net/ulsan/toc/GC80010125" target="_blank" rel="noopener noreferrer">울산역사문화대전 ↗</a>
+            </nav>
+          </div>
         </article>
+        <button id="face-hall" class="primary" hidden>
+          <i data-i="binoculars"></i>
+          태화루 바라보기
+        </button>
         <button id="ascend" class="primary" hidden>
           <i data-i="focus"></i>
           전망대에서 둘러보기
@@ -482,6 +532,16 @@
               <p>
                 WASD·방향키 또는 왼쪽 패드로 걷고, 화면을 밀어 둘러보세요. 휠이나 두 손가락으로 3배까지
                 확대하고 배율을 누르면 돌아와요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="binoculars"></i>
+            <div>
+              <b>관찰 수첩</b>
+              <p>
+                동물은 2배 이상 확대해 2초간 관찰하세요. 왼쪽 수첩이나 N 키로 일곱 가지 단서와 기록을 볼 수
+                있어요.
               </p>
             </div>
           </li>

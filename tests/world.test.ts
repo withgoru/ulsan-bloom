@@ -1,10 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { places } from '../src/places.ts'
+import { hallSign, places } from '../src/places.ts'
 import { advance, canWalk, passable, nearbyPlace, trailTo } from '../src/walk.ts'
 import {
   bamboo,
   arches,
+  midpoint,
+  taehwaru,
+  northShore,
+  southShore,
+  bounds,
+  taehwaRoadBridge,
+  viewOfHall,
   milkyWay,
   pavilion,
   pavilionPoint,
@@ -142,4 +149,39 @@ test('both bridges can be crossed, and the pavilion steps end at an open deck wi
   assert.ok(!canWalk(pavilionPoint(1.05, -2.05)))
   assert.ok(canWalk(pavilionPoint(-1.85, -2.75)))
   assert.ok(!canWalk(pavilionPoint(1.85, -2.75)))
+})
+
+test('Taehwaru matches the annotated northeast bearing across open water, beyond the walk', () => {
+  const at = midpoint(arches)
+  const view = viewOfHall(at)!
+  const marked = Math.atan2(1382 - 570, 1242 - 287)
+  assert.ok(Math.abs(view.yaw - marked) < Math.PI / 180)
+  assert.ok(taehwaru.x < bounds.width && taehwaru.z > bounds.top && inside(taehwaru, northShore))
+  assert.ok(taehwaRoadBridge.x > taehwaru.x)
+  assert.ok(!canWalk(taehwaru))
+  assert.ok(!canWalk(p(taehwaRoadBridge.x, 44)))
+  assert.equal(viewOfHall(start), undefined)
+  for (const t of [0.12, 0.32, 0.56, 0.75, 0.9]) {
+    const pt = p(at.x + (taehwaru.x - at.x) * t, at.z + (taehwaru.z - at.z) * t)
+    assert.ok(!inside(pt, northShore) && !inside(pt, southShore))
+    assert.ok(!canWalk(pt))
+  }
+  for (const from of [p(347, 81), p(352, 79.6), p(363, 81)]) {
+    assert.ok(canWalk(from))
+    const target = viewOfHall(from)!
+    assert.equal(target.yaw, bearing(from, taehwaru))
+    assert.ok(target.pitch > 0 && target.pitch < 0.15)
+  }
+})
+
+test('the Taehwaru plaque is on the north rail and leaves the bridge and four destination signs clear', () => {
+  const deck = midpoint(arches)
+  assert.equal(hallSign.board.x, deck.x)
+  assert.ok(hallSign.board.z < deck.z && !canWalk(hallSign.board))
+  assert.equal(nearbyPlace(deck), hallSign)
+  assert.equal(nearbyPlace(p(352, 79.6)), hallSign)
+  assert.equal(nearbyPlace(p(359, 81)), undefined)
+  assert.equal(nearbyPlace(p(deck.x, 78)), undefined)
+  assert.equal(places.length, 4)
+  for (const place of places) assert.equal(nearbyPlace(place.approach), place)
 })

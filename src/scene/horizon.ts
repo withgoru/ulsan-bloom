@@ -178,11 +178,20 @@ export function skyline(scene: Scene) {
   const windows = new Batch(),
     frame = new Structure(),
     rng = random(148)
-  function block(x: number, z: number, h: number, w: number, angle: number, idx: number) {
+  function block(
+    x: number,
+    z: number,
+    h: number,
+    w: number,
+    angle: number,
+    idx: number,
+    wall = frame,
+    glass = windows,
+  ) {
     const point = (u: number, y: number, t: number) =>
       v(x + Math.cos(angle) * u - Math.sin(angle) * t, y, z + Math.sin(angle) * u + Math.cos(angle) * t)
     for (const s of [-1, 1]) {
-      windows.quad(
+      glass.quad(
         point(-w, 0, s * 1.45),
         point(w, 0, s * 1.45),
         point(w, h, s * 1.45),
@@ -191,7 +200,7 @@ export function skyline(scene: Scene) {
         color('#f6f3e9'),
         idx % 16,
       )
-      frame.quad(
+      wall.quad(
         point(s * w, 0, -1.45),
         point(s * w, 0, 1.45),
         point(s * w, h, 1.45),
@@ -200,8 +209,8 @@ export function skyline(scene: Scene) {
         color('#b5c1ca'),
       )
     }
-    frame.box(x, h + 0.36, z, 1.57, 0.75, 1.55, '#d3d4ce')
-    if (idx % 3 === 1) frame.pole(v(x, h, z), v(x, h + 1.96, z), 0.052, 0.024, '#98a2aa', 4)
+    wall.box(x, h + 0.36, z, 1.57, 0.75, 1.55, '#d3d4ce')
+    if (idx % 3 === 1) wall.pole(v(x, h, z), v(x, h + 1.96, z), 0.052, 0.024, '#98a2aa', 4)
   }
   for (let i = 0; i < 24; i++) {
     const x = 164 + i * 8.21 + rng() * 1.4
@@ -209,10 +218,42 @@ export function skyline(scene: Scene) {
     block(x, z, 8 + rng() * 11, 2.4 + rng() * 1.23, 0.15 - rng() * 0.56, i)
   }
   for (let i = 0; i < 12; i++)
-    block(378 + rng() * 12, 44 + i * 7.7, 11 + rng() * 13, 2.25 + 0.84 * rng(), 1.2 + rng() * 0.56, i)
+    block(
+      (i < 4 ? 407 : 378) + rng() * 12,
+      i < 4 ? 68 + i * 6 : 44 + i * 7.7,
+      11 + rng() * 13,
+      2.25 + 0.84 * rng(),
+      1.2 + rng() * 0.56,
+      i,
+    )
   for (let i = 0; i < 7; i++) block(140 + i * 8, 10 + rng() * 7, 10 + rng() * 8, 2.56, 0.44, i)
   frame.root.add(windows.build(new MeshBasicMaterial({ map: texture, side: DoubleSide, vertexColors: true })))
   frame.show(scene, { x: 0, z: 0 }, 0, 0)
+  // A softer second row beyond Taehwaru. Give the roof room against the
+  // sky while grounding both ends of the river view in the city.
+  const blocks = new Structure(),
+    glass = new Batch()
+  for (const [i, [x, z, h, w, angle]] of [
+    [362, 12, 12, 3.2, 0.18],
+    [371, 11, 14, 3.6, -0.23],
+    [375, 8, 17, 2.5, 0.17],
+    [384, 7, 13, 3.3, 0.21],
+    [389, 10, 21, 2.7, 0.32],
+    [395, 9, 23.5, 3.1, 0.46],
+    [400, 6, 18.5, 3.2, 0.46],
+    [404, 11, 11.8, 2.83, -0.17],
+    [410, 6, 9.5, 3.6, 0.14],
+    [418, 14, 8.8, 3.1, 0.26],
+    [422, 10, 16, 2.6, 0.12],
+    [427, 14, 19, 2.6, 0.17],
+    [435, 16, 12, 3.4, -0.21],
+    [442, 19, 10.5, 3.8, -0.33],
+  ].entries())
+    block(x, z, h, w, angle, i, blocks, glass)
+  blocks.root.add(glass.build(new MeshBasicMaterial({ map: texture, side: DoubleSide, vertexColors: true })))
+  blocks.show(scene, { x: 0, z: 0 }, 0, 0)
+  blocks.riverHaze(true)
+  frame.root.add(blocks.root)
   frame.root.visible = false
   return frame.root
 }

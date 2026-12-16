@@ -1,5 +1,7 @@
 import {
   BookMarked,
+  Binoculars,
+  Feather,
   Waves,
   ZoomIn,
   Pointer,
@@ -41,6 +43,8 @@ import {
 } from 'lucide'
 
 const icons = {
+  binoculars: Binoculars,
+  feather: Feather,
   pause: Pause,
   play: Play,
   skip: SkipForward,

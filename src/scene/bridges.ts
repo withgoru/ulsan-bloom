@@ -1,7 +1,8 @@
 import { DoubleSide, MeshBasicMaterial, type Scene } from 'three'
 import { arches, archHeight, distance, milkyWay, random } from '../world.ts'
 import { heronBase, roadPiers } from '../places.ts'
-import { sheet, type Pen } from '../canvas.ts'
+import { monument } from './monument.ts'
+import { type Pen } from '../canvas.ts'
 import { Batch, color, v } from './mesh.ts'
 import { shadow } from './terrain.ts'
 import { Structure } from './structure.ts'
@@ -9,53 +10,6 @@ import { Structure } from './structure.ts'
 const steel = '#f5f5ee',
   silver = '#9db0b3'
 const sides = [-1, 1]
-
-function heron(m: Structure, x: number, z: number) {
-  const stone = '#aeafaa'
-  m.box(x, 0.42, z, 0.53, 0.84, 0.61, stone)
-  m.box(x, 0.89, z, 0.64, 0.1, 0.69, '#c8c2b3')
-  const c = sheet(120, 400)
-  c.fillStyle = '#233639'
-  c.fillRect(0, 0, 120, 400)
-  c.fillStyle = '#fff7dd'
-  c.font = 'bold 66px GardenSans'
-  c.textAlign = 'center'
-  Array.from('십리대밭교').forEach((t, i) => c.fillText(t, 60, 67 + i * 74))
-  m.panel(c.canvas, x - 0.269, 0.45, z, 0.23, 0.73, -Math.PI / 2)
-
-  const bird = '#f4eee0'
-  m.ellipsoid(v(x, 1.03, z), 0.33, 0.14, 0.23, color('#87938b'))
-  for (const dz of [-0.06, 0.06]) m.pole(v(x + 0.1, 1.1, z + dz), v(x, 1.34, z + dz), 0.022, 0.019, '#5c625b')
-  m.ellipsoid(v(x, 1.34, z), 0.23, 0.13, 0.14, color(bird), 10, 6)
-  const neck = [
-    v(x - 0.12, 1.37, z),
-    v(x - 0.21, 1.52, z),
-    v(x - 0.1, 1.72, z),
-    v(x - 0.14, 1.88, z),
-    v(x - 0.26, 1.97, z),
-  ]
-  for (let i = 0; i < 4; i++) {
-    m.pole(neck[i], neck[i + 1], 0.079 - i * 0.009, 0.07 - i * 0.009, bird, 10)
-    m.ellipsoid(neck[i + 1], 0.07 - i * 0.009, 0.07 - i * 0.009, 0.07 - i * 0.009, color(bird))
-  }
-  m.ellipsoid(neck[4], 0.11, 0.067, 0.071, color(bird))
-  m.pole(v(x - 0.32, 1.98, z), v(x - 0.58, 2.07, z), 0.04, 0.002, '#be8b43')
-  for (const s of sides) {
-    m.ellipsoid(v(x - 0.295, 1.994, z + s * 0.061), 0.014, 0.014, 0.014, color('#252a23'))
-    const joint = v(x + 0.05, 1.67, z + s * 0.27)
-    m.pole(v(x - 0.05, 1.36, z + s * 0.1), joint, 0.112, 0.132, bird, 10)
-    for (let i = 0; i < 8; i++) {
-      const a = i / 7
-      m.pole(
-        v(x - 0.018 + a * 0.158, 1.66 - a * 0.13, z + s * 0.23),
-        v(x + 0.18 + a * 0.32, 2.05 - a * 0.51, z + s * (0.54 + a * 0.08)),
-        0.064,
-        0.009,
-        color(bird, 1 - a * 0.18),
-      )
-    }
-  }
-}
 
 export function archBridge(scene: Scene, floor: Pen) {
   const m = new Structure(),
@@ -126,7 +80,10 @@ export function archBridge(scene: Scene, floor: Pen) {
       )
       const count = small ? 8 : 14
       for (let i = 1; i < count; i++) {
-        const top = pos(i / count)
+        // Pair the hangers either side of the viewing bay. The opening
+        // frames the whole pavilion from the plaque and the deck centre.
+        const offset = !small && i === 3 ? -0.84 : !small && i === 4 ? 0.84 : 0
+        const top = pos((i + offset) / count)
         const foot = deck(top.x, s * (r + 0.07))
         m.pole(top, foot, 0.019, 0.019, silver, 6)
         m.pole(foot, foot.clone().lerp(top, 0.19), 0.039, 0.03, '#849799', 6)
@@ -168,7 +125,7 @@ export function archBridge(scene: Scene, floor: Pen) {
     0.031,
     '#72c6b9',
   )
-  heron(m, heronBase.x, heronBase.z)
+  monument(m, heronBase.x, heronBase.z)
   shadow(floor, a.x + 0.45, a.z - 1.94, 1.35, 0.58)
   m.show(scene, a)
 }

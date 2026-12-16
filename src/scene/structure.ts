@@ -33,6 +33,26 @@ export class Structure extends Batch {
     scene.add(this.root)
   }
 
+  riverHaze(city = false) {
+    // Across the open river the normal garden fog would swallow the roof.
+    // Fade this bank into each look's own sky before the camera's far plane.
+    this.root.userData.movingRange = this.root.userData.range
+    this.root.traverse((obj) => {
+      if (!(obj instanceof Mesh && obj.material instanceof MeshBasicMaterial)) return
+      obj.material.customProgramCacheKey = () => (city ? 'river-city' : 'river-bend')
+      obj.material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <fog_fragment>',
+          `
+        #ifdef USE_FOG
+          float mist = ${city ? '.75*smoothstep(8.,103.,vFogDepth) + .25*smoothstep(83.,107.,vFogDepth)' : '.58*smoothstep(16.,141.,vFogDepth) + .62*smoothstep(77.,108.,vFogDepth)'};
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(1.,mist));
+        #endif`,
+        )
+      }
+    })
+  }
+
   box(x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint) {
     const a = v(x - w / 2, y - h / 2, z - d / 2),
       b = v(x + w / 2, y - h / 2, z - d / 2),

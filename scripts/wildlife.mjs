@@ -13,22 +13,31 @@ import { stoneView } from '../src/scene/rain.ts'
 const directory = process.env.EVIDENCE || 'docs/evidence'
 const movie = process.argv.includes('--video')
 const stone = process.argv.includes('--stone')
-const shots = stone
-  ? [{ name: 'stone', film: 'stone', still: 7.65, start: 0, length: films.stone.duration }]
-  : [
-      // x, z, subject x, subject z, subject height and lens magnification
-      { name: 'egret', view: [269, 100.8, 267.6, 102.94, 0.64, 1.4], still: 11.48, start: 11.5, length: 4 },
-      {
-        name: 'mallards',
-        view: [265.2, 100.7, 265.5, 105, 0.35, 1.6],
-        still: 17.32,
-        start: 15.63,
-        length: 3,
-      },
-      { name: 'salmon', view: [279.5, 101.37, 279, 104.47, 0.65, 1.4], still: 0.71, start: 4.99, length: 3 },
-      { name: 'swallows', view: [288, 96.3, 286, 103, 5, 1.5], still: 0.8, start: 11.83, length: 3 },
-      { name: 'pod', film: 'stars', still: 7.74, start: 0, length: films.stars.duration },
-    ]
+const hall = process.argv.includes('--hall')
+const shots = hall
+  ? [{ name: 'hall', view: 'bridge', still: 6.4, start: 0, length: 16 }]
+  : stone
+    ? [{ name: 'stone', film: 'stone', still: 7.65, start: 0, length: films.stone.duration }]
+    : [
+        // x, z, subject x, subject z, subject height and lens magnification
+        { name: 'egret', view: [269, 100.8, 267.6, 102.94, 0.64, 1.4], still: 11.48, start: 11.5, length: 4 },
+        {
+          name: 'mallards',
+          view: [265.2, 100.7, 265.5, 105, 0.35, 1.6],
+          still: 17.32,
+          start: 15.63,
+          length: 3,
+        },
+        {
+          name: 'salmon',
+          view: [279.5, 101.37, 279, 104.47, 0.65, 1.4],
+          still: 0.71,
+          start: 4.99,
+          length: 3,
+        },
+        { name: 'swallows', view: [288, 96.3, 286, 103, 5, 1.5], still: 0.8, start: 11.83, length: 3 },
+        { name: 'pod', film: 'stars', still: 7.74, start: 0, length: films.stars.duration },
+      ]
 const fps = 24
 const endCard = stone ? 7 : 0
 const seconds = shots.reduce((n, s) => n + s.length, endCard)
@@ -78,7 +87,7 @@ try {
   await page.evaluate(async () => {
     const { Garden } = await import('/src/scene/index.ts')
     const { canWalk } = await import('/src/walk.ts')
-    const { bearing, distance, floorHeight } = await import('/src/world.ts')
+    const { bearing, distance, floorHeight, eyeHeight, viewOfHall } = await import('/src/world.ts')
     const { films, subtitle } = await import('/src/films.ts')
     await Promise.all([document.fonts.load('600 26px GardenSans'), document.fonts.load('46px Yeon')])
     const view = document.createElement('canvas')
@@ -92,9 +101,25 @@ try {
     const c = copy.getContext('2d')
     const lesson = document.querySelector('#lesson')
     const text = (query) => lesson.querySelector(query).textContent.trim().replace(/\s+/g, ' ')
-    window.take = ({ camera, film, time, still, ending }) => {
+    // One continuous camera move on the real deck. Hold the rail position
+    // through the optical zoom and render the water anew for each frame.
+    function bridge(time, look) {
+      const ease = (a, b) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, (time - a) / (b - a))))
+      const at = { x: 345.7 + 6.3 * ease(0.28, 4.62), z: 81 - 1.4 * ease(2.4, 5.4) }
+      const aim = viewOfHall(at)
+      if (!canWalk(at) || !aim) throw Error('Camera off the bridge')
+      const turn = ease(1.14, 5.81)
+      const yaw = 1.54 + (aim.yaw - 1.54) * turn
+      const pitch = 0.162 + (aim.pitch - 0.162) * turn
+      garden.setLook(look || 'film')
+      garden.setZoom(1 + 2 * (ease(7.25, 10.82) - ease(13.18, 15.64)))
+      garden.render({ ...at, yaw, pitch }, (time + 5.08) * 1000)
+    }
+    window.take = ({ camera, film, time, still, ending, look }) => {
       if (film) {
         garden.renderFilm(film, time)
+      } else if (camera === 'bridge') {
+        bridge(time, look)
       } else {
         const [x, z, tx, tz, y, zoom = 1] = camera
         const at = { x, z },
@@ -106,7 +131,7 @@ try {
             x,
             z,
             yaw: bearing(at, focus),
-            pitch: Math.atan2(y - 1.56 - floorHeight(at), distance(at, focus)),
+            pitch: Math.atan2(y - eyeHeight - floorHeight(at), distance(at, focus)),
           },
           time * 1000,
         )
@@ -174,23 +199,36 @@ try {
       const { prepareStone } = await import('/src/scene/stone.ts')
       await prepareStone()
     })
-  const capture = async ({ view: camera, film }, time, still = false, ending = false) => {
-    const data = await page.evaluate((opts) => window.take(opts), { camera, film, time, still, ending })
+  const capture = async ({ view: camera, film, look }, time, still = false, ending = false) => {
+    const data = await page.evaluate((opts) => window.take(opts), { camera, film, time, still, ending, look })
     if (errors.length) throw Error(errors.join('\n'))
     return Buffer.from(data, 'base64')
   }
-  for (const shot of shots) {
-    const path = join(directory, shot.name + '.webp')
-    await writeFile(path, await capture(shot, shot.still, true))
-    console.log(path)
-  }
+  if (hall) {
+    for (const [id, look, time] of [
+      ['arches', 'film', 1],
+      ['plain', 'plain', 6.4],
+      ['ink', 'ink', 6.4],
+      ['film', 'film', 6.4],
+      ['detail', 'film', 11.8],
+    ]) {
+      const path = join(directory, 'hall-' + id + '.jpg')
+      await writeFile(path, await capture({ ...shots[0], look }, time))
+      console.log(path)
+    }
+  } else
+    for (const shot of shots) {
+      const path = join(directory, shot.name + '.webp')
+      await writeFile(path, await capture(shot, shot.still, true))
+      console.log(path)
+    }
   if (stone) {
     const time = shots[0].still
     await writeFile(join(directory, 'stone-front.jpg'), await capture(shots[0], time))
     await writeFile(join(directory, 'stone-outline.svg'), overlay(time))
   }
   if (movie) {
-    const path = join(directory, stone ? 'stone.mp4' : 'wildlife.mp4')
+    const path = join(directory, hall ? 'hall.mp4' : stone ? 'stone.mp4' : 'wildlife.mp4')
     encoder = spawn(
       'ffmpeg',
       [
@@ -231,6 +269,7 @@ try {
     for (const shot of shots) {
       console.log('Recording', shot.name)
       for (let frame = 0; frame < shot.length * fps; frame++) {
+        if (frame % (fps * 2) === 0) console.log(shot.name, frame / fps, 's')
         const data = await capture(shot, shot.start + frame / fps)
         if (!encoder.stdin.write(data)) await once(encoder.stdin, 'drain')
       }

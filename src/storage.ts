@@ -1,3 +1,4 @@
+import type { Notes } from './field.ts'
 import type { Flower } from './templates.ts'
 import type { SilverId } from './silver.ts'
 import { pendingJourney, type Quest } from './journey.ts'
@@ -10,6 +11,7 @@ export type Bloom = {
   site?: Site
   quest?: Quest
   silver?: SilverId[]
+  notes?: Notes
   memory?: 'pending' | 'watched'
   mapVersion: number
   found: boolean

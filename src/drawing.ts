@@ -125,6 +125,26 @@ export function renderFlower(c: Pen, flower: Flower, focus = -1) {
   c.restore()
 }
 
+// Rasterize the closed shapes as region IDs, so a tiny centre and a large
+// petal do not have the same weight. A gradient splits its area equally.
+export function flowerTint(flower: Flower) {
+  const c = sheet(128)
+  c.scale(128 / size, 128 / size)
+  regions(flower.template).forEach(({ outline }, i) => {
+    c.fillStyle = 'rgb(' + (i + 1) + ',0,0)'
+    c.fill(outline)
+  })
+  const data = c.getImageData(0, 0, 128, 128).data
+  const area = flower.fills.map(() => 0)
+  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i]) area[data[i] - 1]++
+  const weights = new Map<number, number>()
+  flower.fills.forEach((paint, i) => {
+    if (paint) for (const id of paint) weights.set(id, (weights.get(id) ?? 0) + area[i] / paint.length)
+  })
+  const key = [...weights].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0
+  return palette[key]
+}
+
 // The editable canvas, thumbnail, and saved PNG are never inputs to the
 // garden or postcard. Reconstruct from whitelisted areas and colors only.
 export async function artwork(flower?: Flower) {

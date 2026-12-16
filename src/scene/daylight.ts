@@ -13,6 +13,13 @@ import {
 import { distance, type Point } from '../world.ts'
 
 const size = 1536
+const worldPoint = `
+  vec4 plantPoint=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+    plantPoint=instanceMatrix*plantPoint;
+  #endif
+  sitePoint=(modelMatrix*plantPoint).xyz;
+`
 const shadowShader = `
   uniform float hasDaylight;
   uniform sampler2D shade;
@@ -107,17 +114,14 @@ export class Daylight {
             shader.vertexShader.replace(
               '#include <project_vertex>',
               `#include <project_vertex>
-            sitePoint=(modelMatrix*vec4(transformed,1.)).xyz;
+            ${worldPoint}
             if(hasDaylight>.5)vColor.rgb=daylight(vColor.rgb);`,
             )
           return
         }
         shader.vertexShader =
           'varying vec3 sitePoint;\n' +
-          shader.vertexShader.replace(
-            '#include <project_vertex>',
-            '#include <project_vertex>\nsitePoint=(modelMatrix*vec4(transformed,1.)).xyz;',
-          )
+          shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + worldPoint)
         shader.fragmentShader =
           shadowShader +
           shader.fragmentShader.replace(

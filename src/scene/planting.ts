@@ -12,15 +12,109 @@ import {
   paths,
   random,
   sites,
+  southShore,
 } from '../world.ts'
 import { clearForPlace } from '../places.ts'
-import { trees } from '../walk.ts'
+import { Meadow } from './meadow.ts'
+import { broadleaves } from './trees.ts'
 import { Batches, color, tau, v } from './mesh.ts'
 import { foliage } from './flora.ts'
 import { shadow } from './terrain.ts'
 
+function culms() {
+  const mat = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true })
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec2 culm;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nculm = uv;')
+    shader.fragmentShader =
+      'varying vec2 culm;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+      float bands=culm.x+0.005*sin(culm.y*4.+culm.x);
+      float stripe=sin(bands*28.)*.091+sin(bands*137.+sin(bands*39.))*.052+sin(bands*241.)*.065;
+      float age=1.-smoothstep(.017,.065,fwidth(culm.x));
+      diffuseColor.rgb*=1.+age*stripe;
+      diffuseColor.rgb*=mix(vec3(.64,.54,.41),vec3(1.),smoothstep(.04,1.06,culm.y));
+      diffuseColor.rgb+=vec3(.015,.019,.015)*age*(.5+.5*cos(7.*bands));`,
+      )
+  }
+  return mat
+}
+
+// Follow the sampled shoreline so stones and reeds overlap the waterline.
+// A shallow belt in front of the apartment blocks keeps the channel open.
+function southBank(leaves: Batches, solid: Batches) {
+  const rng = random(936)
+  for (let i = 1; i < southShore.length; i++) {
+    const a = southShore[i - 1],
+      b = southShore[i]
+    if (a.x < 356 || a.x > 416 || a.z > 85) continue
+    const length = distance(a, b)
+    if (length < 0.001) continue
+    const dx = (b.x - a.x) / length,
+      dz = (b.z - a.z) / length
+    for (let t = 0; t < length; t += 0.18 + rng() * 0.31) {
+      const x = a.x + dx * t,
+        z = a.z + dz * t
+      if (z > 78.7 || x > 414) continue
+      const r = 0.17 + rng() * 0.4
+      if (rng() < 0.7)
+        solid
+          .at(x, z)
+          .ellipsoid(v(x, -0.19, z), r, r * 0.59, r * 1.13, color('#857957', 0.7 + rng() * 0.55), 6, 3)
+      for (let j = 0; j < 4; j++) {
+        const depth = rng() * 2 - 0.18,
+          h = 0.41 + 0.82 * rng()
+        const u = x - dz * depth,
+          w = z + dx * depth
+        leaves
+          .at(u, w)
+          .card(u, -0.27, w, h * 1.17, h, rng() * Math.PI, j, color('#d2ddae', 0.87 + rng() * 0.49))
+      }
+      if (rng() > 0.19) continue
+      const depth = 3 + rng() * 4
+      const u = x - dz * depth,
+        w = z + dx * depth
+      if (onPath(p(u, w), bridges, 1.4)) continue
+      const h = (1.46 + rng() * 2.91) * (x > 376 ? 0.31 : 1)
+      const tint = color(['#68974a', '#387750', '#9aa547'][i % 3], 0.61 + rng() * 0.56)
+      const wood = solid.at(u, w)
+      const base = v(u, -0.17, w),
+        split = v(u + 0.12, h * 0.4, w)
+      wood.pole(base, split, h * 0.031, h * 0.019, '#634b39')
+      for (let j = 0; j < 6; j++) {
+        const angle = j * 2.4
+        const branch = v(
+          u + Math.sin(angle) * h * 0.26,
+          h * (0.56 + rng() * 0.31),
+          w + Math.cos(angle) * h * 0.26,
+        )
+        wood.pole(split, branch, h * 0.016, 0.015, '#4a4134', 4)
+        for (let k = 0; k < 3; k++)
+          leaves
+            .at(u, w)
+            .card(
+              branch.x,
+              branch.y - h * 0.28,
+              branch.z,
+              h * 0.71,
+              h * 0.65,
+              angle + k,
+              8 + k,
+              tint,
+              h * 0.1,
+            )
+      }
+    }
+  }
+}
+
 export function planting(scene: Scene, floor: Pen) {
-  const rand = random(8146)
+  // Continue the original culm and bed sequence independently from tree detail.
+  const rand = random(4000196395)
+  const meadow = new Meadow(scene)
   const solid = new Batches(),
     leaves = new Batches()
   const rings = new Batches(9),
@@ -41,7 +135,9 @@ export function planting(scene: Scene, floor: Pen) {
     )
       continue
     const thick = skyLine() * Math.abs(Math.cos(0.26 * x - 0.19 * z))
-    const h = 2.8 + thick * 4.4 + skyLine() * 2.1
+    // The point opposite the arches is low riverside parkland.
+    const bank = x > 356 && z > 38 && z < 84
+    const h = (2.8 + thick * 4.4 + skyLine() * 2.1) * (bank ? 0.22 : 1)
     const shade = color(
       ['#4e9358', '#438158', '#6da146', '#64a853', '#80ae48'][i % 5],
       0.63 + skyLine() * 0.41,
@@ -51,75 +147,21 @@ export function planting(scene: Scene, floor: Pen) {
       const theta = (j * tau) / 3 + skyLine() * 0.4
       sprig.card(
         x + Math.sin(theta) * 0.87,
-        -0.65,
+        bank ? -0.31 : -0.65,
         z + Math.cos(theta) * 0.87,
         h * (1 + skyLine() * 0.51),
         h * (0.94 + skyLine() * 0.41),
         -theta,
         8 + j,
         shade,
-        1.32,
+        bank ? 0.27 : 1.32,
         0.27,
       )
     }
   }
 
-  for (const { x, z, size, kind } of trees) {
-    const mesh = solid.at(x, z),
-      sprays = leaves.at(x, z)
-    const cypress = kind === 'spire'
-    const bark = '#895837'
-    const green = color(
-      kind === 'blossom' ? '#ff94a0' : ['#62ab48', '#9cc441', '#79ba49', '#69ac57'][Math.floor(rand() * 4)],
-    )
-    const rad = cypress ? 0.22 * size : size * 0.54
-    const trunk = v(x, 0.48 * size, z)
-    mesh.pole(v(x, 0, z), trunk, 0.23, 0.12, bark)
-    for (let j = 0; j < 5; j++) {
-      const angle = (tau * j) / 5
-      const top = v(
-        x + Math.cos(angle) * rad * 0.56,
-        (0.67 + rand() * 0.2) * size,
-        z + Math.sin(angle) * rad * 0.56,
-      )
-      mesh.pole(trunk, top, 0.09, 0.045, bark, 5)
-      const r = rad * (0.48 + rand() * 0.29)
-      crowns
-        .at(x, z)
-        .ellipsoid(
-          top,
-          r * 0.71,
-          cypress ? size * 0.38 : r * 0.61,
-          r * 0.71,
-          color(green, 0.7 + rand() * 0.22),
-        )
-      for (let k = 0; k < 14; k++) {
-        const a = rand() * tau,
-          u = Math.sin(a) * r * 0.72,
-          w = Math.cos(a) * r * 0.72,
-          h = rand() * 1.5 - 0.7
-        const spray = k % 2 ? sprays : detail.at(x, z)
-        spray.card(
-          top.x + u,
-          top.y + r * (h - 0.61),
-          top.z + w,
-          r * 1.77,
-          r * 1.56,
-          -a,
-          8 + (k % 4),
-          color(green, 0.95 + h * 0.73),
-          rand() * 0.63,
-        )
-      }
-    }
-    shadow(floor, x, z, 1.5, 0.47)
-    shadow(floor, x + 1, z - 1, rad * 1.7, 0.29)
-    for (let j = 0; j < 61; j++) {
-      const a = rand() * tau,
-        r = rand() * rad
-      dot(floor, x + 1.35 + Math.cos(a) * r, z - 1.1 + Math.sin(a) * r, 0.16 + rand() * 0.62, '#15495029')
-    }
-  }
+  southBank(leaves, solid)
+  broadleaves(scene, floor, leaves, detail, crowns)
 
   // Full-height jointed culms, staggered crowns and smaller branch sprays.
   let stems = 0
@@ -219,8 +261,9 @@ export function planting(scene: Scene, floor: Pen) {
     const angle = rand() * tau
     const h = (woods ? 0.34 : 0.17) + rand() * 0.35
     const tint = color(woods ? '#94c896' : '#ffffec', 0.75 + rand() * 0.32)
-    sprays.card(x, 0, z, 1.1, h, angle, i % 4, tint)
-    detail.at(x, z).card(x, 0, z, 0.93, h * 0.93, angle + 1.57, (i + 1) % 4, tint)
+    meadow.add(x, z, h * 0.89, angle, woods ? 0.78 : 1)
+    sprays.card(x, -0.057, z, 1.17, h * 1.14, angle, i % 4, tint, 0.13)
+    detail.at(x, z).card(x + 0.18, -0.055, z - 0.15, 0.93, h * 1.03, angle + 1.57, (i + 1) % 4, tint, 0.19)
     const field = Math.sin(x * 0.37 + z * 0.41) + Math.cos(x * 0.26 - z * 0.27)
     if (woods || (field < -0.4 && rand() > 0.09)) continue
     const variant = Math.floor(7 + Math.cos(x * 0.35) + Math.sin(z * 0.48) + rand() * 0.92) % 4
@@ -241,7 +284,7 @@ export function planting(scene: Scene, floor: Pen) {
     shadow(floor, x + 0.1, z - 0.1, 0.53, 0.26)
   }
   scene.userData.bambooCount = stems
-  solid.show(scene)
+  solid.show(scene, culms())
   rings.show(scene, undefined, 18, 5)
   const smooth = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide })
   crowns.show(scene, smooth)
@@ -257,12 +300,37 @@ export function planting(scene: Scene, floor: Pen) {
     if (leafMaterial.map !== plain) plain.dispose()
     if (leafMaterial.map !== fine) fine?.dispose()
   })
+  // Distant cliff foliage shares the same atlas, with a longer haze range.
+  const bluff = leafMaterial.clone()
   leaves.show(scene, leafMaterial)
   grass.show(scene, leafMaterial, 40, 14)
   detail.show(scene, leafMaterial, 52, 2)
-  return (detailed: boolean) => {
-    smooth.visible = !detailed
-    leafMaterial.map = detailed ? (fine ??= foliage(true)) : plain
-    leafMaterial.alphaTest = detailed ? 0.27 : 0.4
+  // Join the flower beds with a lower, continuous sward, leaving paths clear.
+  const fill = random(773)
+  for (let i = 0; i < 111000; i++) {
+    const x = 18 + fill() * 329,
+      z = 21 + fill() * 112,
+      at = p(x, z)
+    if (
+      !inGarden(at) ||
+      onPath(at, paths, -0.22) ||
+      onPath(at, bridges, 0.04) ||
+      !clearForPlace(at, 0.01) ||
+      sites.some((s) => distance(s, at) < 1.15)
+    )
+      continue
+    const angle = fill() * tau,
+      height = 0.14 + fill() * 0.15
+    const shade = fill() * 0.44 + 0.67
+    meadow.add(x, z, height, angle, shade)
+  }
+  return {
+    meadow,
+    bluff,
+    setLook(detailed: boolean) {
+      smooth.visible = !detailed
+      leafMaterial.map = bluff.map = detailed ? (fine ??= foliage(true)) : plain
+      leafMaterial.alphaTest = bluff.alphaTest = detailed ? 0.27 : 0.4
+    },
   }
 }

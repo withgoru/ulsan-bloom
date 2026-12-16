@@ -1,6 +1,14 @@
-import { places, pavilionBlocked, clearForPlace, heronBase, walkwayPiers, roadPiers } from './places.ts'
 import {
-  bounds,
+  hallSign,
+  places,
+  pavilionBlocked,
+  clearForPlace,
+  heronBase,
+  walkwayPiers,
+  roadPiers,
+} from './places.ts'
+import {
+  gardenExtent as bounds,
   arches,
   milkyWay,
   tower,
@@ -98,6 +106,9 @@ function onRail(at: Point) {
 // Stop the sight line just short of the board's own collision radius.
 // A nearby sign behind a railing or across water is not readable.
 export function nearbyPlace(at: Point) {
+  // The rail-mounted sign can only be read from the deck. Its feet are on
+  // the existing handrail, so it takes no space out of the walking lane.
+  if (distance(at, hallSign.board) <= 4.25 && onPath(at, [arches])) return hallSign
   return places.find(({ board }) => {
     const d = distance(at, board)
     if (d > 5.25) return false

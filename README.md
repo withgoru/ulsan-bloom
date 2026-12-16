@@ -2,7 +2,7 @@
 
 태화강국가정원을 걸으며 네 명소의 금화를 모으면 내가 색칠한 꽃이 정원 어딘가에 피어납니다. 꽃을 찾아 사진으로 남기고, 실개천과 강 위의 동물들을 만나 보세요. 정원 곳곳에 숨은 은화 여덟 개를 찾아 삼호 강변에서 반구대 암각화의 이야기도 볼 수 있습니다. 가로 화면으로 이용하며 별도 앱이나 로그인은 필요 없습니다.
 
-[꽃 도안 10종 비교](docs/evidence/index.html#flowers) · [삼호 강변과 암각화](docs/evidence/index.html#silver) · [산책 수첩과 두 퀘스트](docs/evidence/index.html#quests) · [동물 영상](docs/evidence/wildlife.mp4) · [세 화풍 비교](docs/evidence/looks/index.html) · [네 명소와 안내판](docs/evidence/index.html#landmarks) · [두 번의 산책과 JPG](docs/evidence/index.html#walks) · [추가 히든 젬 제안](docs/HIDDEN_GEMS.md)
+[십리대밭교에서 본 태화루](docs/evidence/index.html#hall) · [북쪽 난간 안내판](docs/evidence/index.html#hall-sign) · [관찰 수첩과 숨은 풍경](docs/evidence/index.html#ideas) · [36초 영상](docs/evidence/field.mp4) · [풀·나무·백로상 전후 비교](docs/evidence/index.html#landscape) · [꽃 도안 10종 비교](docs/evidence/index.html#flowers) · [삼호 강변과 암각화](docs/evidence/index.html#silver) · [산책 수첩과 두 퀘스트](docs/evidence/index.html#quests) · [동물 영상](docs/evidence/wildlife.mp4) · [세 화풍 비교](docs/evidence/looks/index.html) · [네 명소와 안내판](docs/evidence/index.html#landmarks) · [일곱 기록과 JPG](docs/evidence/index.html#trail) · [두 번의 산책](docs/evidence/index.html#walks) · [일곱 가지 단서](docs/HIDDEN_GEMS.md)
 
 ![코인 네 개를 모은 뒤 실제로 걸어가 찾은 내 꽃과 가상정원 좌표](docs/evidence/taehwa-quest.jpg)
 
@@ -36,7 +36,7 @@ npm run dev
 
 - **처음부터 시작**은 새 도안을 엽니다. 색칠을 마치고 교체를 확인할 때까지 이전 꽃과 진도를 보존합니다.
 - **산책 이어가기**는 같은 꽃과 연습, 금화와 은화, 식재 위치, 발견 기록, 보행 시점을 복원합니다. 이전 버전의 손그림은 새 도안을 한 번만 색칠해 [교체를 확인](docs/evidence/65-replace.jpg)하면 같은 산책을 이어갈 수 있습니다. 취소하면 기존 기록은 그대로 남습니다.
-- **내 꽃으로 퀘스트 다시 시작**은 [색칠한 꽃](docs/evidence/37-resume.jpg)을 유지하고 조작 연습부터 다시 출발합니다. 금화와 암각화 은화도 처음부터 모읍니다.
+- **내 꽃으로 퀘스트 다시 시작**은 [색칠한 꽃](docs/evidence/37-resume.jpg)을 유지하고 조작 연습부터 다시 출발합니다. 금화와 암각화 은화, 관찰 수첩도 처음부터 모읍니다.
 
 ## 배경과 화풍 선택
 
@@ -62,6 +62,7 @@ npm run dev
 | 조작 | PC | 터치 |
 | --- | --- | --- |
 | [산책 장면 확대](docs/evidence/24-zoom.jpg) | 휠 또는 +와 − 키 | 산책 화면에서 두 손가락 벌리기·오므리기 |
+| 관찰 수첩 | 왼쪽 쌍안경 또는 N 키, 닫을 때 Esc | 왼쪽 쌍안경, 닫기 버튼 |
 | 1배로 복귀 | 위쪽 중앙의 배율 또는 0 키 | 배율 누르기 |
 | 전체 지도 열고 닫기 | 오른쪽 아래 미니맵 또는 M 키, 닫을 때 Esc 가능 | 미니맵 누르기, 닫기 버튼 |
 | 지도 이동·확대 | 드래그, 휠, +와 − 버튼 | 드래그, 핀치, +와 − 버튼 |
@@ -70,7 +71,15 @@ npm run dev
 
 세로 또는 정사각형 화면에서는 일시정지합니다. 가로로 돌아오면 그림이나 산책을 이어갑니다. 처음 보는 안내는 산책 중 [4초간 두 배 크기](docs/evidence/22-practice.jpg)로 표시한 다음 [작은 크기](docs/evidence/38-guide.jpg)로 남습니다. 지도를 보거나 화면을 돌린 시간은 제외합니다.
 
-오른쪽 위 스피커를 누르면 [음량 슬라이더](docs/evidence/39-volume.jpg)가 열립니다. 처음 열거나 새로고침하면 **0%**입니다. 100%까지 드래그하거나 화살표 키로 조절할 수 있고, Home 키로 소리를 끌 수 있습니다. 바람, 새소리, 수집 알림과 특별 장면의 음악·빗소리에 함께 적용됩니다.
+오른쪽 위 스피커를 누르면 [음량 슬라이더](docs/evidence/39-volume.jpg)가 열립니다. 처음 열거나 새로고침하면 **0%**입니다. 100%까지 드래그하거나 화살표 키로 조절할 수 있고, Home 키로 소리를 끌 수 있습니다. 바람, 새소리, 수집 알림, 만회정의 종소리와 특별 장면의 음악·빗소리에 함께 적용됩니다.
+
+## 관찰 수첩과 숨은 풍경
+
+왼쪽 **관찰 수첩**을 열고 일곱 개의 그림을 눌러 보세요. 물가의 동물 네 종류와 숨은 풍경 세 곳을 원하는 순서로 찾을 수 있습니다. 꽃 심기나 촬영에 관찰 기록은 필요하지 않습니다.
+
+- 출발지 실개천에서 **2배 이상** 확대하고 흰 새를 **2초** 동안 바라보세요. [첫 관찰](docs/evidence/field-watch.jpg)을 마치면 [세밀화와 장소](docs/evidence/field-plate-egret.jpg)가 남습니다. 청둥오리, 제비와 연어도 찾아보세요. 연어는 물보라가 튀는 자리까지 인정합니다.
+- 네 동물을 모두 봤다면 촬영 후 **흔적 띠**를 선택할 수 있습니다. 같은 장면의 [기본 JPG](docs/evidence/field-photo.jpg)와 [띠를 더한 JPG](docs/evidence/field-ribbon.jpg)를 비교해 보세요.
+- **은하수 다리** 가운데, **만회정**의 마루 안쪽, 내 꽃을 발견한 뒤 **십리대숲**에서 시선을 움직여 보세요. [장소별 발견 방법과 연출](docs/HIDDEN_GEMS.md)을 확인할 수 있습니다.
 
 ## 삼호지구와 반구대 암각화 은화
 
@@ -81,13 +90,20 @@ npm run dev
 
 실제 울주 대곡리 반구대 암각화는 울주군 반구천에 있습니다. 삼호 강변의 장면은 오랜 풍화와 보존의 중요성을 짧게 표현한 가상 연출입니다. [암면과 윤곽선을 겹쳐 보거나](docs/evidence/index.html#rock) [형상별 위치와 세계유산 자료](docs/BANGUDAE.md)를 확인할 수 있습니다.
 
+## 십리대밭교에서 태화루 보기
+
+1. 전체 지도에서 **1 · 십리대밭교**를 고릅니다. 백로상과 [안내판](docs/evidence/arch-board.jpg)을 지나 흰 아치 사이로 걸어갑니다.
+2. 다리 중앙 왼쪽이 북쪽 난간입니다. 초록색 [태화루 안내판](docs/evidence/index.html#hall-sign)을 누르거나 가까이에서 **E** 키를 누르세요. 화면 아래의 **태화루 안내판** 버튼도 같은 설명을 엽니다.
+3. 안내판에서 황룡연과 태화루의 역사, 2014년에 다시 지은 누각의 특징을 살펴보세요. [원문 세 곳](docs/LANDMARKS.md#북쪽-난간의-안내판과-출처)은 새 탭에서 열립니다. **닫기**는 원래 시선으로 돌아가고 **태화루 바라보기**는 위치와 배율을 유지하며 [북동쪽 강 굽이](docs/evidence/hall-film.jpg)로 시선을 돌립니다.
+4. 마우스 휠이나 두 손가락으로 [3배까지 확대](docs/evidence/hall-detail.jpg)하면 기와골, 청록색 단청, 붉은 난간과 돌기둥이 보입니다. [지도](docs/evidence/webkit-hall-map.jpg)에서 태화루는 다리 북동쪽의 지붕 표식입니다. 태화루는 다리에서 감상하는 경관입니다. 이 안내판과 연결된 추가 금화는 없습니다.
+
 ## 안내판과 전망대
 
 가까이에서 안내판을 직접 누르거나 화면 아래의 안내판 버튼, PC의 E 키로 설명을 엽니다. 닫기 또는 Esc로 산책을 이어갑니다. [시설별 자료와 가상 좌표](docs/LANDMARKS.md)에 형태와 위치를 대조한 근거를 정리했습니다.
 
 | 전체 지도 | 둘러볼 곳 |
 | --- | --- |
-| [1 · 십리대밭교](docs/evidence/arch-board.jpg) | 입구의 백로, 비대칭 흰 아치와 청록색 아치, 나무 바닥 |
+| [1 · 십리대밭교](docs/evidence/arch-board.jpg) | 입구의 백로상과 두 흰 아치, 청록색 아치, 나무 바닥과 [태화루 안내판](docs/evidence/hall-board.jpg) |
 | [2 · 은하수 다리](docs/evidence/milky-board.jpg) | 국가정원교 아래에 매달린 보행로와 물이 비치는 유리 바닥 |
 | [3 · 만회정](docs/evidence/pavilion-board.jpg) | 돌계단, 기와 처마, 강을 향해 열린 [마루](docs/evidence/19-porch.jpg) |
 | [4 · 태화강 전망대](docs/evidence/tower-board.jpg) | 옛 취수탑과 연결 통로. 안내판에서 **전망대에서 둘러보기**를 누르면 [옥상](docs/evidence/18-terrace.jpg)에 오릅니다. 드래그로 둘러보고 **산책로로 돌아가기**를 누릅니다. |
@@ -105,11 +121,11 @@ npm run dev
 
 </details>
 
-두 특별 장면에는 **일시 정지**, **지도**, **건너뛰기**와 음량 조절이 있습니다. 지도를 열거나 화면을 세로로 돌리면 재생이 멈춥니다. 기기의 동작 줄이기 설정을 켜면 카메라 이동이 줄어듭니다.
+두 특별 장면에는 **일시 정지**, **지도**, **건너뛰기**와 음량 조절이 있습니다. 지도를 열거나 화면을 세로로 돌리면 재생이 멈춥니다. 기기의 동작 줄이기 설정을 켜면 카메라 이동이 줄어듭니다. 관찰 수첩의 별자리와 꽃빛도 한 장면으로 보여주고 방향 안내를 그대로 남깁니다.
 
 ## 저장과 지도
 
-- 한 송이의 도안 ID와 버전, 면별 색 번호, 투명 PNG, 산책 진도를 IndexedDB에 보관합니다. PNG Blob 저장이 거부되면 같은 바이트를 ArrayBuffer로 저장합니다. 출발 전 편집 중인 내용은 새로고침하면 사라집니다. 이전 지도와 맞지 않는 위치는 **내 꽃 복구하기**로 도안을 확인하고 새로 출발합니다.
+- 한 송이의 도안 ID와 버전, 면별 색 번호, 투명 PNG, 산책 진도와 첫 관찰의 시점·날짜를 IndexedDB에 보관합니다. PNG Blob 저장이 거부되면 같은 바이트를 ArrayBuffer로 저장합니다. 출발 전 편집 중인 내용은 새로고침하면 사라집니다. 이전 지도와 맞지 않는 위치는 **내 꽃 복구하기**로 도안을 확인하고 새로 출발합니다.
 - 자유 필기, 글자나 사진 삽입은 제공하지 않습니다. 면 밖을 누르거나 드래그해도 흔적이 남지 않습니다. 정원과 사진은 검증한 도안과 색 번호로 꽃을 다시 만들고 위치명은 정원 데이터에서 가져옵니다. 저장된 임의 이미지가 있어도 사진에 합성하지 않습니다. 이 처리는 정상 앱 사용과 로컬 기록 복원에 적용됩니다. 이용자가 직접 수정한 프로그램이나 편집한 JPG까지 검증할 수는 없습니다.
 - 브라우저·기기·사이트 출처가 다르면 기록이 공유되지 않습니다. 사이트 데이터 삭제 시 산책 기록도 삭제됩니다. 브라우저 저장이 차단되면 창을 닫기 전에 기념사진을 내려받으세요. 그림 업로드, GPS, 카메라 권한 요청은 없습니다.
 - [공간 자료와 배치 근거](docs/GEOGRAPHY.md)에 강, 십리대숲과 두 지구의 대조 지점을 기록했습니다. 실제 방문용 길찾기에 사용할 수 없습니다. 산책로와 식재, 시설의 세부 형태는 체험에 맞춰 재구성했습니다.
@@ -140,12 +156,19 @@ Chromium이 이미 설치된 Linux에서는 브라우저 설치를 생략하고 
 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/evidence npm run test:e2e
 ```
 
+출발 지점을 따로 준비하지 않고 하나의 산책에서 네 동물과 세 장소를 모두 찾으려면 긴 경로로 실행합니다. 시작할 때 꽃을 색칠해 새로 출발합니다. 실제 조작으로 금화와 관찰 기록을 모으고 꽃을 찾은 뒤 두 장의 JPG와 대숲의 꽃빛을 확인합니다. 식재 결과에 따라 걷는 거리가 달라집니다.
+
+```sh
+FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/trail npm run test:e2e -- -g 'both quests'
+```
+
+- [관찰 시험](tests/field.spec.ts)은 실제 휠·드래그·두 손가락 입력으로 동물을 기록합니다. [수첩](docs/evidence/field-complete.jpg)과 장소 연출은 별도의 출발 좌표를 저장해 걸음을 줄이고, 촬영한 두 JPG의 장면과 좌우 정보 영역을 비교합니다.
 - [색칠 시험](tests/studio.spec.ts)은 10종의 91개 면을 PC와 두 가지 터치 화면 크기에서 하나씩 확인합니다. 작은 가로 창과 화면 가장자리 여백이 있는 기기 조건에서는 버튼의 표시 범위와 지우기, 되돌리기를 검사합니다. [복원 시험](tests/garden.spec.ts)은 편집 화면과 저장 이미지나 구역명이 바뀌었을 때의 출력, 손그림 교체와 취소, 수집·발견 상태의 보존을 검사합니다.
 - 단위 시험은 좌표, 보행 경계, 식재 접근성, 배율, 연습과 코인 중복 방지, 한 번의 추첨과 저장 유효성을 확인합니다. 각 은화를 마지막 순서에 두고 여덟 경우 모두 같은 강변에 도착하는지도 검사합니다.
-- Playwright가 정적 빌드를 `/ulsan-bloom/`에서 엽니다. PC 순회 시험은 꽃송이를 색칠하고 시간 간격을 조절해 키보드와 마우스로 이동합니다. 첫 코인 뒤 새로고침해 이어가고, 무작위로 나온 지점까지 찾아가 JPG를 받습니다. 이 순회에서 저장 위치와 식재 난수는 바꾸지 않습니다. 같은 꽃으로 [첫 산책](docs/evidence/taehwa-quest.jpg)과 [두 번째 산책](docs/evidence/taehwa-repeat.jpg)을 진행해 서로 다른 두 지점에서 저장한 결과를 비교했습니다.
+- Playwright가 정적 빌드를 `/ulsan-bloom/`에서 엽니다. PC 순회 시험은 꽃송이를 색칠하고 시간 간격을 조절해 키보드와 마우스로 이동합니다. 첫 코인 뒤 새로고침해 이어가고, 무작위로 나온 지점까지 찾아가 JPG를 받습니다. 이 순회에서 저장 위치와 식재 난수는 바꾸지 않습니다. 안내판을 추가한 뒤에는 관찰 수첩 일곱 장을 완성하고 [십리대숲의 JPG](docs/evidence/index.html#trail)를 확인했습니다. 이전에는 같은 꽃으로 [첫 산책](docs/evidence/taehwa-quest.jpg)과 [두 번째 산책](docs/evidence/taehwa-repeat.jpg)을 진행해 서로 다른 두 지점에서 저장한 결과를 비교했습니다.
 - 별도 PC 시험은 삼호지구 서쪽 끝까지 갔다가 동쪽 호랑이 은화를 마지막으로 얻습니다. 획득과 동시에 저장된 보행 좌표, 연출 도중 지도, 설명과 산책 재개를 검사합니다. 터치 시험은 꽃을 발견하고 은화 7개를 가진 상태를 준비한 후 배 은화를 얻습니다. 장면 도중 새로고침 및 회전, 원본 유지와 재생 완료 기록을 확인합니다.
-- 위치 호환 시험에서는 실제로 색칠한 꽃에 과거 형식의 십리대숲 좌표를 붙여 이어갑니다. PC 세 화풍과 터치 촬영을 같은 위치에서 확인합니다. 터치 안내판 시험은 별도로 전망대 앞 시점을 복원합니다. 터치 조작은 데스크톱 Chromium 에뮬레이션입니다.
-- Linux의 Playwright [Firefox·WebKit에서 내려받은 사진과 산책 화면](docs/evidence/index.html#browsers)도 확인했습니다. 두 브라우저에서는 은화 일곱 개를 모은 상태와 삼호지구의 꽃 위치를 각각 준비했습니다. 실제 스마트폰과 Safari는 미검증입니다.
+- 위치 호환 시험에서는 실제로 색칠한 꽃에 과거 형식의 십리대숲 좌표를 붙여 이어갑니다. PC 세 화풍과 터치 촬영을 같은 위치에서 확인합니다. 터치 안내판 시험은 전망대 앞과 십리대밭교 중앙의 시점을 각각 복원합니다. 정원을 불러온 뒤 네트워크를 끊어도 태화루 안내판을 열고, 화면을 돌렸다가 돌아와 누각으로 시선을 맞출 수 있는지 확인합니다. 터치 조작은 데스크톱 Chromium 에뮬레이션입니다.
+- Linux의 Playwright [Firefox·WebKit에서 내려받은 사진과 산책 화면](docs/evidence/index.html#browsers)도 확인했습니다. 두 브라우저에서 동작 줄이기를 켜고 수첩 일곱 장면과 흔적 띠 JPG를 확인했습니다. 위치별 시험은 각 장소에서 이어갔습니다. 이전 삼호지구 시험에서는 은화 일곱 개를 모은 상태와 꽃 위치를 각각 준비했습니다. 실제 스마트폰과 Safari는 미검증입니다.
 - [검증 기록과 한계](PROGRESS.md) · [화면과 사진 모음](docs/evidence/index.html) · [제품 명세](SPEC.md) · [개발 지침](AGENTS.md)
 
 ### 도안과 화풍 비교, 동물과 암각화 자료 재생성
@@ -158,25 +181,34 @@ node scripts/flowers.mjs --sites
 node scripts/studio.mjs
 node scripts/compare.mjs
 node scripts/compare.mjs --covers
+node scripts/compare.mjs --landscape
+node scripts/field.mjs
 node scripts/wildlife.mjs --video
 node scripts/wildlife.mjs --stone --video
+node scripts/wildlife.mjs --hall --video
 ```
 
 Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 동영상에는 FFmpeg의 libx264가 필요합니다.
 
 - `flowers.mjs`는 도안 10종의 빈 면·단색·그라데이션 비교와 색칠 화면 4장을 만듭니다. `--sites`를 붙이면 12곳의 보행 경로에서 꽃에 접근할 수 있는지와 화면 안에 꽃이 들어오는지 검사하고 [비교 사진](docs/evidence/sites.jpg)을 저장합니다.
 - `studio.mjs`는 브라우저에서 튤립을 선택하고 색칠한 다음 되돌리기와 다시 실행을 누릅니다. 녹화할 때만 마우스 표시와 클릭 위치를 추가합니다.
-- `compare.mjs`는 색칠 화면에서 완성한 꽃을 사용해 1440×810 화풍 비교 이미지 18장을 만듭니다. 특정 장소만 갱신하려면 `node scripts/compare.mjs arch bamboo`처럼 장소 ID를 넘깁니다. `--covers`는 첫 화면 배경 세 장을 만듭니다.
-- `wildlife.mjs`는 정해진 시각마다 실제 3D 장면을 다시 그려 초당 24장으로 합칩니다. 정지 화면만 만들려면 `--video`를 생략하세요. 암각화 영상은 장면 23초에 설명 7초를 덧붙였습니다. 게임에서는 보존 설명을 직접 닫을 때까지 읽을 수 있습니다.
+- `compare.mjs`는 색칠 화면에서 완성한 꽃을 사용해 1440×810 화풍 비교 이미지 18장을 만듭니다. 특정 장소만 갱신하려면 `node scripts/compare.mjs arch bamboo`처럼 장소 ID를 넘깁니다. `--covers`는 첫 화면 배경 세 장을 만듭니다. `--landscape`는 강변 필름에서 백로상과 식생 10개 시점을 저장합니다. [전후 비교](docs/evidence/index.html#landscape)의 이전 사진은 5440a70에서 같은 시점으로 찍었습니다.
+- `field.mjs`는 색칠한 꽃을 들고 출발해 백로를 발견한 뒤, [세 장소의 숨은 장면](docs/evidence/index.html#field-movie)을 1280×720, 초당 12장으로 기록합니다. 장소별 출발 위치와 대숲의 꽃 자리를 지정하고 마우스로 시선을 바꿉니다. 각 장면에서 수첩 개수가 늘어나는지 검사합니다.
+- `wildlife.mjs`는 정해진 시각마다 실제 3D 장면을 다시 그려 초당 24장으로 합칩니다. 다리 위에서 난간까지 이동해 1배에서 3배로 당기는 [태화루 영상](docs/evidence/hall.mp4)은 16초입니다. 조작 화면을 뺀 장면이며, 이동 중 카메라가 보행 가능한지 매 프레임 검사합니다. 정지 화면만 만들려면 `--video`를 생략하세요. 암각화 영상은 장면 23초에 설명 7초를 덧붙였습니다. 게임에서는 보존 설명을 직접 닫을 때까지 읽을 수 있습니다.
 
 ## 코드와 자산
 
 | 파일 | 역할 |
 | --- | --- |
+| `src/scene/taehwaru.ts`, `src/scene/horizon.ts` | 태화루, 강변 절벽과 차량교, 강 건너 시가지 |
 | `src/world.ts`, `src/walk.ts` | 가상 좌표와 지형, 지점, 보행 경계, 산책 경로 |
-| `src/places.ts`, `src/elevations.ts` | 네 안내판의 설명·좌표와 시설별 도판 |
+| `src/places.ts`, `src/elevations.ts` | 네 관람시설과 태화루 안내판의 설명·좌표와 도판 |
 | `src/looks.ts`, `src/zoom.ts`, `src/arrival.ts` | 화풍, 배율과 첫 접근 효과 |
 | `src/journey.ts`, `src/journal.ts`, `src/medal.ts` | 연습과 코인, 식재 추첨, 산책 수첩과 기념 주화 |
+| `src/field.ts`, `src/fieldwork.ts`, `src/fieldArt.ts` | 동물과 장소 판정, 시선 유지 시간, 잉크와 고래 별자리 |
+| `src/fieldbook.ts`, `src/plates.ts` | 관찰 수첩, 동물 세밀화와 단서 |
+| `src/scene/chime.ts`, `src/scene/fireflies.ts`, `src/scene/sightline.ts` | 처마 풍경과 파문, 꽃빛, 동물 가림 검사 |
+| `src/scene/monument.ts`, `src/scene/trees.ts`, `src/scene/meadow.ts` | 십리대밭교 백로상, 수목과 가까운 풀잎 |
 | `src/silver.ts`, `src/engravings.ts`, `src/album.ts` | 은화 도안과 배치, 삼호 강변 이동, 수첩과 보존 안내 |
 | `src/guidance.ts`, `src/sound.ts` | 조작 안내, 전체 음량과 효과음 |
 | `src/scene/wildlife.ts`, `src/riverSecret.ts` | 물가의 새와 연어, 옥상 암호 |
@@ -187,6 +219,7 @@ Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 
 | `src/scene/`, `src/map.ts`, `src/postcard.ts` | Three.js 정원, 두 지도, 실제 렌더 장면과 원본의 JPEG 합성 |
 
 - TypeScript 7.0.2, Vite 8.4.3, Three.js 0.187.0, Lucide 1.92.0, Playwright 1.66.0을 사용했습니다. 정확한 의존성은 [잠금 파일](package-lock.json)에 있습니다.
-- 꽃송이 도안과 정원의 지형, 대나무, 꽃, 물, 시설, 표지판은 코드로 생성합니다. 효과음은 Web Audio로 합성합니다. 첫 화면은 직접 만든 3D 정원의 실제 렌더입니다. 회전 안내에 쓰인 배경은 이 프로젝트를 위해 이미지 생성 도구로 제작한 일러스트이고, 꽃 아이콘은 직접 만든 SVG입니다. 공식 로고, 외부 항공사진, 조감도, 실시간 지도 타일은 배포물에 넣지 않았습니다.
+- 꽃송이 도안과 정원의 지형, 대나무, 꽃, 물, 시설, 표지판은 코드로 생성합니다. 효과음은 Web Audio로 합성합니다. 첫 화면은 직접 만든 3D 정원의 실제 렌더입니다. 입장과 색칠 중의 세로 안내에는 이 프로젝트용으로 생성한 배경 일러스트가 표시됩니다. 산책 중에는 이미 불러온 화풍별 배경을 표시합니다. 꽃 아이콘은 직접 만든 SVG입니다. 공식 로고, 외부 항공사진, 조감도, 실시간 지도 타일은 배포물에 넣지 않았습니다.
+- 느티나무 껍질과 땅의 풀은 Charlotte Baglioni의 [Japanese Zelkova Bark](https://polyhaven.com/a/japanese_zelkova_bark)와 [Leafy Grass](https://polyhaven.com/a/leafy_grass) 색상 지도를 768픽셀 WebP로 변환해 사용합니다. [Poly Haven CC0 이용 조건](https://polyhaven.com/license)을 따르며, 실행 중 외부 서버에 요청하지 않습니다.
 - 반구대 암각화의 주 암면은 사용자가 제공한 형상도와 사진, 세계유산센터의 현장 사진을 참고해 구성했습니다. 별도 바위 질감은 Poly Haven의 [Cliff Side](https://polyhaven.com/a/cliff_side) 1K 확산색 및 OpenGL 노멀 맵을 WebP로 변환해 사용했습니다. [CC0](https://polyhaven.com/license)이며 제작자와 적용 범위는 [암면 자료](docs/BANGUDAE.md)에 적었습니다.
 - [Three.js MIT](public/licenses/three.txt) · [Lucide ISC 및 MIT](public/licenses/lucide.txt). 글꼴은 Google Fonts의 [Noto Sans KR](https://github.com/google/fonts/tree/main/ofl/notosanskr)과 [Yeon Sung](https://github.com/google/fonts/tree/main/ofl/yeonsung)을 필요한 글자만 WOFF2로 묶었습니다. [Noto Sans KR 조건](public/fonts/notosanskr.txt) · [Yeon Sung 조건](public/fonts/yeonsung.txt). 한글 문구를 추가할 때는 글꼴에 새 글자가 들어 있는지 확인하세요.

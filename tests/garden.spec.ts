@@ -2,91 +2,23 @@ import { motifs, samhoView } from '../src/silver.ts'
 import { places, type Place } from '../src/places.ts'
 import { passable, trailTo } from '../src/walk.ts'
 import { project } from '../src/map.ts'
-import { bearing, bounds, center, distance, p, pavilion, sites, type Point } from '../src/world.ts'
+import {
+  bamboo,
+  bearing,
+  bounds,
+  center,
+  distance,
+  inside,
+  p,
+  pavilion,
+  sites,
+  taehwaru,
+  type Point,
+} from '../src/world.ts'
 import { test, expect, type Page } from '@playwright/test'
-import { readFileSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
 import type { Bloom } from '../src/storage.ts'
 
-const evidence = process.env.EVIDENCE
-if (evidence) mkdirSync(evidence, { recursive: true })
-async function capture(page: Page, name: string) {
-  if (!evidence) return
-  await page.mouse.move(4, 4)
-  await page.screenshot({ path: join(evidence, name + '.jpg'), quality: 93 })
-}
-
-async function record(page: Page) {
-  return page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('ulsan-bloom')
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
-    })
-    const row = await new Promise<Omit<Bloom, 'art'> & { art: Blob | ArrayBuffer }>((resolve, reject) => {
-      const req = db.transaction('garden').objectStore('garden').get('current')
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
-    })
-    db.close()
-    const { art, ...saved } = row
-    const data = art instanceof Blob ? await art.arrayBuffer() : art
-    const digest = await crypto.subtle.digest('SHA-256', data)
-    return {
-      ...saved,
-      hash: [...new Uint8Array(digest)].join('-'),
-      format: art instanceof Blob ? art.type : 'bytes',
-    }
-  })
-}
-
-// Only for upgrade and interruption fixtures. Retain the drawing produced by the editor.
-async function setSavedState(page: Page, fields: Partial<Omit<Bloom, 'art'>>) {
-  await page.evaluate(async (fields) => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('ulsan-bloom')
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
-    })
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction('garden', 'readwrite'),
-        store = tx.objectStore('garden')
-      const req = store.get('current')
-      req.onsuccess = () => store.put({ ...req.result, ...fields }, 'current')
-      tx.oncomplete = () => resolve()
-      tx.onabort = () => reject(tx.error)
-    })
-    db.close()
-  }, fields)
-}
-
-function errors(page: Page) {
-  const failures: string[] = []
-  page.on('response', (r) => {
-    if (
-      r.status() >= 400 ||
-      (r.url().startsWith('http') && !r.url().startsWith('http://127.0.0.1:4175/ulsan-bloom/'))
-    )
-      failures.push(r.status() + ' ' + r.url())
-  })
-  page.on('pageerror', (e) => failures.push(e.message))
-  page.on('console', (m) => {
-    if (m.type() === 'error') failures.push(m.text())
-  })
-  return failures
-}
-
-// The landing screen is always shown, even if an older tab used to restore
-// a walk automatically. Resume is explicit and must not modify the artwork.
-async function reopen(page: Page) {
-  await page.reload()
-  await expect(page.locator('#redraw')).toHaveText('처음부터 시작')
-  await expect(page.locator('#redraw')).toBeVisible()
-  await expect(page.locator('#garden')).toBeHidden()
-  await expect(page.locator('#begin')).toHaveText('산책 이어가기')
-  await page.locator('#begin').click()
-  await expect(page.locator('#district')).not.toBeEmpty()
-}
+import { capture, record, setSavedState, errors, reopen, downloadPhoto, observeNext } from './browser.ts'
 
 async function studio(page: Page) {
   await page.goto('./')
@@ -163,19 +95,6 @@ async function resumeGrove(page: Page) {
   expect((await record(page)).hash).toBe(initial.hash)
 }
 
-async function downloadPhoto(page: Page, directory: string, filename: string) {
-  const pending = page.waitForEvent('download')
-  if (await page.evaluate(() => navigator.maxTouchPoints)) await page.locator('#download').tap()
-  else await page.locator('#download').click()
-  const download = await pending
-  const path = join(evidence || directory, filename)
-  await download.saveAs(path)
-  const file = readFileSync(path)
-  expect([...file.subarray(0, 3)]).toEqual([255, 216, 255])
-  expect([...file.subarray(-2)]).toEqual([255, 217])
-  expect(file.length).toBeGreaterThan(30000)
-}
-
 test('gradient flower, 3D walk, map, discovery and downloaded JPEG', async ({ page }, testInfo) => {
   const failures = errors(page)
   await page.clock.install()
@@ -247,6 +166,7 @@ test('gradient flower, 3D walk, map, discovery and downloaded JPEG', async ({ pa
   await page.waitForTimeout(600)
   await page.locator('#shoot').click()
   await expect(page.locator('#preview')).toBeVisible()
+  await expect(page.locator('#ribbon')).toBeHidden()
   await capture(page, '07-preview')
   await downloadPhoto(page, testInfo.outputDir, 'taehwa-bloom.jpg')
   await page.locator('#again').click()
@@ -744,7 +664,10 @@ test('missing entry point or garden assets have a readable error state', async (
 test('walk from the start through both quests, signs, hidden river visit and a random flower photo', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(420000)
+  // The optional longer route uses the same core walk, unmodified saved
+  // state and random planting. Both versions must get a normal postcard.
+  const fieldTrip = process.env.FIELD_TRIP === '1'
+  test.setTimeout(fieldTrip ? 900000 : 420000)
   const failures = errors(page)
   await page.clock.install()
   await page.goto('./')
@@ -761,6 +684,7 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   expect(initial.site).toBeUndefined()
   expect(initial.quest).toEqual({ practice: [], coins: [] })
   await page.keyboard.type('blue')
+  await expect(page.locator('#fieldbook')).toBeHidden()
   await expect(page.locator('#riddle')).toBeHidden()
   await expect(page.locator('#mission-title')).toHaveText('조작 연습')
   await page.locator('#mission').click()
@@ -788,6 +712,36 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   await expect(tips).toBeVisible()
   await capture(page, '38-guide')
   const { walk, aim } = footsteps(page, step)
+  const hold = async (seconds: number) => {
+    for (let i = 0; i < seconds * 4; i++) await step(250)
+  }
+  const note = async (count: number, name: string, seconds: number) => {
+    await observeNext(page, count)
+    await hold(seconds)
+    const notes = (await record(page)).notes ?? {}
+    console.log('observed', count, Object.keys(notes))
+    expect(notes).toHaveProperty(name)
+    await capture(page, 'trail-' + name)
+  }
+  if (fieldTrip) {
+    const watch = async (yaw: number, pitch: number) => {
+      await page.keyboard.press('0')
+      await aim(yaw, pitch)
+      await page.mouse.move(640, 360)
+      await page.mouse.wheel(0, -400)
+      await step(50)
+      await expect(page.locator('#magnification')).toHaveText('2.0×')
+    }
+    await watch(Math.PI + 0.8575, -0.1525)
+    await note(1, 'egret', 1)
+    await note(2, 'duck', 1)
+    await watch(Math.PI - 0.9125, -0.1325)
+    await note(3, 'salmon', 1)
+    await watch(Math.PI - 1.6525, 0.3925)
+    await note(4, 'swallow', 1.75)
+    await page.keyboard.press('0')
+    await step(50)
+  }
   const stamps: string[] = []
   const visit = async (place: Place) => {
     await page.keyboard.press('m')
@@ -829,6 +783,9 @@ test('walk from the start through both quests, signs, hidden river visit and a r
     else await page.mouse.click(640, 360)
     await expect(page.locator('#place-card')).toBeVisible()
     await expect(page.locator('#place-name')).toHaveText(place.name)
+    await expect(page.locator('#hall-more')).toBeHidden()
+    await expect(page.locator('#hall-address')).toBeHidden()
+    await expect(page.locator('#face-hall')).toBeHidden()
     await expect(page.locator('#place-story')).toHaveText(place.story)
     await expect(page.locator('#place-detail')).toHaveText(place.detail)
     await capture(page, place.id + '-card')
@@ -846,6 +803,7 @@ test('walk from the start through both quests, signs, hidden river visit and a r
       await step(75)
       await expect(page.locator('#magnification')).toHaveText('1.2×')
       await page.keyboard.type('blue')
+      await expect(page.locator('#fieldbook')).toBeHidden()
       await step(85)
       await expect(page.locator('#film-title')).toHaveText('별을 따라 헤엄치는 고래')
       await expect(page.locator('#zoom-level')).toBeHidden()
@@ -897,13 +855,90 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   expect(await record(page)).toEqual(partial)
   await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)))
   await step(50)
-  await walk(p(352, 81))
+  await walk(p(346, 81))
   await expect(page.locator('#district')).toHaveText('십리대밭교')
+  await expect(page.locator('#read-title')).toHaveText('태화루 바라보기')
+  await page.keyboard.press('e')
+  await step(65)
+  await step(2470)
+  await expect(page.locator('#place-card')).toBeHidden()
+  await expect(page.locator('#read-place')).toBeHidden()
+  await walk(p(353.5, 81.17))
+  await aim(0, -0.18)
+  await expect(page.locator('#read-title')).toHaveText('태화루 안내판')
+  const reading = await record(page)
+  await capture(page, 'hall-board')
+  await page.mouse.click(640, 360)
+  await expect(page.locator('#place-card')).toBeVisible()
+  await expect(page.locator('#place-name')).toHaveText('태화루')
+  await expect(page.locator('#place-area')).toContainText('북쪽 난간')
+  await expect(page.locator('#place-story')).toContainText('황룡연')
+  await expect(page.locator('#place-detail')).toContainText('997년')
+  await expect(page.locator('#hall-more')).toContainText('2014년')
+  await expect(page.locator('#hall-address')).toBeVisible()
+  await expect(page.locator('#ascend')).toBeHidden()
+  const links = page.locator('#hall-more nav a[target="_blank"][rel~="noopener"]')
+  expect(await links.evaluateAll((items: HTMLAnchorElement[]) => items.map((a) => a.href))).toEqual([
+    'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=686d16cd-bfca-4abc-8b4b-6e3db9e1ee03',
+    'https://db.history.go.kr/id/kr_003r_0180_0020_0010',
+    'https://www.grandculture.net/ulsan/toc/GC80010125',
+  ])
+  await capture(page, 'hall-card')
+  await page.keyboard.press('Escape')
+  await step(500)
+  expect(await record(page)).toEqual(reading)
+  await walk(p(352, 79.65))
+  await expect(page.locator('#read-title')).toHaveText('태화루 안내판')
+  const rail = await record(page)
+  await capture(page, 'hall-turn')
+  await page.keyboard.press('e')
+  await page.locator('#face-hall').click()
+  await step(65)
+  await step(2470)
+  const northeast = await record(page)
+  expect(northeast.pose.yaw).toBeCloseTo(bearing(rail.pose, taehwaru))
+  expect(northeast.pose.pitch).toBeGreaterThan(0)
+  expect({ ...northeast, pose: { ...northeast.pose, yaw: rail.pose.yaw, pitch: rail.pose.pitch } }).toEqual(
+    rail,
+  )
+  await expect(page.locator('#place-card')).toBeHidden()
+  await expect(page.locator('#read-place')).toBeVisible()
+  await expect(page.locator('#zoom-level')).toBeHidden()
+  await capture(page, 'hall-walk')
+  await page.mouse.move(640, 360)
+  await page.mouse.wheel(0, -840)
+  await step(64)
+  await step(470)
+  await expect(page.locator('#magnification')).toHaveText('3.0×')
+  await capture(page, 'hall-zoom')
+  await page.keyboard.press('e')
+  await page.locator('#face-hall').click()
+  await step(80)
+  await expect(page.locator('#magnification')).toHaveText('3.0×')
+  await page.keyboard.press('m')
+  await capture(page, 'hall-map')
+  await page.keyboard.press('Escape')
+  await step(80)
+  await expect(page.locator('#magnification')).toHaveText('3.0×')
+  expect(await record(page)).toEqual(northeast)
+  await page.keyboard.press('0')
+  await step(62)
   await visit(places[2])
   await walk(pavilion)
   await expect(page.locator('#district')).toHaveText('만회정')
   await capture(page, '19-porch')
+  if (fieldTrip) {
+    await aim(Math.atan2(-0.8, -0.6), 0.01)
+    await note(5, 'chime', 1.25)
+  }
   await visit(places[1])
+  if (fieldTrip) {
+    await walk(places[1].center)
+    await aim(-2.454, -0.97)
+    await note(6, 'stars', 3.5)
+    await hold(2.75)
+    await expect(page.locator('#field-text')).toContainText('전망대')
+  }
   await visit(places[3])
   await page.keyboard.press('m')
   await page.locator('#destination').click()
@@ -937,15 +972,41 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   await page.locator('#shoot').click()
   await expect(page.locator('#preview')).toBeVisible()
   await downloadPhoto(page, testInfo.outputDir, 'taehwa-quest.jpg')
+  if (fieldTrip) {
+    await page.locator('#ribbon').click()
+    await expect(page.locator('#ribbon')).toHaveAttribute('aria-pressed', 'true')
+    await downloadPhoto(page, testInfo.outputDir, 'trail-print.jpg')
+  }
   await page.locator('#again').click()
   await page.clock.resume()
   await reopen(page)
   await expect(page.locator('#shoot')).toBeVisible()
-  const saved = await record(page)
+  let saved = await record(page)
   expect(saved.found).toBe(true)
   expect(saved.site).toEqual(target)
   expect(saved.hash).toEqual(initial.hash)
   console.log('quest completed', saved.site, saved.quest)
+  if (fieldTrip) {
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)))
+    await step(50)
+    // Walk around the foreground flower rather than through its stem.
+    if (target.id === 'willow') await walk(p(229, 87))
+    if (!inside(saved.pose, bamboo)) await walk(p(263.83, 125.31))
+    await aim(-1.44, 0.89)
+    await note(7, 'glow', 3.25)
+    await hold(3.25)
+    await expect(page.locator('#field-text')).toContainText(target.name)
+    await capture(page, 'trail-direction')
+    await page.keyboard.press('n')
+    await expect(page.locator('#book-count')).toHaveText('7 / 7')
+    await page.locator('#entry-chime').click()
+    await capture(page, 'trail-book')
+    await page.locator('#close-book').click()
+    saved = await record(page)
+    expect(saved.site).toEqual(target)
+    expect(saved.hash).toEqual(initial.hash)
+    await page.clock.resume()
+  }
   await page.locator('#return').click()
   await page.locator('#replay').click()
   await page.locator('#cancel').click()

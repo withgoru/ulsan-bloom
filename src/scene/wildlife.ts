@@ -1,4 +1,5 @@
-import { DirectionalLight, HemisphereLight, Group, type Scene } from 'three'
+import type { Animal, Notes } from '../field.ts'
+import { DirectionalLight, HemisphereLight, Group, Vector3, type Camera, type Scene } from 'three'
 import { type Pose } from '../world.ts'
 import { duck, egret, swallow, individual } from './birds.ts'
 import { salmon, swimmer } from './salmon.ts'
@@ -156,7 +157,7 @@ function run(i: number, model: ReturnType<typeof salmon>): Actor {
 // view. The groups are excluded from static sun and river reflection caches.
 export class Wildlife {
   readonly root = new Group()
-  private habitats: { actor: Actor; reach: number; radius: number }[] = []
+  private habitats: { species: Animal; actor: Actor; reach: number; radius: number }[] = []
 
   constructor(scene: Scene) {
     this.root.visible = false
@@ -169,6 +170,7 @@ export class Wildlife {
       swift = swallow(),
       fish = salmon()
     const habitat = (
+      species: Animal,
       actor: Actor,
       x: number,
       y: number,
@@ -179,7 +181,7 @@ export class Wildlife {
     ) => {
       actor.group.position.set(x, y, z)
       actor.group.rotation.y = yaw
-      this.habitats.push({ actor, reach, radius })
+      this.habitats.push({ species, actor, reach, radius })
       this.root.add(actor.group)
     }
     for (const [i, [x, y, z, a]] of [
@@ -196,7 +198,7 @@ export class Wildlife {
       [125, river, 52.27, 0.42],
       [53.3, river, 28.38, 0.83],
     ].entries())
-      habitat(heron(i, white), x, y, z, a, 37, 1.5)
+      habitat('egret', heron(i, white), x, y, z, a, 37, 1.5)
     for (const [i, [x, y, z, a]] of [
       [264.77, creek, 105.71, -0.1],
       [265.53, creek, 104.41, -0.1],
@@ -209,7 +211,7 @@ export class Wildlife {
       [219, river, 128, -0.4],
       [219.23, river, 129, -0.4],
     ].entries())
-      habitat(mallard(i, ducks[i % 2]), x, y, z, a, 32, 2.6)
+      habitat('duck', mallard(i, ducks[i % 2]), x, y, z, a, 32, 2.6)
     for (const [i, [x, y, z, a]] of [
       [279.1, creek, 104.47, Math.PI + 0.12],
       [246, creek, 102.99, Math.PI - 0.37],
@@ -220,15 +222,51 @@ export class Wildlife {
       [265, river, 138.79, 3.07],
       [164.47, river, 66.1, 2.82],
     ].entries())
-      habitat(run(i, fish), x, y, z, a, 36, 3.5)
+      habitat('salmon', run(i, fish), x, y, z, a, 36, 3.5)
     for (const [x, z] of [
       [192, 92],
       [134, 47],
       [285, 97],
       [332, 90],
     ])
-      habitat(flock(swift), x, 0, z, 0, 44, 15)
+      habitat('swallow', flock(swift), x, 0, z, 0, 44, 15)
   }
+  frame(camera: Camera, notes: Notes | undefined, clear: (pt: Vector3) => boolean, tracking?: Animal) {
+    const targets: { id: Animal; score: number; point: Vector3 }[] = []
+    const sample = (id: Animal, point: Vector3) => {
+      const { x, y, z } = point.clone().project(camera)
+      if (Math.abs(x) > 0.96 || Math.abs(y) > 0.92 || Math.abs(z) > 1) return
+      const score = Math.hypot(x, y) - (tracking === id ? 1.5 : 0)
+      targets.push({ id, point, score })
+    }
+    for (const {
+      actor: { group },
+      species,
+    } of this.habitats) {
+      if (notes?.[species] || !group.visible) continue
+      const aim = (x: number, y: number, z = 0) =>
+        sample(species, new Vector3(x, y, z).applyMatrix4(group.matrixWorld))
+      if (species === 'swallow') {
+        for (const bird of group.children)
+          sample(species, new Vector3().setFromMatrixPosition(bird.matrixWorld))
+      } else if (species === 'salmon') {
+        // The two leaping fish leave the water only briefly. Watch the
+        // launch and landing pools, including the lull between runs.
+        for (const x of [0, -1.16, 1.24]) aim(x, 0.12, 0.32)
+      } else if (species === 'duck') {
+        const bird = group.children[0]
+        for (const point of [new Vector3(0, 0.14, 0), new Vector3(0.23, 0.31, 0)])
+          sample(species, point.applyMatrix4(bird.matrixWorld))
+      } else {
+        aim(-0.1, 0.64)
+        const head = group.children[2]
+        sample(species, new Vector3().setFromMatrixPosition(head.matrixWorld))
+      }
+    }
+    targets.sort((a, b) => a.score - b.score)
+    return targets.find((hit) => clear(hit.point))?.id
+  }
+
   update(pose: Pose, time: number) {
     this.root.visible = true
     let active = false

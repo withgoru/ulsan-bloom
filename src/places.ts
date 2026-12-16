@@ -5,9 +5,9 @@ import {
   p,
   pavilion,
   pavilionLocal,
+  midpoint,
   tower,
   type Point,
-  type Path,
 } from './world.ts'
 
 export type Place = {
@@ -23,11 +23,6 @@ export type Place = {
   approach: Point
 }
 
-function midpoint(path: Path) {
-  const a = path.points[0],
-    b = path.points.at(-1)!
-  return p((a.x + b.x) / 2, (a.z + b.z) / 2)
-}
 export const places: Place[] = [
   {
     id: 'arch',
@@ -35,12 +30,12 @@ export const places: Place[] = [
     area: '태화지구 동쪽',
     feature: '고래와 백로를 담은 두 개의 곡선',
     center: midpoint(arches),
-    board: p(339.6, 78.8),
+    board: p(339.2, 77.5),
     approach: p(337, 80),
     story:
       '태화강을 건너 울산 중구와 남구를 잇는 보행교입니다. 길이 120m, 폭 5~8m의 강철 아치에 울산을 상징하는 고래와 백로의 모습을 담았습니다.',
     detail:
-      '입구의 백로 조형물을 지나 흰 아치가 만나는 가운데를 바라보세요. 가느다란 수직 케이블과 청록색 곡선이 걸음을 옮길 때마다 겹쳐 보입니다.',
+      '백로상을 지나 흰 아치가 만나는 곳까지 걸어 보세요. 왼쪽 난간에 태화루 안내판이 있습니다. 거기서 북동쪽을 바라보면 강이 굽어지는 절벽 위에 태화루가 보입니다.',
   },
   {
     id: 'milky',
@@ -82,6 +77,21 @@ export const places: Place[] = [
       '원통형 기단과 푸른 유리창을 살펴보세요. 옥상에서는 맑은 하늘빛을 영어 네 글자로 불러 보세요. 강에 손님이 찾아옵니다.',
   },
 ]
+// This is a viewing point on an existing bridge. It has no coin or route.
+// Keep the panel between two hangers, above the rail and below eye level.
+export const hallSign = {
+  id: 'hall',
+  board: p(midpoint(arches).x, arches.points[0].z - arches.width / 2 + 0.18),
+  name: '태화루',
+  area: '십리대밭교 · 북쪽 난간',
+  feature: '황룡연 절벽 위, 일곱 칸의 누각',
+  story:
+    '누각 아래 깊은 물을 황룡연이라 부릅니다. 태화루에서 강변 산책로를 따라가면 십리대숲에 닿습니다.',
+  detail:
+    '신라의 자장대사가 태화사와 함께 세웠다고 전하나 처음 지은 해는 불분명합니다. 『고려사』에는 997년 가을 성종이 이곳에서 신하들에게 잔치를 베풀었다고 적혀 있습니다.',
+} as const
+export type Sign = Place | typeof hallSign
+
 // Ground-level fixtures use the same offsets in the meshes and the walking model.
 export const heronBase = p(-0.41, -1.77)
 export const walkwayPiers = [-1, 1].flatMap((s) => [7.4, 11.94].map((z) => p(0.79 * s, z)))

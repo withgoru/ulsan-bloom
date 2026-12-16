@@ -8,8 +8,12 @@ export const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.z - a.z)
 export const bearing = (a: Point, b: Point) => Math.atan2(b.x - a.x, a.z - b.z)
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 export const coords = (site: Point) => `X ${site.x.toFixed(1)}   Z ${site.z.toFixed(1)}`
-export const bounds = { left: 0, top: 0, width: 376, height: 154 }
+// The eastern river bend extends the illustrated map, not the walkable grid.
+// Keep the garden texture resolution and the axes of saved poses unchanged.
+export const gardenExtent = { left: 0, top: 0, width: 376, height: 154 }
+export const bounds = { ...gardenExtent, width: 424 }
 export const center = p(bounds.width / 2, bounds.height / 2)
+export const eyeHeight = 1.56
 export const start: Pose = { x: 272, z: 99, yaw: Math.PI, pitch: -0.09 }
 export function random(seed: number) {
   return () => {
@@ -63,14 +67,15 @@ export const creek = polygon(
 )
 // prettier-ignore
 export const northShore = polygon(
-  -180, -180, 530, -180, 530, -5, 428, 21, 410, 28, 381, 26, 374, 10,
-  358, 12, 345, 37, 317, 56, 292, 69, 250, 76, 209, 67, 185, 59,
+  -180, -180, 530, -180, 530, -5, 456, 19, 433, 28, 413, 34, 405, 35,
+  396, 34, 390, 28, 380, 23, 370, 26, 361, 32, 350, 39, 317, 56, 292, 69, 250, 76, 209, 67, 185, 59,
   132, 31, 99, 17, 56, 6, 25, 3, -30, -32, -180, -60,
 )
 // prettier-ignore
 export const southShore = polygon(
   -180, 24, 17, 33, 64, 56, 107, 89, 167, 116, 233, 150, 282, 155, 333, 141,
-  365, 123, 357, 78, 372, 37, 411, 48, 460, 74, 540, 62, 540, 350, -180, 350,
+  365, 123, 357, 82, 364, 78, 375, 71, 390, 53, 396, 50, 404, 57,
+  423, 60, 460, 74, 540, 62, 540, 350, -180, 350,
 )
 export const island = polygon(266, 139, 281, 136, 291, 136, 286, 140)
 // A walk along the south bank joins the Samho end of the bridge to the old intake tower.
@@ -139,8 +144,16 @@ export const bridges = [
   path(4.8, 205,83, 182,111),
   path(4, 341,81, 366,81),
 ]
+export function midpoint(path: Path) {
+  const a = path.points[0],
+    b = path.points.at(-1)!
+  return p((a.x + b.x) / 2, (a.z + b.z) / 2)
+}
 export const milkyWay = bridges[4]
 export const arches = bridges[5]
+// A distant view from the footbridge. +X is east, −Z is north.
+export const taehwaru = p(397, 30)
+export const taehwaRoadBridge = { x: 415, north: 28, south: 64 }
 export const pavilion = p(208.4, 94.8)
 export const tower = p(239, 142.7)
 
@@ -168,6 +181,15 @@ export function floorHeight(at: Point) {
   if (onPath(at, [arches])) return archHeight(at.x - arches.points[0].x)
   if (onPath(at, [milkyWay])) return 0.105
   return 0
+}
+
+// Face the open gallery from the player's actual eye level on the arch.
+export function viewOfHall(at: Point) {
+  if (at.x < arches.points[0].x || at.x > arches.points.at(-1)!.x || !onPath(at, [arches])) return
+  return {
+    yaw: bearing(at, taehwaru),
+    pitch: Math.atan2(7.9 - (floorHeight(at) + eyeHeight), distance(at, taehwaru)),
+  }
 }
 
 export const sites: Site[] = [

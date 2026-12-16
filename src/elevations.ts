@@ -1,9 +1,9 @@
 import { dot, type Pen } from './canvas.ts'
-import type { Place } from './places.ts'
+import type { Sign } from './places.ts'
 
 // Vector elevations on the physical enamel signs and their reading panels.
 // The paths are drawn in a common 600 × 280 illustration viewport.
-export function drawPlace(c: Pen, id: Place['id']) {
+export function drawPlace(c: Pen, id: Sign['id']) {
   const ink = '#154e49',
     sky = '#e8efde',
     cream = '#fffbdf',
@@ -35,7 +35,50 @@ export function drawPlace(c: Pen, id: Place['id']) {
     path('M' + x + ' ' + y + 'h' + (21 + (i % 6) * 8), undefined, '#dfecda', 3)
   }
   path('M88 57q14 -2 20 9q4 -12 16 -15M138 37q9 -1 14 6q1 -7 10 -10', undefined, ink, 2.5)
-  if (id === 'arch') {
+  if (id === 'hall') {
+    // Seven bays against the river bend. Count the spaces, not the posts.
+    path(
+      'M0 212Q35 162 86 170L123 148H487L531 163Q572 169 600 199V227L551 234 508 225 397 246 335 240 217 251 117 236 0 230Z',
+      '#ae8961',
+    )
+    path(
+      'M0 211Q51 182 102 184L159 152H468L519 183Q562 180 600 211V227L548 229L475 217L391 236L323 218L236 239L184 222L127 229L0 224Z',
+      '#729664',
+    )
+    path('M102 180H494L507 189H87Z', cream)
+    path('M125 148H475V181H125Z', '#712e25')
+    for (let i = 0; i < 8; i++) {
+      const x = 132 + i * 48
+      path(`M${x - 5} 146h10l2 33h-14Z`, cream, ink, 1.8)
+      path(`M${x - 4} 98h8v50h-8Z`, '#ae422c', ink, 1.8)
+      path(`M${x - 12} 101h24l-7 10h-10Z`, blue, ink, 1.9)
+    }
+    path('M110 142H490V153H110Z', '#cf5637')
+    for (let x = 115; x <= 485; x += 10) path('M' + x + ' 130v13', undefined, '#7e3523', 2.5)
+    path('M110 130H490', undefined, '#9a402a', 4)
+    path('M87 82Q297 112 512 82L485 103Q300 116 112 103Z', '#3c7662')
+    path('M69 76Q118 77 142 31Q302 42 458 31Q481 75 531 76Q294 118 69 76Z', '#35525a')
+    for (let i = -16; i <= 16; i++) {
+      const t = i / 16
+      path(
+        `M${300 + 151 * t} ${37 - 5 * t * t}Q${300 + 163 * t} 65 ${300 + 209 * t} ${94 - 13 * t * t}`,
+        undefined,
+        '#95a69f',
+        2,
+      )
+    }
+    path('M137 28Q301 39 463 28M79 79Q296 117 521 79', undefined, '#f8df9d', 4)
+    path('M270 99h60v18h-60Z', '#163e36', '#edc991', 1.8)
+    c.fillStyle = '#ffecac'
+    c.font = '700 13px GardenSans'
+    c.fillText('樓 和 太', 277, 113)
+    for (let i = 0; i < 39; i++) {
+      const x = (i * 173) % 618
+      const y = 183 + ((i * 73) % 36) - (Math.abs(x - 300) > 204 ? 22 : 0)
+      dot(c, x, y, 9 + (i % 7) * 2, ['#476e53', '#5f8a58', '#89ab65', '#b1b96d'][i % 4])
+    }
+    path('M38 247h132M210 263h94M426 252h98M531 237h56', undefined, cream, 3)
+  } else if (id === 'arch') {
     path('M62 186Q293 143 545 186L549 197Q295 159 53 198Z', cream)
     path('M200 218V194Q200 180 186 178L164 174H267L242 178Q224 182 224 195V218Z', cream)
     for (let i = 0; i < 21; i++) {
