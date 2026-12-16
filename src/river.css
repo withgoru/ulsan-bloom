@@ -57,7 +57,7 @@
 #lesson {
   font-size: clamp(15px, 2.12vmin, 20px);
   padding: clamp(19px, 3.5vmin, 32px);
-  max-height: 94dvh;
+  max-height: min(94dvh, var(--safe-height));
   width: min(94vw, 760px);
   color: #193650;
   background: #f9faf9;
@@ -181,7 +181,7 @@
   #lesson {
     font-size: clamp(12px, 3.72vmin, 15px);
     padding: 2.5vh 3.2vw;
-    max-height: 96dvh;
+    max-height: min(96dvh, var(--safe-height));
   }
   #album header h2,
   #lesson h2 {

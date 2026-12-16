@@ -1,0 +1,18 @@
+{
+  "name": "나의 꽃을 찾아서 · 태화강국가정원",
+  "short_name": "나의 꽃을 찾아서",
+  "description": "꽃을 색칠하고 태화강국가정원에서 나의 꽃을 찾아보세요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#deeee4",
+  "theme_color": "#164f41",
+  "icons": [
+    { "src": "./icons/flower-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/flower-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/flower-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

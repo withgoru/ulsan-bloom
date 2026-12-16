@@ -9,12 +9,16 @@
       content="태화강국가정원에 나만의 꽃을 색칠해 심고, 꽃을 찾아 떠나는 작은 산책. 2028 울산국제정원박람회 사전 체험"
     />
     <link rel="icon" href="./bloom.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/flower-180.png" />
+    <meta name="apple-mobile-web-app-title" content="나의 꽃을 찾아서" />
     <link rel="preload" href="./film.webp" as="image" />
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/quest.css" />
     <link rel="stylesheet" href="./src/river.css" />
     <link rel="stylesheet" href="./src/studio.css" />
     <link rel="stylesheet" href="./src/field.css" />
+    <link rel="stylesheet" href="./src/mobile.css" />
     <title>나의 꽃을 찾아서 · 태화강국가정원</title>
   </head>
   <body>
@@ -51,6 +55,25 @@
             내 꽃으로 퀘스트 다시 시작
           </button>
         </div>
+        <button id="open-install" aria-haspopup="dialog" aria-controls="install" hidden>
+          <i data-i="phone"></i>홈 화면에 추가해 넓게 즐기기<i data-i="arrow"></i>
+        </button>
+        <dialog id="install" class="panel" aria-labelledby="install-title">
+          <header>
+            <img src="./icons/flower-180.png" alt="" width="44" height="44" />
+            <h2 id="install-title">주소창 없이 넓게 즐겨요</h2>
+            <button class="round" id="close-install" aria-label="홈 화면 안내 닫기" autofocus>
+              <i data-i="x"></i>
+            </button>
+          </header>
+          <ol id="install-steps">
+            <li id="install-browser"></li>
+            <li id="install-action"></li>
+            <li><span>홈 화면에서 <b>나의 꽃을 찾아서</b> 아이콘을 열고 기기를 눕혀 주세요.</span></li>
+          </ol>
+          <p id="install-note">앱과 브라우저의 기록은 다를 수 있어요. 기존 산책은 처음 시작한 곳에서 이어가세요.</p>
+          <button id="install-app" class="primary" hidden><i data-i="download"></i>홈 화면에 추가</button>
+        </dialog>
       </section>
       <section id="editor" class="page" aria-labelledby="editor-title" hidden>
         <button class="glass back" id="back">

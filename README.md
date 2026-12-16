@@ -4,7 +4,7 @@
 
 **내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
-[실행](#실행) · [조작과 퀘스트](#체험-방법) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
+[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
 
 | [전체 지도](docs/evidence/trail-map.jpg) | [십리대밭교에서 본 태화루](docs/evidence/hall-film.jpg) | [십리대숲에서 저장한 JPG](docs/evidence/trail-print.jpg) |
 | --- | --- | --- |
@@ -19,6 +19,23 @@
 1. **꽃 색칠하기**에서 도안을 고르고 꽃잎을 누릅니다. **빈 곳 채우기**를 사용하면 한 번에 완성할 수 있습니다.
 2. **퀘스트 시작**을 누릅니다. 걷기, 시선 돌리기, 지도 열기를 연습한 뒤 금빛 점선을 따라 금화 네 개를 모으세요.
 3. 분홍색 경로를 따라가 **내 꽃 발견**을 누릅니다. 사진 구도를 잡은 뒤 **촬영하기 → JPG 저장**을 선택하세요.
+
+### 휴대폰에서 넓게 플레이하기
+
+시작 화면 아래에서 **홈 화면에 추가해 넓게 즐기기**를 누르세요. 추가 후 홈 화면의 **나의 꽃을 찾아서** 아이콘으로 실행하면 지원 기기에서 주소창 없이 열립니다. 필요하면 기기를 가로로 돌리세요. 바로 체험하려면 **꽃 색칠하기**를 누르면 됩니다.
+
+| 기기 | 홈 화면에 추가하는 방법 |
+| --- | --- |
+| Android Chrome | 안내 안에 **홈 화면에 추가** 버튼이 보이면 눌러 설치합니다. 버튼이 없으면 Chrome 메뉴 **⋮ → 홈 화면에 추가 → 설치**를 선택하세요. 버전에 따라 **앱 설치**로 표시됩니다. |
+| iPhone·iPad | Safari의 **공유 → 홈 화면에 추가**를 선택합니다. **웹 앱으로 열기**가 보이면 켜고 **추가**를 누르세요. [Apple 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/ios)도 참고할 수 있습니다. |
+
+메신저 안에서 설치 메뉴가 보이지 않으면 Safari나 Chrome으로 주소를 여세요. **브라우저와 홈 화면 앱의 기록은 분리될 수 있습니다.** 기존 꽃은 처음 색칠한 곳에서 이어가세요. 기기 간 동기화는 지원하지 않습니다.
+
+가로로 긴 화면은 색칠 도구를 좌우에 모읍니다. 노치로 폭이 좁아지면 꽃 이름을 눌러 도안을 바꿀 수 있습니다. 산책 화면 왼쪽 위의 은화와 쌍안경을 누르면 각각 은화 수첩과 관찰 수첩이 열립니다.
+
+| [시작 화면](docs/evidence/mobile-home.jpg) | [꽃 색칠](docs/evidence/mobile-studio.jpg) | [정원 산책](docs/evidence/mobile-walk.jpg) |
+| --- | --- | --- |
+| ![홈 화면 추가 안내와 바로 시작 버튼](docs/evidence/mobile-home.jpg) | ![좌우 도구 사이에 놓인 커다란 코스모스](docs/evidence/mobile-studio.jpg) | ![은화와 관찰 수첩 개수를 한 줄로 표시한 산책 화면](docs/evidence/mobile-walk.jpg) |
 
 ### 내 컴퓨터에서 실행하기
 
@@ -176,15 +193,38 @@ npm run preview -- --base /ulsan-bloom/
 
 기본 포트에서 <http://localhost:4173/ulsan-bloom/>을 열면 저장소 하위 경로 조건으로 확인할 수 있습니다. Vite가 다른 포트를 출력하면 해당 포트를 사용하세요. `file://`로 열면 브라우저가 모듈을 차단할 수 있습니다.
 
+### 홈 화면 앱과 오프라인 실행
+
+- `npm run build`가 [앱 설정](public/manifest.webmanifest)과 아이콘을 복사하고 [서비스 워커](src/worker.js)에 빌드 파일 목록과 내용 해시를 넣습니다. 시작 주소와 서비스 워커의 범위는 현재 배포 폴더입니다. 아이콘을 다시 만들 때만 `node scripts/app-icons.mjs`를 실행하세요.
+- 첫 방문은 인터넷 연결이 필요합니다. HTTPS 또는 같은 기기의 localhost에서 정적 빌드를 열고 워커가 저장을 마치면 오프라인에서도 다시 실행할 수 있습니다. 저장 공간이 부족하거나 브라우저 데이터를 지운 경우 다시 연결해야 합니다. 개발 서버에서는 워커를 등록하지 않습니다.
+- 온라인에서는 새 시작 페이지를 먼저 요청합니다. 업데이트 중인 탭의 게임 파일은 그 창을 닫을 때까지 유지됩니다. 업데이트가 보이지 않으면 열어 둔 게임 창을 모두 닫고 인터넷에 연결한 상태에서 다시 여세요. 브라우저 데이터를 지우면 꽃과 수집 기록까지 사라질 수 있습니다.
+
 ### GitHub Pages 자동 배포
 
 [Pages 설정](https://github.com/withgoru/ulsan-bloom/settings/pages)의 **Build and deployment → Source**는 **GitHub Actions**입니다. [배포 워크플로](.github/workflows/pages.yml)는 PR 병합이나 직접 푸시로 `main`이 갱신될 때 실행됩니다.
 
-1. Node.js 24에서 `npm ci`와 `npm test`를 실행합니다. `npm run build`가 타입 검사와 Vite 빌드를 수행합니다.
+1. Node.js 24에서 `npm ci`와 `npm test`를 실행합니다. `npm run build`가 타입 검사, Vite 빌드와 서비스 워커 생성을 수행합니다.
 2. 모든 검사가 성공하면 상대 경로로 빌드된 `dist/`의 내용만 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)에 게시합니다. 빌드가 실패하면 이전 배포가 유지됩니다.
 3. [Actions 실행 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)에서 커밋과 `build` · `deploy` 결과를 확인합니다. 수동으로 다시 배포하려면 **Run workflow**에서 `main`을 선택하세요.
 
 ## 검증 결과
+
+### 명세 1.12 로컬 검증
+
+Debian 13에서 Node.js 24.22.3과 npm 11.19.1을 사용했습니다. 단위 시험 27개와 타입 검사, 정적 빌드가 통과했습니다. 별도 폴더에서 잠금 파일로 의존성을 다시 설치해 만든 파일 28개가 원래 빌드와 모두 일치했습니다.
+
+| 범위 | 결과 |
+| --- | --- |
+| Chromium 156 · WebGL 2 · SwiftShader | `/ulsan-bloom/`에서 긴 산책 경로를 포함한 Playwright 시험 32개가 모두 통과했습니다. 금화 네 개를 모아 초화정원에 핀 꽃을 찾고 [흔적 띠가 담긴 JPG](docs/evidence/quest-meadow.jpg)를 저장했습니다. 이후 십리대숲에서 관찰 수첩 일곱 칸을 완성했습니다. |
+| 가로 화면 | Chromium 터치 환경의 844×280에서 [적용 전](docs/evidence/mobile-before.png)과 [적용 후](docs/evidence/mobile-studio.jpg)의 도안 한 변이 151px에서 250px로 늘었습니다. 좌우 47px와 아래 21px의 안전 여백을 적용하면 235px입니다. |
+| 화면 안전 여백 | 가로 화면과 여백 아홉 가지 조합에서 [전체 지도](docs/evidence/mobile-map.jpg)와 [은화](docs/evidence/mobile-album.jpg)·관찰·산책 수첩을 열어 버튼 가장자리와 중앙 입력을 확인했습니다. 처음 진입한 정원에서 네 화면 모두 스크롤 없이 버튼을 누를 수 있었습니다. |
+| 앱 설치와 재실행 | Chromium 156의 임시 프로필에 설치한 [앱 창](docs/evidence/mobile-app.jpg)에서는 설치 안내가 사라졌습니다. 시험 서버를 끄고 새로고침한 뒤 꽃을 색칠해 [정원에 입장](docs/evidence/mobile-app-walk.jpg)하고, 지도를 열고 닫은 뒤 다시 열어 **산책 이어가기**를 확인했습니다. |
+| 오프라인 촬영 | 844×280 터치 환경에서 네트워크를 차단한 뒤 십리대숲의 이전 정원 기록을 복원했습니다. 이동 패드로 꽃을 찾아 촬영하고 화면을 돌린 뒤 [1600×759 JPG](docs/evidence/mobile-offline.jpg)를 내려받아 확인했습니다. |
+| 업데이트 | 이전 탭이 열려 있는 동안 새 버전을 적용했습니다. 모든 탭을 닫은 뒤 이전 게임 캐시만 정리됐고 다른 프로젝트의 캐시와 IndexedDB 값이 유지됐습니다. |
+| WebKit 27.2 · Firefox 162 | Linux에서 844×280으로 설정하고 오프라인에서 다시 열어 색칠, 3D 정원 입장, 지도, 두 수첩과 재실행을 확인했습니다. |
+| 미검증 | 실제 iPhone·Android의 설치 메뉴, 주소창, 노치와 하단 홈 표시기, 기기별 저장 공간 공유 여부는 확인하지 못했습니다. 설치 창의 응답과 iPhone 브라우저 식별자, 화면 크기와 안전 여백은 모의 설정입니다. |
+
+### 명세 1.11 공개 배포 당시 검증
 
 2026년 12월 16일에 [구현 버전 65f46a2](https://github.com/withgoru/ulsan-bloom/commit/65f46a24170072c190ba26ffb105935eb1e9eb37)를 로컬에서 검증하고 [첫 자동 배포](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) 후 공개 주소에서 두 가지 브라우저 시험을 실행했습니다. 로컬 환경은 Debian 13, Node.js 24.22.3, npm 11.19.1입니다.
 
@@ -208,6 +248,8 @@ GitHub에서는 아래 사진과 영상을 직접 열 수 있습니다. 비교 �
 | 강 위의 장면 | [물가의 동물과 별빛 고래](docs/evidence/wildlife.mp4) · [삼호 강변의 암각화와 보존 이야기](docs/evidence/stone.mp4) |
 
 ## 검증 재현
+
+[홈 화면과 오프라인 시험](tests/install.spec.ts)은 설치 안내를 건너뛰거나 닫는 경우, 앱 모드, 하위 경로와 오프라인 정원 진입을 확인합니다. 브라우저의 설치 응답과 iPhone 설정은 모의 입력입니다. 이 시험과 [짧은 화면의 도안 시험](tests/studio.spec.ts)만 실행하려면 빌드 후 `npm run test:e2e -- tests/install.spec.ts tests/studio.spec.ts`를 사용하세요.
 
 ```sh
 npm test
@@ -280,6 +322,8 @@ Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 
 | `src/scene/wildlife.ts`, `src/riverSecret.ts` | 물가의 새와 연어, 옥상 암호 |
 | `src/cinema.ts`, `src/films.ts`, `src/scene/movie.ts` | 고래 무리와 암각화 장면의 카메라, 자막, 비와 강물 |
 | `src/main.ts`, `src/controls.ts`, `src/ui.ts` | 화면 전환, 조작, 정지 및 재개 |
+| `src/install.ts`, `src/mobile.css` | 홈 화면 추가 안내, 짧은 가로 화면의 도구와 수첩 배치 |
+| `public/manifest.webmanifest`, `src/worker.js`, `scripts/build-worker.mjs` | 앱 시작 주소와 아이콘, 오프라인 실행과 버전별 캐시 관리 |
 | `src/templates.ts`, `src/drawing.ts`, `src/studio.css` | 꽃 10종과 면별 그라데이션 방향, 색칠, 편집 이력과 투명 출력 |
 | `src/storage.ts` | 원본과 산책 진도의 IndexedDB 저장 및 복원 |
 | `src/scene/`, `src/map.ts`, `src/postcard.ts` | Three.js 정원, 두 지도, 실제 렌더 장면과 원본의 JPEG 합성 |

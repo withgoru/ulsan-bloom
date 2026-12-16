@@ -270,7 +270,7 @@
   }
   #fieldbook {
     width: min(95vw, 840px);
-    max-height: 96dvh;
+    max-height: min(96dvh, var(--safe-height));
     padding: 0.79em 1.4em 1em;
     font-size: clamp(12px, 3.5vmin, 15px);
   }
