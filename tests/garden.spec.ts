@@ -649,7 +649,8 @@ test('missing entry point or garden assets have a readable error state', async (
   await page.goto('./')
   await expect(page.locator('#boot-error')).toBeVisible()
   await page.unroute('**/assets/index-*.js')
-  await page.route('**/assets/scene-*.js', (route) => route.abort())
+  // A missing chunk is unavailable both to the page and to the worker warming the offline cache.
+  await page.context().route('**/assets/scene-*.js', (route) => route.abort())
   await page.reload()
   await page.locator('#begin').click()
   await page.locator('#art').click()

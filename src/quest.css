@@ -345,7 +345,7 @@
   #journal,
   #cipher {
     width: min(94vw, 680px);
-    max-height: 95dvh;
+    max-height: min(95dvh, var(--safe-height));
     padding: 2.8vh 3vw;
     font-size: clamp(12px, 3.2vmin, 15px);
   }

@@ -14,6 +14,10 @@
   --green: #12634b;
   --text: #304d42;
   --milk: #fffcf3;
+  --safe-top: max(4px, env(safe-area-inset-top));
+  --safe-bottom: max(4px, env(safe-area-inset-bottom));
+  --safe-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  --safe-width: calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right));
   --edge: clamp(16px, 3.1vmin, 38px);
   --control: clamp(40px, 5.6vmin, 54px);
   --gap: clamp(8px, 1.4vmin, 16px);
@@ -410,11 +414,18 @@ dialog::backdrop {
 .overlay {
   z-index: 5;
 }
+/* Keep dialog buttons and map controls inside the visible part of the screen. */
+#map,
+#preview {
+  padding: var(--safe-top) env(safe-area-inset-right) var(--safe-bottom) env(safe-area-inset-left);
+}
 dialog {
+  inset: var(--safe-top) env(safe-area-inset-right) var(--safe-bottom) env(safe-area-inset-left);
+  max-width: var(--safe-width);
   margin: auto;
   border: 0;
   width: min(90vw, 520px);
-  max-height: 90dvh;
+  max-height: min(90dvh, var(--safe-height));
   padding: clamp(20px, 3.5vmin, 36px);
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -791,6 +802,8 @@ dialog {
   height: clamp(46px, 7.4vh, 68px);
 }
 .atlas {
+  max-width: 100%;
+  max-height: 100%;
   width: min(91vw, 153vh, 1420px);
   height: min(88vh, 66vw);
   display: flex;
@@ -887,8 +900,8 @@ dialog {
 }
 #result {
   display: block;
-  max-height: 68vh;
-  max-width: 86vw;
+  max-height: 68dvh;
+  max-width: min(86vw, var(--safe-width) - 24px);
   border-radius: 13px;
   box-shadow: 0 0 0 1px #1630221c;
   touch-action: auto;
@@ -1004,7 +1017,7 @@ dialog {
     margin-top: 1.3vh;
   }
   #result {
-    max-height: 62vh;
+    max-height: 62dvh;
   }
 }
 #toast {
@@ -1161,7 +1174,7 @@ main[data-screen='editor'] #toast {
     grid-template-columns: 37% 1fr;
     grid-template-rows: auto auto 1fr;
     width: min(94vw, 850px);
-    max-height: 94dvh;
+    max-height: min(94dvh, var(--safe-height));
     gap: 0.72em 1.3em;
     padding: clamp(11px, 3.7vh, 22px) clamp(13px, 3.9vh, 22px);
   }

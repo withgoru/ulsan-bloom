@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Bloom } from '../src/storage.ts'
@@ -9,6 +9,36 @@ export async function capture(page: Page, name: string) {
   if (!evidence) return
   await page.mouse.move(4, 4)
   await page.screenshot({ path: join(evidence, name + '.jpg'), quality: 93 })
+}
+
+// Check the actual hit target as well as the edges, with half a CSS pixel
+// of tolerance for fractional layout at different device scales.
+export async function expectReachable(
+  controls: Locator,
+  insets: { left: number; right: number; top: number; bottom: number },
+) {
+  const { count, clipped } = await controls.evaluateAll(
+    (buttons, safe) => ({
+      count: buttons.length,
+      clipped: buttons
+        .filter((el) => {
+          const b = el.getBoundingClientRect()
+          return (
+            b.left < safe.left - 0.5 ||
+            b.right > innerWidth - safe.right + 0.5 ||
+            b.top < safe.top - 0.5 ||
+            b.bottom > innerHeight - safe.bottom + 0.5 ||
+            el.scrollWidth > el.clientWidth + 1 ||
+            el.scrollHeight > el.clientHeight + 1 ||
+            !el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+          )
+        })
+        .map((el) => el.id || el.getAttribute('title') || el.textContent),
+    }),
+    insets,
+  )
+  expect(count, controls.toString()).toBeGreaterThan(0)
+  expect(clipped, controls.toString()).toEqual([])
 }
 
 export async function record(page: Page) {

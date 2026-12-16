@@ -1,3 +1,4 @@
+import { setupInstall } from './install.ts'
 import { restoreNotes, ribbonReady } from './field.ts'
 import { fieldbook, openBook } from './fieldbook.ts'
 import { Fieldwork } from './fieldwork.ts'
@@ -76,6 +77,7 @@ const unblocked = () =>
   !lesson.open &&
   !album.open &&
   !help.open &&
+  !install.open &&
   !$<HTMLDialogElement>('confirm').open &&
   !document.hidden
 const walking = () =>
@@ -104,6 +106,7 @@ const touch = () => navigator.maxTouchPoints > 0 || matchMedia('(any-pointer:coa
 for (const surface of [$('art'), view, $('pad'), chart]) {
   surface.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false })
 }
+const install = setupInstall(touch(), stop)
 if (touch()) app.classList.add('touch')
 app.addEventListener(
   'pointerdown',
@@ -621,6 +624,10 @@ function faceHall() {
   if (!target) return
   controls.stop()
   Object.assign(pose, target)
+  // Rotation can invalidate the previous frame while the plaque is open.
+  // Persist an explicit turn even when there is no previous pose to diff.
+  rendered = undefined
+  void save()
   if (pose.z > 80) toast('태화루 · 북쪽 난간에 서면 더 잘 보여요', 2400)
 }
 function readPlace() {
@@ -825,7 +832,11 @@ function readBook() {
   openBook(bloom!, (at) => scene!.panorama(at, bloom!.pose), field.latest)
 }
 button('field-open').onclick = readBook
-button('close-book').onclick = () => fieldbook.close()
+button('close-book').onclick = () => {
+  fieldbook.close()
+  // Resume the observation clock now, even if the browser defers 'close'.
+  run()
+}
 fieldbook.onclose = run
 
 function readAlbum() {

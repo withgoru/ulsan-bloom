@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { templates } from '../src/templates.ts'
+import { expectReachable } from './browser.ts'
 
 // A visible point on each surface at the 512-unit drawing scale. In
 // particular, petals behind the rosebud and the narrow morning glory
@@ -137,36 +138,27 @@ test.describe('compact editor', () => {
     const screen = await page.context().newCDPSession(page)
     for (const [width, height, edge, bottom] of [
       [552, 500, 0, 0],
+      [844, 280, 0, 0],
+      [844, 280, 47, 21],
+      [640, 260, 44, 21],
+      [568, 242, 0, 0],
       [844, 390, 47, 21],
       [852, 393, 59, 21],
       [568, 320, 0, 0],
     ]) {
       await page.setViewportSize({ width, height })
-      await screen.send('Emulation.setSafeAreaInsetsOverride', {
-        insets: { left: edge, right: edge, top: 0, bottom },
-      })
+      const insets = { left: edge, right: edge, top: 0, bottom }
+      await screen.send('Emulation.setSafeAreaInsetsOverride', { insets })
       const controls = page.locator(
         '#editor button:visible, #template-select:visible, #art, #utilities button:visible',
       )
-      const clipped = await controls.evaluateAll(
-        (buttons, { edge, bottom }) =>
-          buttons
-            .filter((el) => {
-              const b = el.getBoundingClientRect()
-              return (
-                b.left < edge - 0.5 ||
-                b.right > innerWidth - edge + 0.5 ||
-                b.top < 0 ||
-                b.bottom > innerHeight - bottom + 0.5 ||
-                el.scrollWidth > el.clientWidth + 1 ||
-                el.scrollHeight > el.clientHeight + 1 ||
-                !el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
-              )
-            })
-            .map((el) => el.id || el.getAttribute('title')),
-        { edge, bottom },
-      )
-      expect(clipped, width + ' × ' + height).toEqual([])
+      await expectReachable(controls, insets)
+      if (height === 280) {
+        expect((await page.locator('#art').boundingBox())!.width).toBeGreaterThanOrEqual(240 - bottom)
+        await page.locator('#choose-look').tap()
+        await expect(page.locator('#looks')).toBeInViewport({ ratio: 1 })
+        await page.locator('#choose-look').tap()
+      }
       await page.locator('#erase').tap()
       await page.locator('#art').tap()
       await expect(page.locator('#fill-count')).toHaveText('8 / 9')
