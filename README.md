@@ -1,21 +1,46 @@
 # 나의 꽃을 찾아서
 
-태화강국가정원을 걸으며 네 명소의 금화를 모으면 내가 색칠한 꽃이 정원 어딘가에 피어납니다. 꽃을 찾아 사진으로 남기고, 실개천과 강 위의 동물들을 만나 보세요. 정원 곳곳에 숨은 은화 여덟 개를 찾아 삼호 강변에서 반구대 암각화의 이야기도 볼 수 있습니다. 가로 화면으로 이용하며 별도 앱이나 로그인은 필요 없습니다.
+[**정원에서 플레이하기**](https://withgoru.github.io/ulsan-bloom/) · [배포 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)
 
-[십리대밭교에서 본 태화루](docs/evidence/index.html#hall) · [북쪽 난간 안내판](docs/evidence/index.html#hall-sign) · [관찰 수첩과 숨은 풍경](docs/evidence/index.html#ideas) · [36초 영상](docs/evidence/field.mp4) · [풀·나무·백로상 전후 비교](docs/evidence/index.html#landscape) · [꽃 도안 10종 비교](docs/evidence/index.html#flowers) · [삼호 강변과 암각화](docs/evidence/index.html#silver) · [산책 수첩과 두 퀘스트](docs/evidence/index.html#quests) · [동물 영상](docs/evidence/wildlife.mp4) · [세 화풍 비교](docs/evidence/looks/index.html) · [네 명소와 안내판](docs/evidence/index.html#landmarks) · [일곱 기록과 JPG](docs/evidence/index.html#trail) · [두 번의 산책](docs/evidence/index.html#walks) · [일곱 가지 단서](docs/HIDDEN_GEMS.md)
+**내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
-![코인 네 개를 모은 뒤 실제로 걸어가 찾은 내 꽃과 가상정원 좌표](docs/evidence/taehwa-quest.jpg)
+[실행](#실행) · [조작과 퀘스트](#체험-방법) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
+
+| [전체 지도](docs/evidence/trail-map.jpg) | [십리대밭교에서 본 태화루](docs/evidence/hall-film.jpg) | [십리대숲에서 저장한 JPG](docs/evidence/trail-print.jpg) |
+| --- | --- | --- |
+| ![두 지구의 산책로와 명소를 표시한 지도](docs/evidence/trail-map.jpg) | ![북쪽 난간 너머 강물에 비친 태화루](docs/evidence/hall-film.jpg) | ![대숲의 코스모스와 관찰 기록 네 개가 담긴 기념사진](docs/evidence/trail-print.jpg) |
+
+2028 울산국제정원박람회 사전 홍보를 위해 만든 가상정원입니다. PC와 모바일 브라우저에서 가로 화면으로 즐길 수 있습니다. 로그인이나 앱 설치, 위치·카메라 권한은 필요 없습니다.
 
 ## 실행
 
-Node.js 22.18 이상과 npm을 사용합니다. 검증한 환경은 Node.js 24.22.3, npm 11.19.1입니다. 정원에 들어가려면 WebGL 2를 지원하는 브라우저에서 그래픽 가속을 켜세요.
+바로 체험하려면 [GitHub Pages](https://withgoru.github.io/ulsan-bloom/)를 가로 화면에서 열고 아래 2단계부터 시작하세요.
+
+**Node.js 22.18 이상**, npm과 WebGL 2를 지원하는 브라우저가 필요합니다. 저장소를 이미 받았다면 프로젝트 루트에서 `npm ci`부터 실행하세요.
 
 ```sh
+git clone https://github.com/withgoru/ulsan-bloom.git
+cd ulsan-bloom
 npm ci
 npm run dev
 ```
 
-터미널에 표시되는 개발 서버 주소를 가로 창에서 엽니다. 기본 주소는 <http://localhost:5173/>입니다. 다른 기기로 같은 네트워크에서 접속할 때는 신뢰할 수 있는 네트워크에서만 `npm run dev -- --host 0.0.0.0`을 사용하세요.
+1. <http://localhost:5173/>를 가로 창에서 엽니다. Vite가 다른 포트를 표시하면 터미널에 나온 주소를 사용하세요.
+2. **꽃 색칠하기**에서 도안을 고르고 꽃잎을 누릅니다. **빈 곳 채우기**를 사용하면 한 번에 완성할 수 있습니다.
+3. **퀘스트 시작**을 누릅니다. 걷기, 시선 돌리기, 지도 열기를 연습한 뒤 금빛 점선을 따라 금화 네 개를 모으세요. 경로가 분홍색으로 바뀌면 내 꽃을 찾아 **촬영하기 → JPG 저장**을 누릅니다.
+
+같은 네트워크의 휴대폰으로 접속하려면 신뢰할 수 있는 네트워크에서 `npm run dev -- --host 0.0.0.0`을 실행하고 터미널의 **Network** 주소를 여세요. 정원이 열리지 않으면 브라우저의 그래픽 가속과 WebGL 2 지원 여부를 확인하세요.
+
+### 산책 중 선택할 수 있는 활동
+
+| 하고 싶은 일 | 시작하는 곳 |
+| --- | --- |
+| [태화루를 가까이 보기](#십리대밭교에서-태화루-보기) | 지도 1번 십리대밭교 중앙의 북쪽 난간에서 초록색 안내판을 읽고 3배까지 확대합니다. |
+| [관찰 수첩 일곱 칸 채우기](#관찰-수첩과-숨은-풍경) | 출발지 실개천의 백로부터 관찰합니다. 동물 네 종을 기록하면 사진에 **흔적 띠**를 넣을 수 있습니다. |
+| [반구대 암각화 이야기 보기](#삼호지구와-반구대-암각화-은화) | 은화 수첩에서 **가까운 은화로**를 누릅니다. 여덟 개를 모으면 삼호 강변으로 이동합니다. |
+| [별빛 아래 고래 무리 만나기](#강가의-동물과-비밀-명령) | 지도 4번 태화강 전망대 앞 안내판에서 옥상에 올라 **강의 암호**를 풉니다. |
+
+이 활동들은 꽃 발견과 JPG 저장에 필요한 금화 퀘스트와 별개입니다.
 
 ## 꽃송이 색칠하기
 
@@ -61,6 +86,8 @@ npm run dev
 
 | 조작 | PC | 터치 |
 | --- | --- | --- |
+| 걷기와 시선 돌리기 | WASD 또는 방향키로 이동, 마우스 드래그로 시선 회전 | 왼쪽 패드로 이동, 다른 손으로 화면 드래그 |
+| 안내판 읽기 | 가까이에서 E 키 또는 안내판 클릭 | 안내판이나 화면 아래 안내판 버튼 누르기 |
 | [산책 장면 확대](docs/evidence/24-zoom.jpg) | 휠 또는 +와 − 키 | 산책 화면에서 두 손가락 벌리기·오므리기 |
 | 관찰 수첩 | 왼쪽 쌍안경 또는 N 키, 닫을 때 Esc | 왼쪽 쌍안경, 닫기 버튼 |
 | 1배로 복귀 | 위쪽 중앙의 배율 또는 0 키 | 배율 누르기 |
@@ -93,9 +120,15 @@ npm run dev
 ## 십리대밭교에서 태화루 보기
 
 1. 전체 지도에서 **1 · 십리대밭교**를 고릅니다. 백로상과 [안내판](docs/evidence/arch-board.jpg)을 지나 흰 아치 사이로 걸어갑니다.
-2. 다리 중앙 왼쪽이 북쪽 난간입니다. 초록색 [태화루 안내판](docs/evidence/index.html#hall-sign)을 누르거나 가까이에서 **E** 키를 누르세요. 화면 아래의 **태화루 안내판** 버튼도 같은 설명을 엽니다.
+2. 백로상 쪽에서 출발하면 다리 중앙 왼편이 북쪽 난간입니다. 초록색 [태화루 안내판](docs/evidence/hall-board.jpg)을 누르거나 가까이에서 **E** 키를 누르세요. 화면 아래의 **태화루 안내판** 버튼도 같은 설명을 엽니다.
 3. 안내판에서 황룡연과 태화루의 역사, 2014년에 다시 지은 누각의 특징을 살펴보세요. [원문 세 곳](docs/LANDMARKS.md#북쪽-난간의-안내판과-출처)은 새 탭에서 열립니다. **닫기**는 원래 시선으로 돌아가고 **태화루 바라보기**는 위치와 배율을 유지하며 [북동쪽 강 굽이](docs/evidence/hall-film.jpg)로 시선을 돌립니다.
 4. 마우스 휠이나 두 손가락으로 [3배까지 확대](docs/evidence/hall-detail.jpg)하면 기와골, 청록색 단청, 붉은 난간과 돌기둥이 보입니다. [지도](docs/evidence/webkit-hall-map.jpg)에서 태화루는 다리 북동쪽의 지붕 표식입니다. 태화루는 다리에서 감상하는 경관입니다. 이 안내판과 연결된 추가 금화는 없습니다.
+
+| 북쪽 난간에서 찾을 표지 | 안내판을 열면 보이는 설명 | 태화루를 3배로 확대했을 때 |
+| --- | --- | --- |
+| ![태화루 입면도가 그려진 초록색 표지](docs/evidence/hall-plaque.jpg) | ![황룡연과 누각의 역사, 태화루 바라보기 버튼](docs/evidence/hall-card.jpg) | ![숲 위로 보이는 팔작지붕과 붉은 난간](docs/evidence/hall-detail.jpg) |
+
+[다리에서 태화루까지 시선을 옮기는 영상 16초](docs/evidence/hall.mp4) · [한국관광공사 대한민국 구석구석](https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=686d16cd-bfca-4abc-8b4b-6e3db9e1ee03) · [『고려사』 성종 16년 기록](https://db.history.go.kr/id/kr_003r_0180_0020_0010) · [울산역사문화대전](https://www.grandculture.net/ulsan/toc/GC80010125)
 
 ## 안내판과 전망대
 
@@ -139,7 +172,35 @@ npm run preview -- --base /ulsan-bloom/
 
 기본 포트에서 <http://localhost:4173/ulsan-bloom/>을 열면 저장소 하위 경로 조건으로 확인할 수 있습니다. Vite가 다른 포트를 출력하면 해당 포트를 사용하세요. `file://`로 열면 브라우저가 모듈을 차단할 수 있습니다.
 
-빌드는 타입 검사 후 상대 경로로 `dist/`를 생성합니다. GitHub Pages에서는 승인된 대상의 Pages 게시 경로에 이 디렉터리 **안의 내용**을 그대로 배치하거나, GitHub Actions에서 `dist/`를 Pages 아티팩트로 게시합니다. 게시 루트 바로 아래에 `index.html`, `assets/`, `fonts/`, `licenses/`, `bloom.svg`, `garden.webp`, `film.webp`, `plain.webp`, `ink.webp`가 있어야 합니다. 이 저장소에서는 공개 배포를 실행하지 않았습니다.
+### GitHub Pages 자동 배포
+
+[Pages 설정](https://github.com/withgoru/ulsan-bloom/settings/pages)의 **Build and deployment → Source**는 **GitHub Actions**입니다. [배포 워크플로](.github/workflows/pages.yml)는 PR 병합이나 직접 푸시로 `main`이 갱신될 때 실행됩니다.
+
+1. Node.js 24에서 `npm ci`와 `npm test`를 실행합니다. `npm run build`가 타입 검사와 Vite 빌드를 수행합니다.
+2. 모든 검사가 성공하면 상대 경로로 빌드된 `dist/`의 내용만 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)에 게시합니다. 빌드가 실패하면 이전 배포가 유지됩니다.
+3. [Actions 실행 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)에서 커밋과 `build` · `deploy` 결과를 확인합니다. 수동으로 다시 배포하려면 **Run workflow**에서 `main`을 선택하세요.
+
+## 검증 결과
+
+2026년 12월 16일 기준 [구현 버전 65f46a2](https://github.com/withgoru/ulsan-bloom/commit/65f46a24170072c190ba26ffb105935eb1e9eb37)의 검증 기록입니다. Debian 13, Node.js 24.22.3, npm 11.19.1을 사용했습니다.
+
+| 범위 | 결과 |
+| --- | --- |
+| 단위 시험과 정적 빌드 | 27개 통과. 별도 폴더에서 의존성을 다시 설치해 빌드한 파일 22개가 기존 결과와 일치했습니다. |
+| Chromium 156 · WebGL 2 · SwiftShader | 하위 경로에서 Playwright 통합 시험 27개 통과. 세로 안내와 배경 수정 후 회전·터치·안내판 관련 6개를 다시 실행해 모두 통과했습니다. |
+| Linux용 Playwright Firefox·WebKit | 저장 위치를 준비해 안내판과 수첩, 사진 저장을 확인했습니다. [브라우저별 화면과 JPG](docs/evidence/index.html#browsers)를 남겼습니다. |
+| 미검증 | 실제 iOS Safari와 Android Chrome의 조작·GPU·오디오·파일 저장, 공식 GIS 경계, 울산시 관람시설 네 곳의 원문 사진과 지도는 [후속 확인 항목](PROGRESS.md#7-남은-검증과-첫-행동)입니다. |
+
+### 화면과 영상
+
+GitHub에서는 아래 사진과 영상을 직접 열 수 있습니다. 비교 화면과 동영상 모음은 `npm run dev`를 실행한 뒤 [검증 페이지](http://localhost:5173/docs/evidence/)와 [화풍 비교 페이지](http://localhost:5173/docs/evidence/looks/)에서 확인하세요. 정적 게임 빌드에는 두 페이지를 포함하지 않습니다.
+
+| 장면 | 사진과 영상 |
+| --- | --- |
+| 색칠과 퀘스트 | [튤립 색칠 15초](docs/evidence/studio.mp4) · [산책 수첩](docs/evidence/23-checklist.jpg) · [식재 후보 12곳](docs/evidence/sites.jpg) |
+| 관찰과 촬영 | [관찰과 숨은 풍경 36초](docs/evidence/field.mp4) · [일곱 칸을 채운 수첩](docs/evidence/trail-book.jpg) · [기본 JPG](docs/evidence/trail-quest.jpg) · [흔적 띠 JPG](docs/evidence/trail-print.jpg) |
+| 백로상과 식생 | [백로상](docs/evidence/landscape/statue-after.jpg) · [강변 초지](docs/evidence/landscape/meadow-after.jpg) · [십리대숲](docs/evidence/landscape/bamboo-after.jpg) |
+| 강 위의 장면 | [물가의 동물과 별빛 고래](docs/evidence/wildlife.mp4) · [삼호 강변의 암각화와 보존 이야기](docs/evidence/stone.mp4) |
 
 ## 검증 재현
 
