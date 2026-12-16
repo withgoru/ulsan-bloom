@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#164f41" />
+    <meta
+      name="description"
+      content="태화강국가정원에 나만의 꽃을 색칠해 심고, 꽃을 찾아 떠나는 작은 산책. 2028 울산국제정원박람회 사전 체험"
+    />
+    <link rel="icon" href="./bloom.svg" type="image/svg+xml" />
+    <link rel="preload" href="./film.webp" as="image" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/quest.css" />
+    <link rel="stylesheet" href="./src/river.css" />
+    <link rel="stylesheet" href="./src/studio.css" />
+    <link rel="stylesheet" href="./src/field.css" />
+    <title>나의 꽃을 찾아서 · 태화강국가정원</title>
+  </head>
+  <body>
+    <main id="app" data-screen="home" data-look="film">
+      <section id="home" class="page" aria-labelledby="title">
+        <div id="petals" aria-hidden="true"></div>
+        <div class="brand">
+          <img src="./bloom.svg" alt="" />
+          2028 울산국제정원박람회
+        </div>
+        <div class="welcome">
+          <div class="eyebrow">
+            <i></i>
+            태화강국가정원
+            <i></i>
+          </div>
+          <!-- prettier-ignore -->
+          <h1 id="title">나의 <span>꽃<img src="./bloom.svg" alt=""></span>을 찾아서</h1>
+          <p>내 꽃을 색칠하고, 네 곳의 금화를 모아 피워 보세요.</p>
+          <div class="home-buttons">
+            <button class="primary" id="redraw" hidden>
+              <i data-i="paint"></i>
+              처음부터 시작
+              <i data-i="arrow"></i>
+            </button>
+            <button class="primary" id="begin" disabled>
+              <i data-i="paint"></i>
+              꽃 색칠하기
+              <i data-i="arrow"></i>
+            </button>
+          </div>
+          <button id="replay" hidden>
+            <i data-i="route"></i>
+            내 꽃으로 퀘스트 다시 시작
+          </button>
+        </div>
+      </section>
+      <section id="editor" class="page" aria-labelledby="editor-title" hidden>
+        <button class="glass back" id="back">
+          <i data-i="left"></i>
+          처음으로
+        </button>
+        <div class="studio">
+          <header>
+            <h2 id="editor-title">꽃송이 색칠하기</h2>
+            <p id="studio-tip">도안과 색을 고르고 꽃잎을 눌러 보세요.</p>
+          </header>
+          <div class="workbench">
+            <div class="patterns">
+              <h3>꽃 도안 <span>10</span></h3>
+              <div id="templates" role="group" aria-label="꽃 도안"></div>
+            </div>
+            <div class="paper">
+              <div class="paper-info">
+                <strong id="flower-name"></strong>
+                <select id="template-select" aria-label="꽃 도안 선택"></select>
+                <output id="fill-count" aria-label="색칠한 면"></output>
+              </div>
+              <div class="drawing">
+                <canvas
+                  id="art"
+                  width="1024"
+                  height="1024"
+                  tabindex="0"
+                  role="application"
+                  aria-label="꽃 색칠 도안"
+                  aria-description="방향키로 면을 고르고 엔터나 스페이스로 색칠하세요."
+                ></canvas>
+              </div>
+              <div class="history">
+                <button id="undo" class="tool" title="되돌리기" aria-label="되돌리기">
+                  <i data-i="undo"></i>
+                </button>
+                <button id="redo" class="tool" title="다시 실행" aria-label="다시 실행">
+                  <i data-i="redo"></i>
+                </button>
+                <button id="clear" class="tool" title="전체 지우기" aria-label="전체 지우기">
+                  <i data-i="trash"></i><span>전체 지우기</span>
+                </button>
+              </div>
+            </div>
+            <div class="paints">
+              <h3>색상 팔레트</h3>
+              <div class="modes" role="group" aria-label="색칠 방식">
+                <button id="solid" aria-pressed="true">단색</button>
+                <button id="gradient" aria-pressed="false">그라데이션</button>
+              </div>
+              <div class="paint-preview">
+                <div id="sample" role="img"></div>
+                <div id="endpoints" role="group" aria-label="그라데이션 색" hidden>
+                  <button class="endpoint" id="color-a"><i></i>첫 색</button>
+                  <button id="swap" aria-label="두 색 맞바꾸기" title="두 색 맞바꾸기">
+                    <i data-i="swap"></i>
+                  </button>
+                  <button class="endpoint" id="color-b"><i></i>끝 색</button>
+                </div>
+              </div>
+              <div id="colors" role="group" aria-label="색 선택">
+                <button
+                  id="erase"
+                  class="tool"
+                  aria-pressed="false"
+                  aria-label="한 면 지우기"
+                  title="한 면 지우기"
+                >
+                  <i data-i="erase"></i>지우개
+                </button>
+              </div>
+              <button class="tool" id="fill-empty"><i data-i="paint"></i>빈 곳 채우기</button>
+              <button id="plant" class="primary">
+                <i data-i="sprout"></i>
+                <span id="plant-title">퀘스트 시작</span>
+                <i data-i="arrow"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="garden" class="page" aria-label="정원 산책" hidden>
+        <canvas id="view" aria-label="태화강국가정원 1인칭 시점"></canvas>
+        <canvas id="field-art" aria-hidden="true" hidden></canvas>
+        <canvas id="arrival" aria-hidden="true" hidden></canvas>
+        <div class="walk-info">
+          <button class="glass round" id="return" title="처음으로" aria-label="처음으로">
+            <i data-i="home"></i>
+          </button>
+          <div class="place glass">
+            <i data-i="pin"></i>
+            <span id="district"></span>
+          </div>
+        </div>
+        <button id="silver" aria-haspopup="dialog" aria-controls="album" aria-label="암각화 은화 수첩 열기">
+          <img id="silver-symbol" alt="" />
+          <span>암각화 은화</span>
+          <b id="silver-count">0 / 8</b>
+        </button>
+        <button id="field-open" aria-haspopup="dialog" aria-controls="fieldbook" title="관찰 수첩 열기 (N)">
+          <i data-i="binoculars"></i>
+          <span>관찰 수첩</span><b id="field-count">0 / 7</b>
+        </button>
+        <div id="field-hint" role="status" hidden>
+          <span id="field-direction" hidden><i data-i="direction"></i></span>
+          <span id="field-text"></span><b id="field-progress" hidden></b>
+        </div>
+        <button id="mission" aria-haspopup="dialog" aria-controls="journal" title="산책 수첩 열기">
+          <img id="portrait" alt="내 꽃" />
+          <i id="task-icon" hidden>
+            <i data-i="walk"></i>
+            <i data-i="direction"></i>
+          </i>
+          <span class="mission-text">
+            <b id="mission-title"></b>
+            <span id="site"></span>
+          </span>
+          <i id="task-count" hidden></i>
+          <i data-i="chevron"></i>
+        </button>
+        <button id="zoom-level" hidden title="기본 배율로 돌아가기">
+          <i data-i="zoom"></i>
+          <output id="magnification"></output>
+        </button>
+        <div id="reward" role="status" hidden>
+          <img alt="" id="reward-image" />
+          <div>
+            <b id="reward-title"></b>
+            <span id="reward-text"></span>
+          </div>
+        </div>
+        <button id="riddle" class="glass" hidden>
+          <i data-i="waves"></i>
+          <span id="river-label">강의 암호</span>
+        </button>
+        <button class="glass action" id="read-place" hidden>
+          <i data-i="book"></i>
+          <span id="read-title"></span>
+          <kbd>E</kbd>
+        </button>
+        <button class="glass action" id="descend" hidden>
+          <i data-i="left"></i>
+          산책로로 돌아가기
+        </button>
+        <button id="face" class="glass action" hidden>
+          <i data-i="focus"></i>
+          꽃 쪽으로 보기
+        </button>
+        <button id="discover" class="primary action" hidden>
+          <i data-i="flower"></i>
+          내 꽃 발견
+        </button>
+        <div class="camera-actions" hidden>
+          <button id="frame" class="glass" aria-label="꽃 바라보기">
+            <i data-i="focus"></i>
+            꽃 보기
+          </button>
+          <button id="shoot" class="primary">
+            <i data-i="camera"></i>
+            촬영하기
+          </button>
+        </div>
+        <div id="pad" aria-label="이동 패드">
+          <i data-i="chevron"></i>
+          <i data-i="chevron"></i>
+          <i data-i="chevron"></i>
+          <i data-i="chevron"></i>
+          <div id="stick"></div>
+        </div>
+        <button class="mini" id="open-map" aria-label="전체 지도 열기">
+          <canvas id="mini"></canvas>
+          <span class="north">N</span>
+          <span class="expand"><i data-i="expand"></i></span>
+        </button>
+        <div id="tips" role="status" aria-atomic="true"></div>
+        <section id="cinema" aria-label="강변 특별 장면" hidden>
+          <div id="film-credit">
+            <small id="film-location"></small>
+            <b id="film-title"></b>
+          </div>
+          <p id="subtitle" role="status"></p>
+          <div class="film-controls">
+            <button id="pause-film" aria-label="일시 정지"></button>
+            <button id="film-map" aria-label="전체 지도 열기"><i data-i="map"></i></button>
+            <output id="film-time" aria-live="off"></output>
+            <button id="skip-film">
+              건너뛰기
+              <i data-i="skip"></i>
+            </button>
+          </div>
+          <div class="track"><div id="film-progress"></div></div>
+        </section>
+      </section>
+      <nav id="utilities" aria-label="체험 메뉴">
+        <button
+          class="glass"
+          id="choose-look"
+          aria-expanded="false"
+          aria-controls="looks"
+          aria-label="배경 화풍 바꾸기"
+          title="화풍 바꾸기"
+        >
+          <i data-i="palette"></i>
+          <b>배경</b>
+          <span id="look-name">강변 필름</span>
+        </button>
+        <div id="looks" role="group" aria-label="정원 화풍" hidden>
+          <strong>배경 화풍 선택</strong>
+        </div>
+        <button
+          class="glass round"
+          id="sound"
+          aria-label="음량 조절"
+          title="음량 조절 · 0%"
+          aria-expanded="false"
+          aria-controls="mixer"
+        >
+          <i data-i="mute"></i>
+        </button>
+        <div id="mixer" hidden>
+          <label for="volume">음량</label>
+          <output for="volume" id="volume-value">0%</output>
+          <input
+            type="range"
+            id="volume"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            aria-valuetext="0%"
+            autocomplete="off"
+          />
+        </div>
+        <button class="glass" id="guide" aria-label="이용 방법">
+          <i data-i="book"></i>
+          <span>이용 방법</span>
+        </button>
+      </nav>
+      <section id="map" class="overlay" hidden aria-label="태화강국가정원 전체 지도">
+        <div class="panel atlas">
+          <header>
+            <h2>
+              <i data-i="map"></i>
+              태화강국가정원
+            </h2>
+            <div class="legend">
+              <span>
+                <i data-i="direction"></i>
+                현재 위치
+              </span>
+              <span id="flower-key">
+                <img src="./bloom.svg" alt="" />
+                내 꽃
+              </span>
+              <span id="silver-key">
+                <i></i>
+                <b>은화 0/8</b>
+              </span>
+              <span id="coin-key" hidden>
+                <i></i>
+                <b></b>
+              </span>
+            </div>
+            <button id="close-map" class="round" aria-label="지도 닫기"><i data-i="x"></i></button>
+          </header>
+          <div class="map-view">
+            <canvas id="chart" aria-label="삼호지구와 태화지구 산책 지도"></canvas>
+            <div class="compass">
+              N
+              <i data-i="direction"></i>
+            </div>
+            <div class="map-zoom">
+              <button id="plus" class="round" aria-label="확대"><i data-i="plus"></i></button>
+              <button id="minus" class="round" aria-label="축소"><i data-i="minus"></i></button>
+              <button id="fit" class="round" aria-label="지도 전체 보기"><i data-i="fit"></i></button>
+            </div>
+          </div>
+          <footer id="routes" aria-label="산책 경로 선택">
+            <strong>
+              <i data-i="route"></i>
+              길 안내
+            </strong>
+            <button id="destination" aria-pressed="true"></button>
+          </footer>
+        </div>
+      </section>
+      <section id="preview" class="overlay" hidden aria-label="사진 미리보기">
+        <div class="panel print">
+          <img id="result" alt="발견한 꽃의 기념사진" />
+          <div class="save-actions">
+            <button id="again" class="secondary">
+              <i data-i="camera"></i>
+              다시 찍기
+            </button>
+            <button id="ribbon" aria-pressed="false" class="secondary" hidden>
+              <i data-i="feather"></i>흔적 띠<i data-i="check"></i>
+            </button>
+            <a class="primary" id="download" download="taehwa-bloom.jpg">
+              <i data-i="download"></i>
+              JPG 저장
+            </a>
+          </div>
+        </div>
+      </section>
+      <dialog class="panel" id="journal" aria-labelledby="journal-title">
+        <header>
+          <h2 id="journal-title">
+            <i data-i="journal"></i>
+            산책 수첩
+          </h2>
+          <button id="close-journal" class="round" aria-label="수첩 닫기"><i data-i="x"></i></button>
+        </header>
+        <ol id="stages">
+          <li>
+            <i>1</i>
+            조작 연습
+          </li>
+          <li>
+            <i>2</i>
+            코인 수집
+          </li>
+          <li>
+            <i>3</i>
+            내 꽃 찾기
+          </li>
+        </ol>
+        <p id="task-prompt"></p>
+        <ul id="practice-list"></ul>
+        <div id="collection"></div>
+        <footer>
+          <p id="journal-note"></p>
+          <button id="journal-map" class="primary">
+            <i data-i="map"></i>
+            지도 열기
+          </button>
+        </footer>
+      </dialog>
+      <dialog id="fieldbook" class="panel" aria-labelledby="book-title">
+        <header>
+          <h2 id="book-title"><i data-i="binoculars"></i>관찰 수첩</h2>
+          <b id="book-count"></b>
+          <button id="close-book" class="round" aria-label="관찰 수첩 닫기"><i data-i="x"></i></button>
+        </header>
+        <div class="leaves">
+          <div class="entries">
+            <h3>물가의 동물 <b id="animals-count"></b></h3>
+            <p>2배 이상 확대해 2초 동안 바라보세요.</p>
+            <div id="animals"></div>
+            <h3>숨은 풍경 <b id="spots-count"></b></h3>
+            <div id="spots"></div>
+          </div>
+          <section id="open-leaf" aria-live="polite" aria-labelledby="entry-name">
+            <div id="specimen" role="img"></div>
+            <span id="entry-status"></span>
+            <h3 id="entry-name"></h3>
+            <p id="entry-note"></p>
+            <small id="entry-where"></small>
+          </section>
+        </div>
+        <p id="book-ribbon" hidden><i data-i="feather"></i> 기념사진에 네 동물의 흔적 띠를 넣을 수 있어요.</p>
+      </dialog>
+      <dialog id="album" class="panel" aria-labelledby="album-title">
+        <header>
+          <h2 id="album-title">반구대 암각화 은화</h2>
+          <b id="album-count"></b>
+          <button id="close-album" class="round" aria-label="은화 수첩 닫기"><i data-i="x"></i></button>
+        </header>
+        <p id="silver-prompt">은화를 골라 길을 찾으세요. 모두 모으면 삼호 강변으로 이동해요.</p>
+        <div id="motifs"></div>
+        <footer>
+          <button id="main-route" class="secondary">
+            <i data-i="route"></i>
+            산책 목표로
+          </button>
+          <button id="memory-open" class="primary" hidden>
+            <i data-i="book"></i>
+            보존 이야기
+          </button>
+          <button id="next-silver" class="primary">
+            <i data-i="direction"></i>
+            가까운 은화로
+          </button>
+        </footer>
+      </dialog>
+      <dialog id="lesson" class="panel" aria-labelledby="lesson-title">
+        <header>
+          <small>울주 대곡리 반구대 암각화</small>
+          <button id="close-lesson" class="round" aria-label="보존 이야기 닫기"><i data-i="x"></i></button>
+        </header>
+        <h2 id="lesson-title">바위에 새긴 이야기를 지키려면</h2>
+        <div id="impressions" aria-hidden="true"></div>
+        <p>
+          비바람을 맞고 물에 잠겼다 마르는 일이 거듭되면 바위가 풍화돼 새긴 선이 얕아지거나 표면이 떨어져 나갈
+          수 있어요.
+        </p>
+        <p>
+          실제 유적은 울주군 반구천에 있어요. 연구자들은 3D 스캔으로 새김의 깊이와 폭, 바위의 균열을 비교해
+          변화를 살핍니다.
+        </p>
+        <small>삼호 강변의 장면은 오랜 풍화를 짧게 표현한 가상 연출이에요.</small>
+        <footer>
+          <button id="revisit" class="secondary">
+            <i data-i="play"></i>
+            다시 보기
+          </button>
+          <button id="continue-walk" class="primary">
+            산책 계속하기
+            <i data-i="arrow"></i>
+          </button>
+        </footer>
+      </dialog>
+      <dialog class="panel" id="cipher" aria-labelledby="cipher-title">
+        <header>
+          <h2 id="cipher-title">
+            <i data-i="waves"></i>
+            강의 암호
+          </h2>
+          <button id="close-cipher" class="round" aria-label="암호 닫기"><i data-i="x"></i></button>
+        </header>
+        <p>맑은 날, 강물에 비친 하늘빛은 어떤 색일까요?</p>
+        <div id="letters" aria-live="polite"></div>
+        <div id="code-keys"></div>
+        <p id="riddle-hint" role="status">영어 네 글자를 차례로 눌러보세요.</p>
+      </dialog>
+      <dialog id="place-card" class="panel" aria-labelledby="place-name">
+        <header>
+          <div>
+            <small id="place-area"></small>
+            <h2 id="place-name"></h2>
+          </div>
+          <button id="close-place" class="round" aria-label="안내판 닫기"><i data-i="x"></i></button>
+        </header>
+        <div class="place-plate">
+          <canvas width="1200" height="560" id="place-picture" aria-hidden="true"></canvas>
+          <span id="hall-address" hidden>울산 중구 태화로 300</span>
+        </div>
+        <article>
+          <h3 id="place-feature"></h3>
+          <p id="place-story"></p>
+          <p id="place-detail"></p>
+          <div id="hall-more" hidden>
+            <p>2014년에 다시 지은 태화루는 정면 일곱 칸, 옆면 네 칸입니다. 팔각 돌기둥 위로 붉은 기둥과 팔작지붕이 보입니다.</p>
+            <nav aria-label="태화루 자료 원문">
+              <a href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=686d16cd-bfca-4abc-8b4b-6e3db9e1ee03" target="_blank" rel="noopener noreferrer">한국관광공사 ↗</a>
+              <a href="https://db.history.go.kr/id/kr_003r_0180_0020_0010" target="_blank" rel="noopener noreferrer">『고려사』 ↗</a>
+              <a href="https://www.grandculture.net/ulsan/toc/GC80010125" target="_blank" rel="noopener noreferrer">울산역사문화대전 ↗</a>
+            </nav>
+          </div>
+        </article>
+        <button id="face-hall" class="primary" hidden>
+          <i data-i="binoculars"></i>
+          태화루 바라보기
+        </button>
+        <button id="ascend" class="primary" hidden>
+          <i data-i="focus"></i>
+          전망대에서 둘러보기
+        </button>
+      </dialog>
+      <dialog id="help" class="panel">
+        <header>
+          <h2>이용 방법</h2>
+          <button id="close-help" class="round" aria-label="안내 닫기"><i data-i="x"></i></button>
+        </header>
+        <ol>
+          <li>
+            <i data-i="paint"></i>
+            <div>
+              <b>나만의 꽃 색칠하기</b>
+              <p>
+                꽃잎이나 꽃술을 누르면 한 면에 색이 채워져요. 그라데이션은 첫 색과 끝 색을 차례로 고르세요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="walk"></i>
+            <div>
+              <b>걷기와 둘러보기</b>
+              <p>
+                WASD·방향키 또는 왼쪽 패드로 걷고, 화면을 밀어 둘러보세요. 휠이나 두 손가락으로 3배까지
+                확대하고 배율을 누르면 돌아와요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="binoculars"></i>
+            <div>
+              <b>관찰 수첩</b>
+              <p>
+                동물은 2배 이상 확대해 2초간 관찰하세요. 왼쪽 수첩이나 N 키로 일곱 가지 단서와 기록을 볼 수
+                있어요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="map"></i>
+            <div>
+              <b>명소 네 곳에서 금화 모으기</b>
+              <p>
+                오른쪽 아래 지도나 M 키로 지도를 여세요. 조작 연습 후 금빛 점선을 따라가 금화 가까이
+                걸어가세요. 순서는 자유예요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="waves"></i>
+            <div>
+              <b>암각화 은화와 삼호 강변</b>
+              <p>
+                왼쪽 위 은화 수첩에서 그림을 고르면 파란 길이 보여요. 여덟 개를 다 모으면 삼호 강변으로 이동해
+                특별한 장면이 시작돼요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="book"></i>
+            <div>
+              <b>관람시설 둘러보기</b>
+              <p>
+                지도에서 목적지를 선택하세요. 안내판을 누르거나 E 키로 읽을 수 있어요. 전망대 옥상에는 강물에
+                얽힌 비밀도 있어요.
+              </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="camera"></i>
+            <div>
+              <b>내 꽃 찾고 촬영하기</b>
+              <p>
+                금화 네 개를 모으면 내 꽃이 피어요. 분홍 점선을 따라가 꽃을 누르세요. 배경 버튼이나 숫자
+                1·2·3으로 화풍을 바꾸고 JPG로 저장하세요.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <small>
+          스피커를 눌러 음량을 조절하세요. 처음에는 소리가 꺼져 있어요. 내 꽃과 산책 기록은 이 브라우저에만
+          저장돼요. 사이트 데이터를 지우면 함께 사라져요.
+        </small>
+      </dialog>
+      <dialog id="confirm" class="panel">
+        <h2 id="question"></h2>
+        <p id="explain"></p>
+        <div>
+          <button class="secondary" id="cancel">취소</button>
+          <button class="primary" id="yes">확인</button>
+        </div>
+      </dialog>
+      <div id="loading" class="overlay" role="status" hidden>
+        <img src="./bloom.svg" alt="" />
+        <b>정원으로 가는 중</b>
+      </div>
+      <div id="toast" role="status" hidden></div>
+    </main>
+    <aside id="rotate" aria-label="가로 화면 안내">
+      <i data-i="rotate"></i>
+      <strong>화면을 눕혀주세요</strong>
+      <p>가로 화면에서 산책을 이어갈 수 있어요.</p>
+    </aside>
+    <p id="boot-error" role="alert" hidden>체험을 불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.</p>
+    <noscript>정원을 이용하려면 브라우저에서 자바스크립트를 켜주세요.</noscript>
+    <script>
+      window.addEventListener(
+        'load',
+        () => {
+          const error = document.getElementById('boot-error')
+          if (error) error.hidden = false
+        },
+        { once: true },
+      )
+    </script>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

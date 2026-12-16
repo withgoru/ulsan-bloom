@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f6ef" />
+    <link rel="icon" href="data:," />
+    <title>같은 정원, 세 가지 화풍 · 태화강국가정원</title>
+    <link rel="stylesheet" href="./compare.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="brand">
+            <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
+              <g fill="#bf523b">
+                <ellipse cx="16" cy="7" rx="5" ry="7" />
+                <ellipse cx="16" cy="25" rx="5" ry="7" />
+                <ellipse cx="7" cy="16" rx="7" ry="5" />
+                <ellipse cx="25" cy="16" rx="7" ry="5" />
+              </g>
+              <circle cx="16" cy="16" r="5" fill="#f4c769" />
+            </svg>
+            태화강국가정원
+            <span>나의 꽃을 찾아서</span>
+          </div>
+          <h1>같은 정원, 세 가지 화풍</h1>
+        </div>
+        <p>
+          처음에는 강물의 반사와 대숲의 빛을 살린 <b>강변 필름</b>으로 시작합니다.
+          <br />
+          만회정의 처마와 기와는 <b>수묵 담채</b>에서 특히 잘 드러납니다.
+        </p>
+      </header>
+      <nav id="locations" aria-label="장소 선택"></nav>
+      <h2 class="sr" id="chosen" aria-live="polite"></h2>
+      <section class="row" id="gallery" aria-labelledby="chosen"></section>
+      <section class="detail">
+        <div class="controls">
+          <h2>겹쳐 보기</h2>
+          <div id="pairs" role="group" aria-label="비교할 두 화풍 선택"></div>
+        </div>
+        <div id="viewer">
+          <img id="after" alt="" />
+          <img id="before" alt="" />
+          <div class="caption" aria-hidden="true">
+            <span id="left"></span>
+            <span id="right"></span>
+          </div>
+          <div id="divider"><span>‹　›</span></div>
+          <input id="split" type="range" value="50" min="0" max="100" aria-label="왼쪽 화풍의 비율" />
+        </div>
+        <p id="hint">가운데 선을 움직이거나, 키보드 좌우 방향키로 두 화면을 비교하세요.</p>
+      </section>
+      <footer>
+        <p>
+          각 장면은 같은 지점과 시선, 같은 시각의 물결로 3D 정원에서 촬영했습니다. 꽃송이는 세 화풍 모두 같은
+          원본입니다.
+        </p>
+        <a href="../">산책·촬영 검증 기록 ↗</a>
+      </footer>
+    </main>
+    <dialog id="large">
+      <button type="button" aria-label="확대 화면 닫기">×</button>
+      <img alt="" />
+    </dialog>
+    <script src="./compare.js"></script>
+  </body>
+</html>
