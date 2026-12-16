@@ -1,7 +1,7 @@
 # 진행 기록 — 태화강국가정원 꽃 찾기 체험
 
 - 최초 작성: 2026-12-15 (Asia/Seoul)
-- 현재 단계 — **명세 1.11의 히든 젬 네 가지와 식생·백로상, 태화루와 북쪽 난간 안내판을 구현하고 로컬 브라우저에서 검증했다. 실기기와 현장 확인 범위는 7절에 남겼다.**
+- 현재 단계 — **명세 1.11의 체험을 GitHub Pages에 공개했다. `main`에 병합하거나 직접 푸시하면 GitHub Actions에서 시험과 빌드를 거쳐 배포한다.** 실기기와 현장 확인 범위는 [7절](#7-남은-검증과-첫-행동)에 남겼다.
 - 제품 기준: [SPEC.md](SPEC.md)
 - 작업 지침: [AGENTS.md](AGENTS.md)
 - 저장소와 브랜치 — withgoru/ulsan-bloom · main
@@ -48,7 +48,7 @@
 - [x] 북쪽 난간의 태화루 안내판을 마우스·터치·E 키로 열었다. 한국관광공사와 『고려사』, 『울산역사문화대전』의 원문을 대조했다.
 - [ ] 울산시 관람시설 네 페이지의 본문 전체와 페이지 내 첨부 지도는 HTTP 503으로 직접 대조하지 못했다.
 - [ ] 모바일 실기기, Safari, 실제 단말 GPU 성능과 스피커로 듣는 음량은 미검증이다.
-- [ ] GitHub Pages 실제 게시와 운영 주소 확인은 수행하지 않았다.
+- [x] [자동 배포](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) 후 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)의 파일 22개와 로컬 빌드를 대조했다.
 
 ## 3. 확정된 제품 결정
 
@@ -136,6 +136,7 @@
 | 후속 4 | 도안 10종, 단색과 그라데이션, 자유 그림 제외와 예전 진도 복원 | DONE | [색칠과 교체](docs/evidence/index.html#flowers) · [편집 시험](tests/studio.spec.ts) · [도안 검증](tests/templates.test.ts) |
 | 후속 5 | 물가 관찰 수첩, 은하수 다리, 만회정과 대숲의 숨은 경험, 식생과 백로상 | DONE | [구현과 검증](docs/HIDDEN_GEMS.md) · [브라우저 시험](tests/field.spec.ts) · [식생·백로상 비교](docs/evidence/index.html#landscape) |
 | 후속 6 | 십리대밭교에서 바라보는 태화루와 북쪽 난간 안내판 | DONE | [누각](src/scene/taehwaru.ts) · [난간](src/scene/signs.ts) · [근거](docs/LANDMARKS.md#북쪽-난간의-안내판과-출처) · [실제 화면](docs/evidence/index.html#hall-sign) · [16초 영상](docs/evidence/hall.mp4) |
+| 배포 | main 병합, GitHub Actions 빌드와 Pages 게시 | DONE | [배포 워크플로](.github/workflows/pages.yml) · [최초 배포 기록](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) · [공개 주소](https://withgoru.github.io/ulsan-bloom/) |
 
 상태는 `TODO`, `DOING`, `BLOCKED`, `DONE` 중 하나로 기록한다. `DONE`에는 변경 파일과 검증 결과 또는 증거가 필요하다.
 
@@ -151,7 +152,7 @@
 | A06 | 발견 전부터 원형 미니맵과 전체 지도에 두 위치 표시 | 통과 | [출발지](docs/evidence/03-walk.jpg), [전체 지도](docs/evidence/04-map.jpg), [터치 지도](docs/evidence/11-touch-map.jpg). |
 | A07 | 3D·지도·JPG 좌표 일치, 지도 종료 후 FPV 유지 | 통과 | 실개천 다리에서 남쪽 대숲 분기점, 서쪽 식재 지점 순으로 걸었다. 지도 닫기 전후 시점 일치. 카메라 X 262.59, Z 125.22 부근에서 [꽃](docs/evidence/06-flower.jpg) 좌표 X 260.0, Z 124.2를 출력했다. |
 | A08 | 실제 장면·원본·꽃 좌표가 담긴 JPG | 통과 | [PC 미리보기](docs/evidence/07-preview.jpg) · [PC JPG](docs/evidence/taehwa-bloom.jpg) · [터치 발견](docs/evidence/13-touch-found.jpg) · [회전 후 미리보기](docs/evidence/14-touch-preview.jpg) · [터치 JPG](docs/evidence/taehwa-touch.jpg). 추가로 [강변 필름](docs/evidence/taehwa-film.jpg), [수묵 담채](docs/evidence/taehwa-ink.jpg), [두 산책의 사진](docs/evidence/index.html#walks)과 [다른 두 브라우저의 사진](docs/evidence/index.html#browsers)을 열었다. |
-| A09 | 정적 빌드와 하위 경로 | 통과 · 로컬 | [시험 설정](playwright.config.ts)에서 dist를 /ulsan-bloom/으로 서빙했다. 정상 흐름 중 이 경로 밖의 HTTP 요청, HTTP 오류, 처리되지 않은 브라우저 오류가 없었다. 공개 배포는 미실행이다. |
+| A09 | 정적 빌드와 하위 경로 | 통과 · 로컬 및 GitHub Pages | [로컬 시험](playwright.config.ts)과 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)에서 `/ulsan-bloom/`을 확인했다. HTML, 스크립트, 스타일, 폰트, 이미지, 라이선스 22개가 모두 HTTP 200으로 내려왔고 로컬 `dist/`와 바이트 단위로 일치했다. |
 | A10 | 환경·실행 결과·증거·제한 기록 | 통과 | [README](README.md), 아래 M5 로그, [검증 화면](docs/evidence/). |
 | A11 | 시설 4곳의 위치·외형 대조, 안내판과 산책 | 통과 · 대체 자료로 대조 | [출처별 확인 범위](docs/LANDMARKS.md) · [안내판과 경로](docs/evidence/index.html#landmarks). 출발점부터 걸어서 네 표지판을 읽고 마루에 올라갔다. 옥상에서 내려와 위치와 시선이 같은지 확인했다. |
 | A12 | 최초 접근 반응과 대나무 보강 | 통과 | [빛과 별](docs/evidence/15-arrival.jpg) · [도착 후 새로고침](docs/evidence/06-flower.jpg) · [12개 지점의 시야](docs/evidence/sites.jpg). 생성된 대나무는 1,463대에서 2,552대로 늘었다. |
@@ -184,7 +185,6 @@
 1. **스마트폰 실기기 미검증.** 현재 환경에는 iOS·Android 단말이 없다. 실제 모바일 Safari와 Android Chrome에서 가로로 열고, 색칠 중 회전 → 패드와 시선 동시 입력 → 지도 확대와 복귀 → 다리 북쪽 안내판 읽기와 회전 → 촬영 및 파일 앱에서 JPEG 열기를 우선 확인한다. 카메라를 두 손가락으로 확대해 동물 기록을 남기고, 대숲에서 하늘을 올려다보며 꽃빛과 수첩을 확인한다. 화면 안전 영역과 메모리 부담, GPU 성능을 측정한다. 스피커와 이어폰에서 작은 음량의 배경음과 효과음이 어떻게 들리는지도 확인한다.
 2. **공식 공간 경계 미검증.** 시청 페이지 HTTP 503과 해당 구역 GIS 파일 미확보로 측량 수준의 일치는 검증하지 못했다. 공식 자료를 확보하면 서쪽 교량, 실개천과 본류 사이 숲, 동쪽 아치교를 먼저 대조한다. 기존 지점의 좌표가 바뀌면 지도 버전을 올리고 복구 시험을 다시 실행한다.
 3. **울산시 네 관람시설 원문 페이지의 사진·지도는 미검증.** 접근할 수 있게 되면 네 시설의 현장 사진과 지도 위치를 [대조 자료](docs/LANDMARKS.md)와 비교한다. 특히 전망대 주변 동선과 만회정 앞 안내판 위치는 가상정원용으로 구성했다.
-4. **공개 배포 점검.** [자동 배포 절차](README.md#github-pages-자동-배포)에 따라 실행 기록에서 `main` 커밋과 게시 결과를 대조한다. 공개 주소에서 하위 경로와 실제 다운로드를 확인한다.
 
 ## 8. 작업 로그
 
@@ -252,7 +252,7 @@
 - [x] A01~A33의 실제 결과, 검증 환경, 미검증 범위와 다음 확인 방법을 기록했다.
 - [x] [가상정원 좌표와 십리대숲 위치 기준](docs/GEOGRAPHY.md)을 설명했다.
 - [x] [PC](docs/evidence/taehwa-bloom.jpg)와 [터치 에뮬레이션](docs/evidence/taehwa-touch.jpg)에서 다운로드한 JPG를 직접 열어 확인했다.
-- [x] 공개 미배포와 스마트폰 실기기 미검증을 명시했다.
+- [x] [공개 배포 절차](README.md#github-pages-자동-배포)와 스마트폰 실기기 미검증 범위를 명시했다.
 
 ## 10. 후속 요청 — 관람시설과 산책 경관
 
@@ -564,3 +564,14 @@
 - `work`의 구현 커밋 네 개를 `main`에 병합했다. 병합 커밋 `4bfd113`의 파일이 `work`의 마지막 커밋 `65f46a2`와 일치하는지 확인했다.
 - [README](README.md)에 가로 화면에서 시작하는 법, 필수 퀘스트와 선택 활동, 태화루 안내판의 위치와 실제 조작 화면, 사진 저장 예시를 정리했다. Chromium에서 개발 서버의 게임과 두 검증 페이지를 열고 도안을 채워 퀘스트 시작 버튼이 활성화되는지 확인했다.
 - GitHub Pages의 게시 소스가 GitHub Actions로 변경된 것을 확인했다. `main` 갱신 시 단위 시험과 타입 검사, 정적 빌드를 거쳐 `dist/`만 게시하도록 구성했다. 로컬에서 단위 시험 27개와 빌드, actionlint 1.7.12 검사를 통과했다.
+
+### 2026-12-16 15:47 KST — GitHub Pages 첫 자동 배포
+
+- [병합 커밋](https://github.com/withgoru/ulsan-bloom/commit/4bfd1134948a7744e16e56a8152aa336488963a1)과 안내서, 워크플로를 `main`에 푸시했다. 원격 `main`에 `65f46a2`가 포함되고 `work`에 추가 커밋이 없는 것을 확인한 뒤 원격과 로컬의 `work`를 삭제했다.
+- `bd66bae`의 [빌드](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823/job/153219190373)에서 Node.js 24.22.3, npm 11.19.1로 단위 시험 27개를 통과해 산출물을 만들었다. [배포 작업](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823/job/153219329798)이 성공했다. 공개 주소에서 받은 파일 22개, 총 3,514,639바이트를 대조했다.
+
+### 2026-12-16 15:52 KST — 공개 주소의 브라우저 검증
+
+- Chromium 156과 SwiftShader에서 Playwright의 기본 주소를 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)로 바꾸고 로컬 서버 없이 두 시험을 실행했다. 첫 접속에서 클라우드 프록시의 인증서를 인식하지 못해 시험 전용 브라우저 프로필에 환경의 인증기관을 등록한 뒤 재실행했다. 두 시험 모두 통과했다.
+- [PC 순회 시험](tests/garden.spec.ts)에서 1280×720으로 코스모스를 색칠하고 금화 네 개를 모았다. 첫 금화 후 새로고침과 복원, 북쪽 난간의 태화루 안내판과 3배 확대, 전망대의 별빛 고래를 확인했다. 무작위로 정해진 십리대밭교 앞까지 걸어가 촬영하고 [다운로드한 1600×1128 JPG](docs/evidence/pages-quest.jpg)를 열었다. 실제 산책 장면과 원본 꽃, 가상정원 좌표 X 336.0, Z 82.3이 보였다.
+- [터치 시험](tests/field.spec.ts)은 568×320에서 다리 위 저장 지점을 복원했다. 안내판을 읽던 중 세로·정사각형 화면으로 돌렸다가 가로로 돌아온 뒤 태화루를 바라보고 세 화풍으로 바꿨다. 실기기 확인은 [7절](#7-남은-검증과-첫-행동)에 남겼다.

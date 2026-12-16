@@ -14,9 +14,15 @@
 
 ## 실행
 
-바로 체험하려면 [GitHub Pages](https://withgoru.github.io/ulsan-bloom/)를 가로 화면에서 열고 아래 2단계부터 시작하세요.
+브라우저에서 [정원 열기](https://withgoru.github.io/ulsan-bloom/)를 누르세요. WebGL 2를 지원하는 브라우저와 가로 화면이 필요합니다.
 
-**Node.js 22.18 이상**, npm과 WebGL 2를 지원하는 브라우저가 필요합니다. 저장소를 이미 받았다면 프로젝트 루트에서 `npm ci`부터 실행하세요.
+1. **꽃 색칠하기**에서 도안을 고르고 꽃잎을 누릅니다. **빈 곳 채우기**를 사용하면 한 번에 완성할 수 있습니다.
+2. **퀘스트 시작**을 누릅니다. 걷기, 시선 돌리기, 지도 열기를 연습한 뒤 금빛 점선을 따라 금화 네 개를 모으세요.
+3. 분홍색 경로를 따라가 **내 꽃 발견**을 누릅니다. 사진 구도를 잡은 뒤 **촬영하기 → JPG 저장**을 선택하세요.
+
+### 내 컴퓨터에서 실행하기
+
+**Node.js 22.18 이상**과 npm이 필요합니다. 저장소를 이미 받았다면 프로젝트 루트에서 `npm ci`부터 실행하세요.
 
 ```sh
 git clone https://github.com/withgoru/ulsan-bloom.git
@@ -25,9 +31,7 @@ npm ci
 npm run dev
 ```
 
-1. <http://localhost:5173/>를 가로 창에서 엽니다. Vite가 다른 포트를 표시하면 터미널에 나온 주소를 사용하세요.
-2. **꽃 색칠하기**에서 도안을 고르고 꽃잎을 누릅니다. **빈 곳 채우기**를 사용하면 한 번에 완성할 수 있습니다.
-3. **퀘스트 시작**을 누릅니다. 걷기, 시선 돌리기, 지도 열기를 연습한 뒤 금빛 점선을 따라 금화 네 개를 모으세요. 경로가 분홍색으로 바뀌면 내 꽃을 찾아 **촬영하기 → JPG 저장**을 누릅니다.
+<http://localhost:5173/>를 가로 창에서 엽니다. Vite가 다른 포트를 표시하면 터미널에 나온 주소를 사용하세요.
 
 같은 네트워크의 휴대폰으로 접속하려면 신뢰할 수 있는 네트워크에서 `npm run dev -- --host 0.0.0.0`을 실행하고 터미널의 **Network** 주소를 여세요. 정원이 열리지 않으면 브라우저의 그래픽 가속과 WebGL 2 지원 여부를 확인하세요.
 
@@ -182,10 +186,11 @@ npm run preview -- --base /ulsan-bloom/
 
 ## 검증 결과
 
-2026년 12월 16일 기준 [구현 버전 65f46a2](https://github.com/withgoru/ulsan-bloom/commit/65f46a24170072c190ba26ffb105935eb1e9eb37)의 검증 기록입니다. Debian 13, Node.js 24.22.3, npm 11.19.1을 사용했습니다.
+2026년 12월 16일에 [구현 버전 65f46a2](https://github.com/withgoru/ulsan-bloom/commit/65f46a24170072c190ba26ffb105935eb1e9eb37)를 로컬에서 검증하고 [첫 자동 배포](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) 후 공개 주소에서 두 가지 브라우저 시험을 실행했습니다. 로컬 환경은 Debian 13, Node.js 24.22.3, npm 11.19.1입니다.
 
 | 범위 | 결과 |
 | --- | --- |
+| GitHub Pages | 공개 파일 22개가 로컬 빌드와 일치했습니다. PC에서 금화 네 개를 모으고 [십리대밭교 앞에서 JPG를 저장](docs/evidence/pages-quest.jpg)했습니다. 터치 에뮬레이션에서는 태화루 안내판과 화면 회전, 세 화풍을 확인했습니다. |
 | 단위 시험과 정적 빌드 | 27개 통과. 별도 폴더에서 의존성을 다시 설치해 빌드한 파일 22개가 기존 결과와 일치했습니다. |
 | Chromium 156 · WebGL 2 · SwiftShader | 하위 경로에서 Playwright 통합 시험 27개 통과. 세로 안내와 배경 수정 후 회전·터치·안내판 관련 6개를 다시 실행해 모두 통과했습니다. |
 | Linux용 Playwright Firefox·WebKit | 저장 위치를 준비해 안내판과 수첩, 사진 저장을 확인했습니다. [브라우저별 화면과 JPG](docs/evidence/index.html#browsers)를 남겼습니다. |
