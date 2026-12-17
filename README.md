@@ -1,6 +1,6 @@
 # 나의 꽃을 찾아서
 
-[**정원에서 플레이하기**](https://withgoru.github.io/ulsan-bloom/) · [배포 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)
+[**정원에서 플레이하기**](https://withgoru.github.io/ulsan-bloom/) · [2028 울산국제정원박람회 홍보 협력 제안서](https://withgoru.github.io/ulsan-bloom/proposal/) · [배포 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)
 
 **내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
@@ -192,6 +192,13 @@ npm run preview -- --base /ulsan-bloom/
 ```
 
 기본 포트에서 <http://localhost:4173/ulsan-bloom/>을 열면 저장소 하위 경로 조건으로 확인할 수 있습니다. Vite가 다른 포트를 출력하면 해당 포트를 사용하세요. `file://`로 열면 브라우저가 모듈을 차단할 수 있습니다.
+
+### 박람회 홍보 협력 제안서
+
+[웹 제안서](https://withgoru.github.io/ulsan-bloom/proposal/)에서 게임 화면을 확대하고 현장 사진 인증 제안과 삼산·여천매립장 개발 구상을 읽을 수 있습니다. **게임 열기**를 누르면 공개 정원이 새 탭에서 열립니다.
+
+- HTML 원본은 `proposal/index.html`입니다. 위 미리보기에서는 <http://localhost:4173/ulsan-bloom/proposal/>을 엽니다. 게임의 오프라인 저장 목록에서 이 문서를 제외했습니다.
+- 제출용 PDF는 `.hidden/ulsan-garden-proposal.pdf`에 보관합니다. GitHub Pages 배포에는 포함되지 않습니다. 공개 저장소에서는 누구나 이 파일을 읽을 수 있습니다.
 
 ### 홈 화면 앱과 오프라인 실행
 

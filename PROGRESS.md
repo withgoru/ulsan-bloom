@@ -1,7 +1,7 @@
 # 진행 기록 — 태화강국가정원 꽃 찾기 체험
 
 - 최초 작성: 2026-12-15 (Asia/Seoul)
-- 현재 단계 — **모바일 가로 배치와 홈 화면 앱(명세 1.12)을 구현하고 브라우저에서 검증했다.** [모바일 비교와 앱 창](docs/evidence/index.html#mobile)에서 결과를 확인할 수 있다. 실기기와 현장 확인 범위는 [7절](#7-남은-검증과-첫-행동)에 남겼다.
+- 현재 단계 — **박람회 홍보 협력 제안서(명세 1.13)를 별도 웹 페이지로 추가하고 정적 빌드에서 검증했다.** [웹 제안서](https://withgoru.github.io/ulsan-bloom/proposal/) · [모바일 비교와 앱 창](docs/evidence/index.html#mobile) · [실기기와 현장 확인 범위](#7-남은-검증과-첫-행동)
 - 제품 기준: [SPEC.md](SPEC.md)
 - 작업 지침: [AGENTS.md](AGENTS.md)
 - 저장소와 브랜치 — withgoru/ulsan-bloom · main
@@ -181,6 +181,7 @@
 | A32 | 태화루와 동쪽 강 굽이 | 통과 | [실제 보행 1배](docs/evidence/hall-walk.jpg) · [3배](docs/evidence/hall-zoom.jpg) · [지도](docs/evidence/hall-map.jpg) · [시야 비교와 영상](docs/evidence/index.html#hall) · [각도 및 보행 경계 시험](tests/world.test.ts). 실측 거리는 미검증이다. |
 | A33 | 북쪽 난간 안내판과 출처 | 통과 | [마우스와 E 키](tests/garden.spec.ts) · [터치와 가로 복귀](tests/field.spec.ts) · [안내판과 자료 세 곳](docs/evidence/index.html#hall-sign) · [Firefox](docs/evidence/firefox-hall-card.jpg) · [WebKit](docs/evidence/webkit-hall-card.jpg). 시선 맞추기 전후에 위치·배율·금화와 수첩을 유지했다. |
 | A34 | 공간 절약과 홈 화면 앱 | 통과 · 실기기 미검증 | [844×280 전후](docs/evidence/index.html#mobile) · [잘림 영역과 입력](tests/studio.spec.ts) · [안내와 앱 창, 오프라인](tests/install.spec.ts). Linux Chromium에서 독립 창 실행과 안내 숨김을 확인했다. |
+| A35 | 웹 제안서와 제출용 PDF | 정적 빌드 통과 | [별도 페이지와 게임 캐시 검사](tests/proposal.spec.ts). 제안서의 사진 19장과 인쇄 8쪽을 확인했다. PDF는 저장소에만 보관한다. |
 
 통과 범위는 기록한 브라우저와 시험 조건에 한정한다. Chromium 156은 WebGL 2와 SwiftShader로 전체 여정을 진행했고, Linux용 Firefox 162와 WebKit 27.2는 저장·복원, 동작 줄이기에서 태화루의 안내판과 확대·지도, 관찰 수첩 일곱 장면과 흔적 띠 사진, 삼호지구의 일부 장면 및 JPG 촬영을 확인했다. 아래 미검증 항목은 별도로 남긴다.
 
@@ -623,3 +624,10 @@
 
 - `codex/mobile-landscape-pwa` 브랜치에 모바일 화면과 홈 화면 앱, 테스트와 검증 자료를 모았다. 별도 제작한 시네마틱 영상은 게임 빌드와 저장소에서 제외했다.
 - `main` 병합 시 [Pages 워크플로](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)가 실행된다. 배포 확인 기준은 공개 파일과 검증한 빌드의 일치, 공개 주소에서의 설치 안내, 색칠과 오프라인 재실행이다.
+
+### 2026-12-17 11:56 KST — 박람회 홍보 협력 제안서
+
+- `proposal/index.html`을 게임과 별도의 Vite 진입점으로 등록했다. 개발 서버와 정적 미리보기에서 `/ulsan-bloom/proposal/`로 바로 열리며, 게임의 주소와 조작 화면은 유지한다. 제출용 8쪽 PDF는 `.hidden/ulsan-garden-proposal.pdf`에 보관한다. 공개 저장소의 파일이므로 접근 제한은 없다.
+- 제안서의 사진과 글꼴은 HTML에 포함했다. 서비스 워커의 사전 저장 목록에서 `proposal/`을 제외해 게임을 열 때 문서를 받지 않는다. 변경 전 빌드 파일 28개의 SHA-256이 모두 그대로였고, 배포 폴더에는 HTML 한 개만 추가됐다. 미리보기에서 PDF 경로는 HTTP 404였다.
+- Debian 13, Node.js 24.22.3에서 `npm test` 27개와 `npm run build`가 통과했다. Linux Chromium 156에서 `npm run test:e2e -- tests/proposal.spec.ts tests/install.spec.ts tests/studio.spec.ts` 11개가 통과했다. 오프라인 정원 진입과 수첩, 지도, 색칠도 확인했다.
+- Chromium 156과 WebKit 27.2에서 너비 320~1920px의 화면 11종으로 목차와 사진 19장의 확대·전환을 검사했다. Chromium에서 인쇄한 8쪽의 본문과 링크, 96dpi 렌더링을 보관용 PDF와 대조했다. 실제 휴대폰에서의 표시는 미검증이다.
