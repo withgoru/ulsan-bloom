@@ -453,6 +453,28 @@
   }
 }
 
+/* Keep the recovered model visible beside its story on small tablets. */
+@media (orientation: landscape) and (max-aspect-ratio: 1.34) {
+  #mem-article.object-story {
+    width: min(42vw, 460px);
+    margin: auto var(--right) auto auto;
+  }
+}
+@media (orientation: landscape) and (max-width: 490px) {
+  #mem-article.object-story {
+    width: 45vw;
+    padding: 9px;
+    margin: auto var(--right) auto auto;
+  }
+  #mem-article.object-story #mem-badge { display: none; }
+  #mem-article.object-story :is(#mem-open-yard,#mem-open-venue,#mem-next) {
+    padding: 0 3px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  #mem-article.object-story #mem-headline { font-size: 16px; }
+}
+
 /* A quiet, full-height view of the same prop used in the performance. */
 #app[data-feature='mask'] #utilities {
   display: none;
@@ -616,6 +638,7 @@
   flex-direction: column;
   gap: 0;
 }
+#mem-open-yard,
 #mem-open-venue {
   height: clamp(36px, 5.8vmin, 50px);
   font-size: clamp(13px, 1.99vmin, 18px);

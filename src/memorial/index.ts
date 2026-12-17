@@ -43,6 +43,7 @@ type Host = {
   back: () => void
   zoomed: () => void
 }
+const yard = $<HTMLDialogElement>('mem-yard')
 const venue = $<HTMLDialogElement>('mem-venue')
 const study = $<HTMLDialogElement>('mem-mask')
 const atlas = $<HTMLDialogElement>('mem-atlas')
@@ -50,7 +51,7 @@ const article = $<HTMLDialogElement>('mem-article')
 const portrait = $<HTMLImageElement>('portrait')
 const mini = $<HTMLCanvasElement>('mini')
 const duration = (id: Feature) =>
-  id === 'dance' ? danceSeconds : id === 'finish' ? 6.8 : id === 'base' ? 4.8 : 2.95
+  id === 'dance' ? danceSeconds : id === 'finish' ? 6.8 : id === 'base' ? 4.8 : id === 'ship' ? 5.2 : 2.95
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 
 export class MemorialWalk {
@@ -116,6 +117,19 @@ export class MemorialWalk {
     button('mem-skip').onclick = () => this.skip()
     article.onclose = () => this.end()
     atlas.onclose = () => host.run()
+    button('mem-open-yard').onclick = () => {
+      if (this.shot?.id !== 'ship' || !article.open) return
+      $('app').dataset.feature = 'yard'
+      yard.showModal()
+      this.world.yard.mount(yard)
+    }
+    button('yard-close').onclick = () => yard.close()
+    yard.onclose = () => {
+      this.world.yard.unmount()
+      $('app').dataset.feature = 'ship'
+      this.paint(performance.now(), false)
+      button('mem-open-yard').focus()
+    }
     button('mem-open-venue').onclick = () => {
       if (this.shot?.id !== 'munsu' || !article.open) return
       $('app').dataset.feature = 'venue'
@@ -157,6 +171,7 @@ export class MemorialWalk {
   }
   resize() {
     this.invalidate()
+    if (yard.open) return this.world.yard.draw()
     if (venue.open) return this.world.venue.draw()
     if (study.open) this.world.study.draw()
     if (atlas.open) this.map.paint(this.path)
@@ -243,7 +258,13 @@ export class MemorialWalk {
     $('mem-film').hidden = false
     $('toast').hidden = true
     $('mem-kicker').textContent =
-      id === 'dance' ? '바다의 섬 · 오방색' : id === 'finish' ? '메모리얼가든 · 금화 9개' : themes[id]
+      id === 'dance'
+        ? '바다의 섬 · 오방색'
+        : id === 'finish'
+          ? '메모리얼가든 · 금화 9개'
+          : id === 'ship'
+            ? themes[id] + ' · 조선'
+            : themes[id]
     $('mem-title').textContent =
       id === 'dance'
         ? '달빛 아래 처용무'
@@ -251,7 +272,9 @@ export class MemorialWalk {
           ? '우리가 피운 정원'
           : id === 'base'
             ? '삼산·여천의 새봄'
-            : names[id]
+            : id === 'ship'
+              ? '말뫼의 눈물'
+              : names[id]
     $('mem-caption').textContent = ''
     $('mem-time').style.transform = 'scaleX(0)'
     this.pauseButton()
@@ -317,6 +340,8 @@ export class MemorialWalk {
       !this.playingAgain && !finish && !dance && restored(r) ? '완성된 정원 보기' : '산책 계속하기',
       icon('arrow'),
     )
+    article.classList.toggle('object-story', id !== 'base' && !dance && !finish)
+    button('mem-open-yard').hidden = id !== 'ship'
     button('mem-open-venue').hidden = id !== 'munsu'
     article.showModal()
     article.querySelector('.mem-prose')!.scrollTop = 0
@@ -352,20 +377,25 @@ export class MemorialWalk {
     shot.t = this.age / duration(id)
     if (shot.t >= 1) return this.skip()
     $('mem-time').style.transform = 'scaleX(' + shot.t + ')'
-    $('mem-caption').textContent =
-      id === 'dance'
-        ? this.age < 3.94
-          ? '다섯 빛깔이 섬으로 모여요'
-          : this.age < 13
-            ? ''
-            : '한데 어울려 평안을 기원해요'
-        : id === 'base'
-          ? '물길을 따라 산책로와 물빛극장이 열려요'
-          : id === 'finish'
-            ? shot.t < 0.55
-              ? '울산의 아홉 이야기가 모였어요'
-              : '처음 색칠한 꽃을 기억하나요?'
-            : ''
+    const caption =
+      id === 'ship'
+        ? shot.t < 0.51
+          ? '2002년, 스웨덴 말뫼에서 울산으로'
+          : '땅 위에서 배를 짓는 시대를 열었어요'
+        : id === 'dance'
+          ? this.age < 3.94
+            ? '다섯 빛깔이 섬으로 모여요'
+            : this.age < 13
+              ? ''
+              : '한데 어울려 평안을 기원해요'
+          : id === 'base'
+            ? '물길을 따라 산책로와 물빛극장이 열려요'
+            : id === 'finish'
+              ? shot.t < 0.55
+                ? '울산의 아홉 이야기가 모였어요'
+                : '처음 색칠한 꽃을 기억하나요?'
+              : ''
+    if ($('mem-caption').textContent !== caption) $('mem-caption').textContent = caption
     if (id === 'dance' && !this.paused) this.host.sound.accompany(Math.floor(this.age / step), playBeat)
     this.paint(now, this.slowFrames >= 2 && !this.paused)
   }
@@ -419,6 +449,7 @@ export class MemorialWalk {
     button('mission').setAttribute('aria-controls', 'journal')
     for (const id of ['mem-aim', 'mem-back', 'mem-hide', 'mem-next', 'mem-dismiss', 'mem-pause', 'mem-skip'])
       button(id).onclick = null
+    button('mem-open-yard').onclick = button('yard-close').onclick = yard.onclose = null
     button('mem-open-venue').onclick = button('mem-close-venue').onclick = venue.onclose = null
     button('mem-close-mask').onclick = null
     study.onclose = article.onclose = atlas.onclose = atlas.onkeydown = null

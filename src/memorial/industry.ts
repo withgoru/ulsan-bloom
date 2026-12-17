@@ -1,6 +1,7 @@
 import { color, tau, v } from '../scene/mesh.ts'
 import { Structure } from '../scene/structure.ts'
-import { cable, drum, rail } from './craft.ts'
+import { drum, rail } from './craft.ts'
+import { fittings, handrail, pipe, sides, tubing } from './steel.ts'
 import { plaque } from './site.ts'
 
 const chalk = '#f9f6df',
@@ -12,15 +13,56 @@ export function amphitheatre(b: Structure) {
   drum(b, 0, 0.04, 0, 6.64, 0.21, '#cabeb0', 68)
   drum(b, 0, 0.25, 0, 5.6, 0.06, '#e7dfca', 66)
   drum(b, 0, 0.31, 0, 3.8, 0.03, '#4d979c', 66)
-  drum(b, 0, 0.34, 0, 3.6, 0.02, '#63bfc0', 66)
+  const trim = new Structure()
+  drum(b, 0, 0.33, 0, 3.831, 0.058, '#93a9a1', 72)
+  const rim = [
+    [3.807, 0.386],
+    [3.807, 0.483],
+    [3.573, 0.483],
+    [3.573, 0.387],
+  ]
+  b.rings(3, 72, (j, a) => {
+    const [r, y] = rim[j]
+    return [v(r * Math.sin(a), y, r * Math.cos(a)), color('#f1ecda', j === 1 || j === 2 ? 1 : 0.672)]
+  })
+  // Broad concentric ripples break up the colour of the shallow pool.
+  b.rings(24, 72, (j, a) => {
+    const radius = j * 0.15
+    const pulse = Math.cos(1.88 * j + 0.63 * Math.sin(a * 5))
+    const tone = 0.975 + pulse * 0.082 + 0.082 * Math.cos(a * 11 + j)
+    return [
+      v(radius * Math.sin(a), 0.443 + pulse * 0.009, radius * Math.cos(a)),
+      color(j < 6 ? '#7ad1cc' : j > 21 ? '#8abfc0' : '#398b99', tone),
+    ]
+  })
   for (let j = 0; j < 6; j++) {
     const r = 4.1 + j * 0.44,
       h = 0.44 + j * 0.25
     for (let i = 0; i < 62; i++) {
-      if (i % 16 === 15) continue
       const at = (n: number, rad: number, y: number) => {
         const a = (n / 62 - 0.5) * 3.41
         return v(rad * Math.sin(a), y, -rad * Math.cos(a))
+      }
+      if (i % 16 === 15) {
+        // Two lower risers through each break in the curved seating.
+        for (let q = 0; q < 2; q++) {
+          const d = r + q * 0.22
+          const high = h - 0.124 + q * 0.124
+          b.quad(at(i, d, 0.247), at(i + 1, d, 0.247), at(i + 1, d, high), at(i, d, high), color('#8c8378'))
+          b.quad(
+            at(i, d, high),
+            at(i + 1, d, high),
+            at(i + 1, d + 0.22, high),
+            at(i, d + 0.22, high),
+            color('#cbbda4'),
+          )
+        }
+        if (j < 5) {
+          const start = at(i, r, h + 0.571)
+          trim.pole(at(i, r, h - 0.082), start, 0.019, 0.019, steel, 5)
+          pipe(trim, 0.025, steel, start, at(i, r + 0.44, h + 0.821))
+        } else trim.pole(at(i, r, h - 0.08), at(i, r, h + 0.571), 0.019, 0.019, steel, 5)
+        continue
       }
       b.quad(
         at(i, r, 0.25),
@@ -38,8 +80,23 @@ export function amphitheatre(b: Structure) {
         at(i, r + 0.44, h),
         color(steel),
       )
-      if (i % 16 === 0)
-        b.quad(at(i, r, 0.25), at(i, r + 0.44, 0.25), at(i, r + 0.44, h), at(i, r, h), color('#bcb7af'))
+      if (i % 16 !== 0 && i % 16 !== 14) {
+        for (const tile of [0, 0.153]) {
+          const d = r + 0.065 + tile
+          trim.quad(
+            at(i + 0.019, d, h + 0.017),
+            at(i + 0.981, d, h + 0.017),
+            at(i + 0.981, d + 0.143, h + 0.017),
+            at(i + 0.019, d + 0.143, h + 0.017),
+            color(i % 5 === 2 ? '#b67a48' : '#ab7044'),
+            color('#d8a472'),
+          )
+        }
+      }
+      for (const n of [i, i + 1]) {
+        if (n === 0 || n === 62 || n % 16 === 15 || n % 16 === 0)
+          b.quad(at(n, r, 0.25), at(n, r + 0.44, 0.25), at(n, r + 0.44, h), at(n, r, h), color('#bcb7af'))
+      }
     }
   }
   for (let i = 0; i < 32; i++) {
@@ -47,222 +104,195 @@ export function amphitheatre(b: Structure) {
     const jet = (t: number) =>
       v(
         Math.sin(a) * (2.66 - t * 2.3),
-        0.38 + Math.sin(t * Math.PI) * (0.85 + (i % 4) * 0.28),
+        0.455 + Math.sin(t * Math.PI) * (0.85 + (i % 4) * 0.28),
         Math.cos(a) * (2.66 - t * 2.3),
       )
+    const foot = jet(0)
+    drum(trim, foot.x, 0.421, foot.z, 0.071, 0.078, '#a48753', 7, 0.051)
+    for (const j of [0.46, 0.763, 0.844, 0.96]) {
+      const p = jet(j)
+      p.x += 0.061 * Math.sin(i * 3 + j * 19)
+      p.y -= 0.21 * Math.abs(Math.cos(i * 13 + 17 * j))
+      trim.ellipsoid(p, 0.018, 0.031, 0.018, color('#eefffe'), 4, 2)
+    }
     for (let j = 0; j < 13; j++)
-      b.pole(jet(j / 13), jet((j + 1) / 13), 0.029, 0.022, i % 2 ? '#c9f2ed' : '#e3fff4', 4)
-  }
-  drum(b, 0, 0.35, 0, 0.37, 2.19, '#c9f2ed', 12, 0.028)
-  for (let k = 0; k < 3; k++) {
-    const y = 1.3 + 0.43 * k
-    b.ellipsoid(v(0, y, 0), 0.58 - k * 0.15, 0.14, 0.58 - k * 0.15, color('#92e2de'), 19, 4)
-  }
-}
-
-export function shipyard(b: Structure) {
-  drum(b, 0, 0, 0, 5.12, 0.18, '#64767a', 52)
-  drum(b, 0, 0.18, 0, 4.81, 0.03, '#478b91', 52)
-  // A block-assembly gantry straddles the hull. Each leg splays out
-  // towards two sets of rails, leaving a clear opening over the ship.
-  for (const side of [-1, 1]) {
-    const x = side * 3.82
-    b.box(x, 0.3, -0.96, 0.69, 0.21, 4.23, '#42535e')
-    for (const s of [-1, 1]) {
-      const z = -0.98 + s * 1.69
-      b.box(x, 0.59, z, 1.02, 0.46, 0.89, red)
-      const a = v(x, 0.69, z),
-        c = v(side * 3.47, 6.22, -0.98 + s * 0.34)
-      b.girder([a, c], v(1, 0, 0), 0.47, 0.38, red)
-      for (let j = 0; j < 5; j++) {
-        const u = a.clone().lerp(c, j * 0.2),
-          w = a.clone().lerp(c, (j + 1) * 0.2)
-        b.pole(u.clone().add(v(-0.23, 0, 0)), w.clone().add(v(-0.23, 0, 0)), 0.037, 0.037, amber)
-      }
-    }
-    for (const y of [1.55, 3.1, 4.82])
-      b.box(side * (3.85 - y * 0.06), y, -0.98, 0.43, 0.15, 3.6 - y * 0.41, red)
-  }
-  b.box(0, 6.17, -1, 9.08, 0.83, 1.14, red)
-  b.box(0, 6.65, -1, 9.35, 0.11, 1.28, amber)
-  for (let i = -14; i <= 14; i++) {
-    b.box(i * 0.31, 6.17, -0.42, 0.042, 0.84, 0.063, '#f55a3f')
-    b.box(i * 0.31, 6.86, -0.47, 0.023, 0.43, 0.023, amber)
-  }
-  b.box(0, 7.05, -0.47, 9.16, 0.042, 0.042, amber)
-  b.box(-0.9, 5.72, -0.84, 1.54, 0.32, 1.19, steel)
-  b.box(-2.65, 5.55, -0.49, 0.76, 0.81, 0.74, chalk)
-  b.box(-2.65, 5.62, -0.102, 0.68, 0.39, 0.02, deep)
-  for (const x of [-1.29, -0.63]) b.box(x, 4.62, -0.37, 0.034, 2.24, 0.037, deep)
-  b.box(-0.96, 3.6, -0.37, 1.07, 0.19, 0.42, amber)
-  const stations = [
-    [-4, 0.41],
-    [-3.6, 0.85],
-    [-1.8, 0.95],
-    [1.7, 0.95],
-    [2.89, 0.67],
-    [3.54, 0.43],
-    [4.35, 0.014],
-  ]
-  for (let j = 1; j < stations.length; j++) {
-    const hull = (i: number, y: number, s: number) => {
-      const [x, w] = stations[i]
-      return v(
-        x + (i > 3 ? 0.36 : -0.08) * (y - 1),
-        y + 0.075 * Math.max(i - 4, 0),
-        1.07 + w * s * (0.67 + 0.23 * y),
+      b.pole(
+        jet(j / 13),
+        jet((j + 1) / 13),
+        0.023 - j * 0.0009,
+        0.022 - j * 0.0009,
+        i % 2 ? '#9cd7d5' : '#e3fff4',
+        4,
       )
-    }
-    for (const s of [-1, 1]) {
-      for (const [y, h, tone] of [
-        [0.2, 0.43, '#ad321f'],
-        [0.43, 1.21, deep],
-        [1.21, 1.28, chalk],
-      ] as const)
-        b.quad(
-          hull(j - 1, y, s),
-          hull(j, y, s),
-          hull(j, h, s),
-          hull(j - 1, h, s),
-          color(tone, 0.72),
-          color(tone),
-        )
-      b.pole(hull(j - 1, 1.47, s), hull(j, 1.47, s), 0.022, 0.022, chalk)
-      b.pole(hull(j, 1.25, s), hull(j, 1.47, s), 0.019, 0.019, chalk)
-    }
-    b.quad(hull(j - 1, 1.28, -1), hull(j, 1.28, -1), hull(j, 1.28, 1), hull(j - 1, 1.28, 1), color('#98836a'))
   }
-  b.box(-2.85, 1.93, 1, 1.25, 1.36, 1.58, chalk)
-  b.box(-2.82, 2.56, 1, 1.41, 0.31, 1.79, deep)
-  b.box(-2.81, 2.75, 1, 1.51, 0.12, 1.91, chalk)
-  for (let i = 0; i < 5; i++) b.box(-3.39 + 0.28 * i, 2.55, 1.9, 0.034, 0.36, 0.038, chalk)
-  b.box(-3.16, 3.08, 1, 0.44, 0.67, 0.49, red)
-  b.box(-2.5, 3.24, 1, 0.045, 1.04, 0.051, steel)
-  for (let i = 0; i < 5; i++)
-    for (let j = 0; j < (i === 4 ? 1 : 2); j++) {
-      const x = -1.72 + i * 0.93,
-        y = 1.57 + j * 0.57
-      b.box(x, y, 1, 0.896, 0.54, 1.38, [red, amber, '#29616b', chalk, '#5c8996'][(i + j) % 5])
-      for (let k = 0; k < 5; k++) b.box(x + k * 0.153 - 0.31, y, 1.7, 0.023, 0.49, 0.032, '#567179')
-    }
+  for (let i = 0; i < 14; i++) {
+    const a = (tau * i) / 14,
+      h = 1.14 + (1.11 * (i % 5)) / 4
+    const point = (t: number) =>
+      v(
+        (0.061 + 0.493 * t * t) * Math.sin(a),
+        0.418 + h * (1 - (t * 2 - 1) ** 2),
+        (0.061 + 0.493 * t * t) * Math.cos(a),
+      )
+    for (let j = 0; j < 11; j++)
+      b.pole(
+        point(j / 11),
+        point((j + 1) / 11),
+        0.047 - 0.0026 * j,
+        0.042 - 0.0026 * j,
+        i % 2 ? '#eefefa' : '#ace8e3',
+        4,
+      )
+  }
+  for (let i = 0; i < 32; i++) {
+    const a = (tau * i) / 32,
+      r = 0.225 + (0.336 * (i % 5)) / 4
+    trim.ellipsoid(
+      v(r * Math.sin(a), 0.462 + 0.129 * Math.cos(a * 6) ** 2, r * Math.cos(a)),
+      0.158,
+      0.091,
+      0.13,
+      color('#ccf7f6'),
+      6,
+      3,
+    )
+  }
+  b.root.add(fittings(trim))
 }
 
-export function sedan(b: Structure) {
-  drum(b, 0, 0, 0, 3.89, 0.22, '#85745d', 56)
-  drum(b, 0, 0.22, 0, 3.73, 0.075, '#d1c1a6', 56)
-  const paint = '#ebaa41',
-    trim = '#e3dcbc',
-    rubber = '#252c33',
-    glass = '#344f5b'
-  b.ellipsoid(v(0, 0.304, 0), 3.52, 0.035, 1.68, color('#685c48'), 32, 6)
-  b.box(0, 0.93, 0, 6.45, 0.63, 2.39, paint)
-  b.box(0, 1.31, 0, 6.47, 0.27, 2.38, paint)
-  b.box(-0.04, 0.67, 0, 6.21, 0.17, 2.34, rubber)
-  const roof = [
-    [-2.63, 1.44, 1.14],
-    [-1.34, 2.32, 0.99],
-    [0.77, 2.33, 0.98],
-    [1.87, 1.44, 1.14],
-  ]
-  const corner = (i: number, s: number) => v(roof[i][0], roof[i][1], s * roof[i][2])
-  for (let i = 0; i < 3; i++) {
-    b.quad(
-      corner(i, -1),
-      corner(i, 1),
-      corner(i + 1, 1),
-      corner(i + 1, -1),
-      color(i === 1 ? paint : glass),
-      color(i === 1 ? paint : '#6c8f99'),
-    )
-    for (const s of [-1, 1]) b.pole(corner(i, s), corner(i + 1, s), 0.073, 0.073, paint)
+// Fractionating columns, inspection platforms and a common pipe rack.
+function tower(b: Structure, detail: Structure, x: number, z: number, h: number, r: number, feed: number) {
+  const alloy = '#a7b1b6'
+  drum(b, x, 0.19, z, r + 0.102, 0.49, deep, 22)
+  drum(b, x, 0.63, z, r, h - 0.63, alloy, 26)
+  b.ellipsoid(v(x, h, z), r, 0.416, r, color('#cfd6d3'), 22, 7)
+  for (let y = 0.818; y < h; y += 0.633) {
+    drum(detail, x, y, z, r + 0.012, 0.027, '#87939a', 20)
   }
-  for (const s of [-1, 1]) {
-    const z = s * 1.203
-    b.quad(corner(0, s), corner(1, s), corner(2, s), corner(3, s), color(glass), color('#4d7084'))
-    b.box(-0.24, 1.42, s * 1.188, 4.64, 0.048, 0.043, trim)
-    for (const x of [-1.47, -0.48]) b.pole(v(x, 1.405, 1.15 * s), v(x, 2.32, 0.99 * s), 0.055, 0.055, rubber)
-    for (const x of [-1.64, -0.47, 1.45]) b.box(x, 1.045, z, 0.021, 0.725, 0.03, '#a67834')
-    for (const x of [-1.28, -0.09]) b.box(x, 1.24, z, 0.31, 0.049, 0.066, trim)
-    b.box(0, 0.93, z, 6.37, 0.05, 0.044, rubber)
-    b.box(1.17, 1.61, s * 1.36, 0.24, 0.14, 0.36, paint)
-    b.box(s * 3.21, 0.69, 0, 0.25, 0.22, 2.57, trim)
-    for (const x of [-2.01, 2.06]) {
-      const y = 0.823
-      b.pole(v(x, y, s * 1.02), v(x, y, s * 1.32), 0.536, 0.538, rubber, 36)
-      for (const [r, t, k] of [
-        [0.54, rubber, 1.32],
-        [0.345, trim, 1.34],
-        [0.278, '#56616a', 1.35],
-        [0.16, trim, 1.37],
-      ] as const) {
-        b.ellipsoid(v(x, y, s * k), r, r, 0.031, color(t), 27, 14)
-      }
-      for (let i = 0; i < 10; i++)
-        b.pole(
-          v(x, y, s * 1.39),
-          v(x + 0.29 * Math.sin((tau * i) / 10), y + 0.29 * Math.cos((tau * i) / 10), s * 1.39),
-          0.025,
-          0.017,
-          trim,
+  const access = z + r + 0.224
+  // The ladder is caged between platforms. Leave an opening at every landing.
+  for (let y = 1.16; y < h - 0.19; y += 1.536) {
+    drum(b, x, y, z, r + 0.22, 0.082, '#56656f', 20)
+    for (let i = 1; i < 19; i++) {
+      const pt = (j: number, t: number) =>
+        v(
+          x + (r + 0.194) * Math.sin((tau * j) / 20),
+          y + 0.08 + t,
+          z + (r + 0.194) * Math.cos((tau * j) / 20),
         )
+      for (const t of [0.206, 0.369]) pipe(detail, 0.012, amber, pt(i, t), pt(i + 1, t))
+      if (i % 2 === 1) pipe(detail, 0.017, amber, pt(i, 0), pt(i, 0.37))
     }
-    b.box(3.25, 1.15, s * 0.884, 0.09, 0.31, 0.51, '#fffae1')
-    b.box(-3.25, 1.15, s * 0.811, 0.09, 0.28, 0.64, '#b53522')
+    for (const s of sides) {
+      const a = v(x + s * r * 0.708, y - 0.29, z + r * 0.698)
+      const c = v(x + s * (r + 0.211) * 0.708, y, z + (r + 0.211) * 0.698)
+      pipe(detail, 0.028, steel, a, c)
+    }
+    if (y > 1.2) {
+      const ring = (j: number, dy: number) =>
+        v(x + 0.214 * Math.cos((Math.PI * j) / 6), y + dy, access + 0.227 * Math.sin((Math.PI * j) / 6))
+      for (const t of [-0.93, -0.354])
+        for (let j = 0; j < 6; j++) pipe(detail, 0.011, amber, ring(j, t), ring(j + 1, t))
+      for (const n of [1, 3, 5]) pipe(detail, 0.009, steel, ring(n, -1.43), ring(n, 0.04))
+    }
   }
-  b.box(3.25, 1.12, 0, 0.062, 0.45, 1.19, rubber)
-  for (let i = 0; i < 6; i++) b.box(3.291, 0.943 + i * 0.07, 0, 0.028, 0.022, 1.18, trim)
-  b.box(3.322, 0.77, 0, 0.031, 0.18, 0.5, '#175445')
+  for (let y = 0.432; y < h + 0.232; y += 0.151) detail.box(x, y, access, 0.288, 0.021, 0.029, steel)
+  for (const s of sides) b.box(x + s * 0.152, h / 2 + 0.254, access, 0.034, h + 0.118, 0.035, amber)
+  const out = x - r - 0.368
+  tubing(b, 0.092, '#d6dace', [
+    v(x, h + 0.292, z),
+    v(x, h + 1.042, z),
+    v(out, h + 1.042, z),
+    v(out, 1.63, z),
+    v(out, 1.63, feed),
+  ])
+  for (let y = 1.929; y < h + 0.742; y += 1.516) {
+    for (const k of [0, 0.066]) drum(detail, out, y + k, z, 0.134, 0.028, steel, 10)
+    detail.box(out + 0.156, y - 0.06, z, 0.38, 0.049, 0.142, steel)
+  }
+  const east = x + r + 0.218
+  tubing(detail, 0.043, '#518899', [
+    v(x + r * 0.76, h - 0.612, z),
+    v(east, h - 0.612, z),
+    v(east, 0.776, z),
+    v(x + r * 0.76, 0.776, z),
+  ])
+  for (let y = 2.162; y < h - 0.41; y += 1.55) {
+    const a = v(x + r * 0.43, y, z + r * 0.78)
+    const c = a.clone().add(v(0.09, 0, 0.196))
+    detail.pole(a, c, 0.088, 0.099, steel, 8)
+    detail.pole(c, c.clone().add(v(0.021, 0, 0.04)), 0.122, 0.122, deep, 8)
+  }
+}
+
+function storageTank(b: Structure, trim: Structure, x: number) {
+  const z = 2.64
+  drum(b, x, 0.194, z, 0.914, 0.131, '#796e64', 32)
+  drum(b, x, 0.321, z, 0.832, 1.075, '#dddcd6', 32)
+  drum(b, x, 0.736, z, 0.84, 0.14, '#226b79', 32)
+  for (const y of [0.352, 1.064, 1.39]) drum(trim, x, y, z, 0.851, 0.032, '#9ba2a2', 32)
+  drum(b, x, 1.415, z, 0.867, 0.126, '#c8cbd0', 32, 0.229)
+  drum(trim, x, 1.532, z, 0.209, 0.073, steel, 16)
+  rail(trim, x, 1.41, z, 0.809, 0.275, steel, 18)
+  for (const s of sides) trim.box(x + 0.152 * s, 0.999, z + 0.867, 0.034, 1.54, 0.037, amber)
+  for (let j = 0; j < 10; j++) trim.box(x, 0.317 + 0.148 * j, z + 0.868, 0.306, 0.029, 0.035, steel)
+  const k = Math.sign(x)
+  tubing(trim, 0.056, '#648682', [
+    v(x + 0.516 * k, 0.654, z + 0.483),
+    v(x + 0.84 * k, 0.654, z + 0.762),
+    v(x + 0.84 * k, 0.264, z + 0.762),
+  ])
+  const tap = x + 0.84 * k
+  drum(trim, tap, 0.624, z + 0.762, 0.071, 0.182, steel, 8)
+  for (let j = 0; j < 10; j++) {
+    const at = (i: number) =>
+      v(tap + 0.144 * Math.sin((i * tau) / 10), 0.816, z + 0.762 + 0.144 * Math.cos((i * tau) / 10))
+    pipe(trim, 0.018, red, at(j), at(j + 1))
+    if (j % 3 === 1) pipe(trim, 0.012, red, at(j), v(tap, 0.807, z + 0.762))
+  }
 }
 
 export function refinery(b: Structure) {
-  drum(b, 0, 0, 0, 4.37, 0.18, '#877e70', 56)
-  for (const [i, [x, z, h, r]] of [
-    [-2.32, -0.4, 5.81, 0.62],
-    [-0.23, -1.32, 8.37, 0.73],
-    [2.11, -1.7, 4.74, 0.55],
-    [1.44, 0.2, 6.49, 0.38],
-  ].entries()) {
-    drum(b, x, 0.1, z, r + 0.11, 0.46, deep)
-    drum(b, x, 0.5, z, r, h - 0.5, '#aab9b9')
-    b.ellipsoid(v(x, h, z), r, 0.44, r, color('#e0e3d9'), 19, 6)
-    for (let y = 1.15; y < h; y += 1.55) {
-      drum(b, x, y, z, r + 0.23, 0.093, steel)
-      rail(b, x, y + 0.07, z, r + 0.21, 0.39, amber, 13)
+  const trim = new Structure()
+  drum(b, 0, 0, 0, 4.37, 0.186, '#536270', 56)
+  drum(b, 0, 0.186, 0, 4.34, 0.039, '#b0aca0', 56)
+  const columns = [
+    [-2.302, -0.61, 5.826, 0.623],
+    [-0.203, -1.382, 8.372, 0.715],
+    [2.4, -1.593, 4.72, 0.498],
+    [1.412, 0.127, 6.485, 0.381],
+  ]
+  for (const [i, [x, z, h, r]] of columns.entries()) {
+    const feed = 1.215 + i * 0.264
+    tower(b, trim, x, z, h, r, feed)
+    tubing(b, 0.102, [steel, amber, '#94aebb', '#b9462e'][i], [
+      v(-3.486, 0.235, feed),
+      v(-3.486, 1.63, feed),
+      v(3.102, 1.63, feed),
+      v(3.102, 0.224, feed),
+    ])
+    for (const end of [-3.486, 3.102]) {
+      drum(trim, end, 0.249, feed, 0.158, 0.091, deep, 9)
+      for (const y of [0.733, 0.814]) drum(trim, end, y, feed, 0.144, 0.036, steel, 10)
     }
-    for (let y = 0.69; y < h + 0.24; y += 0.23) b.box(x, y, z + r + 0.25, 0.31, 0.021, 0.022, steel)
-    for (const side of [-1, 1]) b.box(x + side * 0.15, h / 2, z + r + 0.24, 0.034, h, 0.039, amber)
-    cable(
-      b,
-      [
-        [x, h + 0.27, z],
-        [x, h + 1, z],
-        [x - 0.9, h + 1, z],
-        [x - 0.9, 1.47, z],
-        [x - 0.9, 1.47, 1.28 + i * 0.24],
-      ],
-      0.097,
-      '#d6d5bd',
-    )
   }
-  for (let i = 0; i < 4; i++) {
-    const z = 1.28 + i * 0.24
-    cable(
-      b,
-      [
-        [-3.49, 0.24, z],
-        [-3.49, 1.47, z],
-        [2.79, 1.47, z],
-        [2.79, 0.22, z],
-      ],
-      0.108,
-      i % 2 ? red : amber,
-    )
+  for (const x of [-2.871, -0.084, 2.682]) {
+    b.box(x, 1.461, 1.681, 0.106, 0.112, 1.307, deep)
+    for (const z of [1.121, 1.805]) b.box(x, 0.827, z, 0.089, 1.302, 0.081, deep)
   }
-  for (const x of [-1.78, 1.44]) {
-    drum(b, x, 0, 2.59, 0.84, 1.28, '#d8d6c8')
-    drum(b, x, 0.84, 2.59, 0.855, 0.12, '#367483')
-    rail(b, x, 1.33, 2.59, 0.77, 0.29, steel)
-  }
-  b.box(-0.16, 0.83, 2.38, 1.47, 0.49, 0.09, deep)
-  plaque(b, '울산', '석유화학', -0.16, 0.83, 2.431, 1.45)
+  for (const x of [-1.613, 1.472]) storageTank(b, trim, x)
+  // An elevated crossover and a smaller line returning to the tanks.
+  b.box(-0.291, 4.258, -1.225, 4.427, 0.096, 0.476, steel)
+  handrail(trim, v(-2.496, 4.296, -1.421), v(1.938, 4.296, -1.421), 0.402, amber, 0.013)
+  tubing(trim, 0.068, '#a55c34', [
+    v(-2.317, 4.875, -0.926),
+    v(-2.317, 4.875, -1.047),
+    v(-1.879, 4.875, -1.047),
+    v(-1.879, 4.571, -1.046),
+    v(-0.345, 4.571, -1.046),
+  ])
+  for (const s of sides) b.box(-0.08 + s * 0.522, 0.47, 2.684, 0.05, 0.524, 0.04, deep)
+  b.box(-0.08, 0.767, 2.691, 1.363, 0.449, 0.094, deep)
+  plaque(b, '울산', '석유화학', -0.08, 0.767, 2.744, 1.343)
+  b.root.add(fittings(trim))
 }

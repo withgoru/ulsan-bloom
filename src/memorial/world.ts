@@ -11,10 +11,11 @@ import {
   SphereGeometry,
   type BufferGeometry,
   type Material,
+  type Object3D,
   type Texture,
   type WebGLRenderer,
 } from 'three'
-import { clamp, eyeHeight, type Point } from '../world.ts'
+import { clamp, distance, eyeHeight, type Point } from '../world.ts'
 import { Backdrop } from '../scene/backdrop.ts'
 import { createBloom } from '../scene/bloom.ts'
 import { Daylight } from '../scene/daylight.ts'
@@ -45,7 +46,10 @@ import {
   type MemorialRecord,
   type Route,
 } from './plan.ts'
-import { amphitheatre, refinery, sedan, shipyard } from './industry.ts'
+import { amphitheatre, refinery } from './industry.ts'
+import { sedan } from './motor.ts'
+import { YardVisit } from './yard/visit.ts'
+import { shipyard } from './yard/drydock.ts'
 import { bigCrown } from './stadium.ts'
 import { cells, dataHall, floating, hydrogen } from './future.ts'
 
@@ -63,13 +67,13 @@ const builds = {
 const dimensions: Record<Gold, [number, number, number, number]> = {
   // camera radius, camera height, aim height, angle offset
   base: [14, 7.1, 1, 0.16],
-  ship: [14, 5.8, 3.34, 0.41],
-  car: [8.8, 3.34, 1.11, 0.61],
-  petro: [14.2, 6.6, 4, 0.12],
+  ship: [11.6, 5.33, 2.207, -0.779],
+  car: [9.08, 2.94, 1.223, 0.79],
+  petro: [14.2, 6.41, 4.28, 0.29],
   data: [12, 6.27, 2.35, -0.44],
   munsu: [12.6, 10.6, 0.72, Math.PI - 0.71],
   battery: [11.4, 5.8, 3.24, 0.32],
-  hydrogen: [11.4, 4.56, 2.8, 0.36],
+  hydrogen: [11.4, 4.56, 2.74, 0.586],
   wind: [26, 10.2, 11.56, 0.24],
 }
 const smooth = (x: number) => {
@@ -120,6 +124,10 @@ export class MemorialWorld {
   private renderer: WebGLRenderer
   private scene = new Scene()
   private performance?: IslandPerformance
+  private docking?: YardVisit
+  get yard() {
+    return (this.docking ??= new YardVisit(this.renderer, this.buildings.get('ship')!))
+  }
   private exhibition?: Venue
   get venue() {
     return (this.exhibition ??= new Venue(this.renderer, this.buildings.get('munsu')!))
@@ -139,6 +147,7 @@ export class MemorialWorld {
   private grounds = site(this.scene)
   private planting = greenbelt(this.scene)
   private buildings = new Map<Gold, Group>()
+  private details = new Map<Gold, Object3D[]>()
   private rotor!: Group
   private light: Daylight
   private ink?: InkWash
@@ -162,6 +171,11 @@ export class MemorialWorld {
       const at = position[id]
       body.show(this.scene, origin, -Math.atan2(at.x - origin.x, at.z - origin.z), 0)
       this.buildings.set(id, body.root)
+      const parts: Object3D[] = []
+      body.root.traverse((child) => {
+        if (child.userData.nearOnly) parts.push(child)
+      })
+      if (parts.length) this.details.set(id, parts)
     }
     this.flower = createBloom(flowerBed, art)
     this.scene.add(this.flower.group)
@@ -203,13 +217,21 @@ export class MemorialWorld {
     this.planting.early.visible = base < 0.55
     this.planting.garden.visible = base > 0.05
     this.planting.garden.scale.y = base
+    // Railings and rigging are subpixel in the aerial and distant views.
     this.glints.visible = false
     for (const id of goldIds) {
       const model = this.buildings.get(id)!,
         beds = this.planting.patches.get(id)!
-      const grown = focus === id ? smooth((t - 0.035) / 0.75) : Number(has(record, id))
+      const grown =
+        focus === id ? smooth((t - 0.035) / (id === 'ship' ? 0.51 : 0.75)) : Number(has(record, id))
       beds.visible = model.visible = grown > 0.001
       if (!model.visible) continue
+      const parts = this.details.get(id)
+      if (parts) {
+        const near =
+          focus === id || (!focus && distance(record.pose, exhibits[id]) < (id === 'wind' ? 38 : 25))
+        for (const p of parts) p.visible = near
+      }
       model.position.y = -(1 - grown) * (id === 'wind' ? 25 : dimensions[id][2] * 2.1 + 2)
       beds.scale.y = grown
       if (focus === id && t < 1) {
@@ -252,11 +274,17 @@ export class MemorialWorld {
     }
     const [r, h, y, offset] = dimensions[id]
     const at = exhibits[id]
-    const a = this.buildings.get(id)!.rotation.y + offset + 0.46 * (1 - t)
-    const radius = (1.15 - 0.15 * t) * r
-    camera.position.set(at.x + Math.sin(a) * radius, h + (1 - t) * 1.2, at.z + Math.cos(a) * radius)
+    const sweep = id === 'ship' ? 1 - smooth(t) : 1 - t
+    const a = this.buildings.get(id)!.rotation.y + offset + (id === 'ship' ? 0.71 : 0.46) * sweep
+    const radius = (1 + 0.15 * sweep) * r
+    camera.position.set(at.x + Math.sin(a) * radius, h + sweep * 1.2, at.z + Math.cos(a) * radius)
     const focus = v(at.x, y, at.z)
-    fitShot(camera, focus, id === 'wind' ? 59 : 47, id === 'munsu' ? 1.29 : 1.1)
+    const span = id === 'munsu' ? 1.29 : 1.1
+    // On square and tablet screens a centred article would hide the entire
+    // model. Reserve its footprint when setting the field of view as well.
+    const tall = id === 'wind' || id === 'battery' || id === 'petro'
+    const fit = aspect <= 1 ? aspect * (tall ? 1.963 : 1.612) : id === 'munsu' ? 1.826 : 1.734
+    fitShot(camera, focus, id === 'wind' ? 59 : 47, shot.reading ? Math.max(span, fit) : span)
     camera.lookAt(focus)
   }
   render(
@@ -303,7 +331,10 @@ export class MemorialWorld {
     fog.far = aerial ? 195 : this.look === 'plain' ? 98 : 130
     camera.updateProjectionMatrix()
     if (shot?.reading && camera.aspect <= 1) aboveArticle(camera)
-    else if (shot?.reading && camera.aspect >= 1.34) {
+    else if (shot?.reading && shot.id !== 'base' && shot.id !== 'finish') {
+      camera.projectionMatrix.elements[8] = clamp(0.684 - 0.201 * camera.aspect, 0.294, 0.422)
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    } else if (shot?.reading && camera.aspect >= 1.34) {
       camera.projectionMatrix.elements[8] = 0.27
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     }
@@ -353,6 +384,7 @@ export class MemorialWorld {
     this.backdrop?.dispose()
     this.reflection.dispose()
     this.light.dispose()
+    this.docking?.dispose()
     this.exhibition?.dispose()
     this.portrait?.unmount()
     if (this.performance) release(this.performance.scene)

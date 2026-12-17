@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="./src/mobile.css" />
     <link rel="stylesheet" href="./src/memorial.css" />
     <link rel="stylesheet" href="./src/portrait.css" />
+    <link rel="stylesheet" href="./src/yard.css" />
     <title>나의 꽃을 찾아서 · 태화강국가정원</title>
   </head>
   <body>
@@ -451,8 +452,39 @@
           <p id="mem-after"></p>
         </div>
         <footer>
+          <button id="mem-open-yard" class="secondary" hidden><i data-i="camera"></i>조선소 둘러보기</button>
           <button id="mem-open-venue" class="secondary" hidden><i data-i="camera"></i>경기장 둘러보기</button>
           <button id="mem-next" class="primary"></button>
+        </footer>
+      </dialog>
+      <dialog id="mem-yard" aria-labelledby="yard-title">
+        <div class="yard-drag" role="img" tabindex="0" aria-label="조선소 입체 모형. 드래그나 방향키로 돌리고, 두 손가락이나 휠로 확대하세요."></div>
+        <header>
+          <div>
+            <small id="yard-date"></small>
+            <h2 id="yard-title"></h2>
+            <button id="yard-cut" class="yard-action" aria-pressed="false" hidden><i data-i="layers"></i><span>단면 보기</span></button>
+            <button id="yard-lift" class="yard-action" aria-pressed="false" hidden><i data-i="chevron"></i><span>블록 올리기</span></button>
+          </div>
+          <div class="yard-tools">
+            <div class="yard-lens">
+              <button id="yard-minus" aria-label="축소"><i data-i="minus"></i></button>
+              <button id="yard-fit" aria-label="시점과 배율 초기화"><output>1.0×</output></button>
+              <button id="yard-plus" aria-label="확대"><i data-i="plus"></i></button>
+            </div>
+            <button id="yard-clean" aria-label="장면만 보기. 화면을 누르면 안내가 다시 보입니다." title="장면만 보기"><i data-i="expand"></i></button>
+            <button id="yard-close" aria-label="조선소 둘러보기 닫기"><i data-i="x"></i></button>
+          </div>
+        </header>
+        <footer>
+          <p id="yard-story" aria-live="polite"></p>
+          <nav aria-label="조선소 시점">
+            <button data-yard="malmo">말뫼</button>
+            <button data-yard="ulsan">울산</button>
+            <button data-yard="lng">LNG선</button>
+            <button data-yard="deck">갑판</button>
+            <button data-yard="bridge">선교</button>
+          </nav>
         </footer>
       </dialog>
       <dialog id="mem-venue" aria-labelledby="mem-venue-title">
