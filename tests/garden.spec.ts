@@ -969,6 +969,7 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   await page.locator('#frame').click()
   await step(540)
   await step(2100)
+  await expect(page.locator('#portal')).toBeVisible()
   await capture(page, '33-quest-end')
   await page.locator('#shoot').click()
   await expect(page.locator('#preview')).toBeVisible()
@@ -987,6 +988,18 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   expect(saved.site).toEqual(target)
   expect(saved.hash).toEqual(initial.hash)
   console.log('quest completed', saved.site, saved.quest)
+  // The real four-coin run must open the gate after a reload as well.
+  // No pose, placement or progress is written by this test.
+  await page.locator('#portal').click()
+  await expect(page.locator('#site')).toContainText('금화 0/9', { timeout: 40000 })
+  await page.locator('#mem-back').click()
+  await expect(page.locator('#portal')).toBeVisible()
+  const back = await record(page)
+  expect(back.pose).toEqual(saved.pose)
+  expect(back.site).toEqual(saved.site)
+  expect(back.hash).toEqual(initial.hash)
+  expect(back.memorial?.active).toBe(false)
+  saved = back
   if (fieldTrip) {
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)))
     await step(50)
@@ -1018,6 +1031,7 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   const restarted = await record(page)
   expect(restarted.site).toBeUndefined()
   expect(restarted.hash).toBe(initial.hash)
+  expect(restarted.memorial).toBeUndefined()
   expect(restarted.quest).toEqual({ practice: [], coins: [] })
   expect(failures).toEqual([])
 })

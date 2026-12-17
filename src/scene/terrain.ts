@@ -205,6 +205,13 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
   }
   scene.add(edge.build(new MeshBasicMaterial({ vertexColors: true, side: DoubleSide })))
   // Sun flecks and horizontal reflected colour, independent of texture downloads.
+  const water = waterway(scene)
+  const stream = groundMesh(creek, 0.012, bank)
+  scene.add(new Mesh(stream.geometry, water))
+  return water
+}
+
+export function waterway(scene: Scene) {
   const water = new ShaderMaterial({
     uniforms: {
       time: { value: 0 },
@@ -269,8 +276,6 @@ export function terrain(scene: Scene, c: Pen, renderer: WebGLRenderer) {
   river.rotation.x = -Math.PI / 2
   river.position.set(200, -0.32, 70)
   scene.add(river)
-  const stream = groundMesh(creek, 0.012, bank)
-  scene.add(new Mesh(stream.geometry, water))
   return water
 }
 

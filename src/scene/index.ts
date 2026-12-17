@@ -1,6 +1,7 @@
 import { sightline } from './sightline.ts'
 import { Fireflies } from './fireflies.ts'
 import { sheet } from '../canvas.ts'
+import { Portal } from './portal.ts'
 import { Chime } from './chime.ts'
 import type { Animal, Notes, RecordAt } from '../field.ts'
 import type { Film } from '../films.ts'
@@ -42,7 +43,7 @@ import { floorArt, sky, terrain } from './terrain.ts'
 export class Garden {
   readonly camera = new PerspectiveCamera(64, 1, 0.045, 110)
   readonly scene = new Scene()
-  private renderer: WebGLRenderer
+  readonly renderer: WebGLRenderer
   private dome: ReturnType<typeof sky>
   private water: ShaderMaterial
   private light: Daylight
@@ -59,6 +60,7 @@ export class Garden {
   readonly chime: Chime
   readonly lights: Fireflies
   private moving = new Scene()
+  readonly portal = new Portal(this.moving)
   private backdrop?: Backdrop
   private movingActors = false
   private film?: RiverFilm
@@ -113,6 +115,7 @@ export class Garden {
     this.reflection.reset()
   }
   plant(site: Point | undefined, art: HTMLCanvasElement) {
+    this.portal.set(false)
     if (this.bloom) {
       this.bloom.removeFromParent()
       this.release(this.bloom)
@@ -124,6 +127,9 @@ export class Garden {
     if (!site) return
     const created = createBloom(site, art)
     this.bloom = created.group
+    // Slow devices composite moving actors over a cached colour + depth
+    // image. Preserve the cut-out petal depth so the portal stays behind it.
+    created.top.material.depthWrite = true
     this.art = created.top
     this.light.include(this.bloom, created.top)
     this.scene.add(this.bloom)
@@ -160,7 +166,7 @@ export class Garden {
       this.camera.zoom = record.zoom
       this.camera.updateProjectionMatrix()
       this.chime.age = 1.06
-      this.render(record.pose, record.frame)
+      this.render(record.pose, record.frame, false, false, false, true)
       c.drawImage(
         canvas,
         sx * canvas.width,
@@ -263,7 +269,7 @@ export class Garden {
     this.renderer.setSize(this.width, this.height, false)
     if (this.backdrop) this.backdrop.valid = false
   }
-  render(pose: Pose, now: number, draft = false, elevated = false, idle = false) {
+  render(pose: Pose, now: number, draft = false, elevated = false, idle = false, photo = false) {
     if (this.backdrop && !idle) this.backdrop.valid = false
     if (this.draft !== draft) {
       // Only reduce moving frames when the browser can't keep up. A settled
@@ -305,7 +311,13 @@ export class Garden {
     const coins = this.coins.update(pose, seconds)
     const wildlife = this.wildlife.update(pose, seconds)
     const chime = this.chime.update(pose, seconds)
-    this.movingActors = coins || wildlife || chime
+    const portal = this.portal.update(
+      this.bloom,
+      seconds,
+      elevated || photo,
+      this.bloom ? this.bloom.position.distanceTo(this.camera.position) : Infinity,
+    )
+    this.movingActors = coins || wildlife || chime || portal
     this.lights.update(this.renderer.domElement.height)
     const draw = () => {
       if (idle) {

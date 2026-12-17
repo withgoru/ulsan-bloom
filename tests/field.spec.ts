@@ -283,7 +283,9 @@ test('trunk and direction sign hide the egret until the observer steps aside', a
   const poses = [
     { x: 269.111394, z: 93.28867, yaw: -2.986255, pitch: -0.08171 },
     { x: 278.53177, z: 101.185409, yaw: -1.729943, pitch: -0.072131 },
-    { x: 270.6, z: 93.28867, yaw: -2.82, pitch: -0.0871 },
+    // Centre the stationary torso. When the reticle is just to its right
+    // a moving mallard can be closer to it than the unobstructed egret.
+    { x: 270.6, z: 93.28867, yaw: -2.831841, pitch: -0.090074 },
   ]
   for (const [i, pose] of poses.entries()) {
     await resumeAt(page, pose)
@@ -429,8 +431,9 @@ test.describe('pocket field book', () => {
     await page.setViewportSize({ width: 568, height: 320 })
     await advance(page, 5)
     await expect(page.locator('#field-count')).toHaveText('0 / 7')
-    await advance(page, 8)
-    await expect(page.locator('#field-count')).toHaveText('1 / 7')
+    // Resizing can deliver a late orientation event, which resets focus.
+    // Step the paused browser clock until the two visible seconds elapse.
+    await observeNext(page, 1)
     await page.locator('#field-open').tap()
     await expect(page.locator('#entry-name')).toHaveText('백로')
     await capture(page, 'field-touch')

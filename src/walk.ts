@@ -117,7 +117,13 @@ export function nearbyPlace(at: Point) {
   })
 }
 
-export function advance(pose: Pose, right: number, forward: number, dt: number) {
+export function advance(
+  pose: Pose,
+  right: number,
+  forward: number,
+  dt: number,
+  allowed: (p: Point) => boolean = canWalk,
+) {
   const length = Math.hypot(right, forward)
   if (!length) return
   const speed = (Math.min(dt, 0.18) * 5.6) / Math.max(length, 1)
@@ -130,11 +136,11 @@ export function advance(pose: Pose, right: number, forward: number, dt: number) 
   for (let i = 0; i < count; i++) {
     const x = pose.x + dx / count,
       z = pose.z + dz / count
-    if (canWalk(p(x, z))) {
+    if (allowed(p(x, z))) {
       pose.x = x
       pose.z = z
-    } else if (canWalk(p(x, pose.z))) pose.x = x
-    else if (canWalk(p(pose.x, z))) pose.z = z
+    } else if (allowed(p(x, pose.z))) pose.x = x
+    else if (allowed(p(pose.x, z))) pose.z = z
   }
 }
 

@@ -84,6 +84,15 @@ export class Sound {
     }
     this.note([587.33, 880, 739.99, 1174.66, 987.77, 659.26][beat % 6], 2.7, 0.022, 0.04)
   }
+  accompany(beat: number, play: (ctx: BaseAudioContext, bus: AudioNode, index: number) => void) {
+    if (!this.ctx || !this.master || !this.level || this.beat === beat) return
+    this.beat = beat
+    if (!this.score) {
+      this.score = this.ctx.createGain()
+      this.score.connect(this.master)
+    }
+    play(this.ctx, this.score, beat)
+  }
   endRiver() {
     this.beat = -1
     if (this.rain && this.ctx) this.rain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.081)

@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./src/studio.css" />
     <link rel="stylesheet" href="./src/field.css" />
     <link rel="stylesheet" href="./src/mobile.css" />
+    <link rel="stylesheet" href="./src/memorial.css" />
     <title>나의 꽃을 찾아서 · 태화강국가정원</title>
   </head>
   <body>
@@ -236,7 +237,23 @@
             <i data-i="camera"></i>
             촬영하기
           </button>
+          <button id="portal" class="primary" hidden aria-label="꽃 뒤 포탈로 메모리얼가든 입장">
+            <i data-i="sprout"></i><span>메모리얼가든</span><i data-i="arrow"></i>
+          </button>
         </div>
+        <button id="mem-back" class="glass mem-only"><i data-i="left"></i>태화강으로</button>
+        <button id="mem-aim" class="glass action" hidden>
+          <i data-i="direction"></i><span>방향 맞추기</span><kbd>E</kbd>
+        </button>
+        <section id="mem-film" aria-label="메모리얼가든 특별 장면" hidden>
+          <div class="mem-title"><small id="mem-kicker"></small><b id="mem-title"></b></div>
+          <p role="status" id="mem-caption"></p>
+          <div class="mem-playback">
+            <button id="mem-pause" aria-label="일시 정지"></button>
+            <button id="mem-skip">건너뛰기<i data-i="skip"></i></button>
+          </div>
+          <i id="mem-time" aria-hidden="true"></i>
+        </section>
         <div id="pad" aria-label="이동 패드">
           <i data-i="chevron"></i>
           <i data-i="chevron"></i>
@@ -379,6 +396,74 @@
           </div>
         </div>
       </section>
+      <dialog class="panel" id="mem-atlas" aria-labelledby="mem-atlas-title">
+        <header>
+          <h2 id="mem-atlas-title"><i data-i="map"></i>메모리얼가든</h2>
+          <span id="mem-tally"></span>
+          <button class="round" id="mem-hide" aria-label="메모리얼가든 지도 닫기"><i data-i="x"></i></button>
+        </header>
+        <div class="mem-layout">
+          <div class="mem-map">
+            <canvas id="mem-chart" aria-label="메모리얼가든의 현재 위치, 이동 경로와 코인"></canvas>
+            <div id="mem-legend"><i data-i="direction"></i>나 <b></b>목적지 <i data-i="check"></i>수집</div>
+          </div>
+          <div class="mem-shelf">
+            <p id="mem-map-tip"></p>
+            <div id="mem-options"></div>
+          </div>
+        </div>
+      </dialog>
+      <dialog id="mem-mask" aria-labelledby="mem-mask-title">
+        <div class="mem-display">
+          <div id="mem-model" role="img" aria-label="붉은 처용탈 입체 모형. 좌우로 밀어 돌려 보세요."></div>
+          <label>
+            <i data-i="swap"></i>
+            <input id="mem-turn" type="range" min="-180" max="180" step="1" value="-27" aria-label="처용탈 회전 각도"/>
+            <span>좌우로 돌려 보세요</span>
+          </label>
+        </div>
+        <section>
+          <button class="round" id="mem-close-mask" aria-label="지도로 돌아가기"><i data-i="x"></i></button>
+          <div class="mem-silks" aria-hidden="true"></div>
+          <small>오방색 이야기</small>
+          <h2 id="mem-mask-title">처용탈</h2>
+          <p id="mem-detail" aria-live="polite"></p>
+          <nav aria-label="살펴볼 부분">
+            <button data-view="all">전체</button>
+            <button data-view="face">얼굴</button>
+            <button data-view="cap">사모</button>
+          </nav>
+        </section>
+      </dialog>
+      <dialog class="panel" id="mem-article" aria-labelledby="mem-headline">
+        <header>
+          <img id="mem-badge" alt=""/>
+          <b id="mem-category"></b>
+          <button class="round" id="mem-dismiss" aria-label="이야기 닫기"><i data-i="x"></i></button>
+        </header>
+        <div class="mem-prose">
+          <h2 id="mem-headline"></h2>
+          <p id="mem-body"></p>
+          <p id="mem-after"></p>
+        </div>
+        <footer>
+          <button id="mem-open-venue" class="secondary" hidden><i data-i="camera"></i>경기장 둘러보기</button>
+          <button id="mem-next" class="primary"></button>
+        </footer>
+      </dialog>
+      <dialog id="mem-venue" aria-labelledby="mem-venue-title">
+        <div class="venue-drag" role="img" tabindex="0" aria-label="문수축구경기장 입체 모형. 좌우로 밀거나 방향키로 돌려 보세요."></div>
+        <h2 id="mem-venue-title"><small>울산 · 빅 크라운</small>문수축구경기장</h2>
+        <button id="mem-close-venue" class="round" aria-label="경기장 둘러보기 닫기"><i data-i="x"></i></button>
+        <nav aria-label="경기장 시점">
+          <button data-venue="air">조감</button>
+          <button data-venue="gate">정면</button>
+          <button data-venue="west">W석</button>
+          <button data-venue="south">S9</button>
+          <button data-venue="night">야경</button>
+        </nav>
+        <span class="venue-hint"><i data-i="swap"></i>좌우로 돌려 보세요</span>
+      </dialog>
       <dialog class="panel" id="journal" aria-labelledby="journal-title">
         <header>
           <h2 id="journal-title">
@@ -606,6 +691,20 @@
                 금화 네 개를 모으면 내 꽃이 피어요. 분홍 점선을 따라가 꽃을 누르세요. 배경 버튼이나 숫자
                 1·2·3으로 화풍을 바꾸고 JPG로 저장하세요.
               </p>
+            </div>
+          </li>
+          <li>
+            <i data-i="sprout"></i>
+            <div>
+              <b>꽃 뒤의 포탈과 메모리얼가든</b>
+              <p>명소 금화 네 개를 모아 내 꽃을 발견하면 포탈이 열려요. 포탈에 들어가 첫 금화로 산책로를 열고 나머지 금화 8개를 찾아 정원을 완성하세요. 지도를 누르면 목적지를 고르거나 이야기를 다시 볼 수 있어요.</p>
+            </div>
+          </li>
+          <li>
+            <i data-i="waves"></i>
+            <div>
+              <b>오방색과 처용무</b>
+              <p>정원 곳곳에서 탈이 새겨진 코인 다섯 개를 모으면 바다 쪽 섬에서 공연이 시작돼요. 정원과 공연은 각각 완성할 수 있어요.</p>
             </div>
           </li>
         </ol>

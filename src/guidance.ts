@@ -22,7 +22,7 @@ export class Guidance {
     this.current = ''
     this.remaining = 0
   }
-  private show(id: string, message: string) {
+  show(id: string, message: string) {
     if (this.current === id && this.el.textContent === message) return
     this.current = id
     this.el.textContent = message
@@ -46,6 +46,8 @@ export class Guidance {
         if (target) return this.show('detour', '지도의 내 꽃을 누르면 꽃길이 보여요')
         if (!$('face').hidden) return this.show('turn', '꽃 쪽으로 시선을 돌려보세요')
         if (!$('discover').hidden) return this.show('choose', '내가 색칠한 꽃을 눌러보세요')
+        if (bloom.found && document.querySelector('.camera-actions:not([hidden]) #portal:not([hidden])'))
+          return this.show('portal', '꽃 뒤의 문을 누르면 새 정원으로 가요')
         if (bloom.found && document.querySelector('.camera-actions:not([hidden])'))
           return this.show('photo', '촬영한 사진은 JPG로 저장할 수 있어요')
         return this.show('flower', '분홍빛 길을 따라 내 꽃을 찾으세요')

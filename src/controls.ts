@@ -133,13 +133,13 @@ export class Controls {
     this.keys.clear()
     this.touches.clear()
   }
-  update(pose: Pose, seconds: number, elevated = false) {
+  update(pose: Pose, seconds: number, elevated = false, allowed?: (p: Point) => boolean) {
     if (!this.keysEnabled()) return
     const axis = (key: string, arrow: string) => Number(this.keys.has(key) || this.keys.has(arrow))
     const right = axis('KeyD', 'ArrowRight') - axis('KeyA', 'ArrowLeft') + this.move.x
     const forward = axis('KeyW', 'ArrowUp') - axis('KeyS', 'ArrowDown') + this.move.z
     if (elevated) turn(pose, right, -forward, Math.min(0.18, seconds) * 1.31)
-    else advance(pose, right, forward, seconds)
+    else advance(pose, right, forward, seconds, allowed)
   }
   setupMap(getMap: () => GardenMap, paint: () => void, select: (place: Destination) => void) {
     let tap: Point | undefined

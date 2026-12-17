@@ -104,8 +104,11 @@ export class Daylight {
         key + (!this.enabled ? '-plain' : this.lightweight && foliage ? '-leaf' : '-sun')
       mat.onBeforeCompile = (shader, renderer) => {
         compile.call(mat, shader, renderer)
-        if (!this.enabled) return
+        // Three reuses the last uniform table when a cached program is
+        // selected again. Keep the shadow matrix and sampler in the plain
+        // variant too, or returning to film projects an unrelated texture.
         Object.assign(shader.uniforms, this.params)
+        if (!this.enabled) return
         if (foliage && this.lightweight) {
           // Overlapping leaves have a high fill cost. Light the four corners
           // during slow motion, then restore per-fragment light when still.
