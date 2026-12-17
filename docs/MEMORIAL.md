@@ -68,11 +68,19 @@ PC에서는 W로 걷고 드래그로 둘러본다. 터치에서는 왼손으로 
 
 동쪽의 청색, 남쪽의 적색, 가운데의 황색, 서쪽의 백색, 북쪽의 흑색을 모은다. 어느 색을 마지막에 모아도 바다 쪽 섬에서 **달빛 아래 처용무**가 시작된다. 다섯 무용수의 옷빛은 다르고 얼굴에는 같은 붉은 탈을 쓴다. 게임의 음량은 처음에 0이다. 소리를 들으려면 산책 화면에서 음량을 올린다.
 
-[![소매를 펼치는 황색 무용수의 붉은 처용탈. 누르면 공연 영상 파일이 열린다.](evidence/memorial/close.jpg)](evidence/memorial/cheoyongmu.mp4)
+[![한삼을 위로 뿌리는 세 무용수. 누르면 공연 영상이 열린다.](evidence/memorial/silk.jpg)](evidence/memorial/cheoyongmu.mp4)
 
-[공연 영상 열기 · 20초, 1280×720, H.264/AAC](evidence/memorial/cheoyongmu.mp4)
+[공연 영상 열기 · 20초, 1280×720, H.264/AAC](evidence/memorial/cheoyongmu.mp4) · [네 장면의 수정 전후 비교](evidence/memorial/comparison.jpg) · [장면별 느린 재생](evidence/memorial/index.html#film)
 
-게임에서 확인한 [무용수 근경](evidence/memorial/solo.jpg) · [대형 이동](evidence/memorial/form.jpg) · [다섯 무용수](evidence/memorial/five.jpg) · [공연을 마친 뒤](evidence/memorial/dance.jpg)
+| [4초 · 소매 거두기](evidence/memorial/close.jpg) | [15초 · 옆걸음](evidence/memorial/step.jpg) | [18초 · 다섯 사람의 군무](evidence/memorial/line.jpg) |
+| --- | --- | --- |
+| ![허리를 숙이고 흰 한삼을 가슴 쪽으로 거두는 황색 무용수](evidence/memorial/close.jpg) | ![한 발을 딛고 소매를 펴는 청색 무용수](evidence/memorial/step.jpg) | ![한 줄로 모여 소매를 뿌리는 다섯 무용수](evidence/memorial/line.jpg) |
+
+한삼은 손목에서 길게 이어지는 흰 천이다. 이 공연에서는 [열 장의 한삼](../src/memorial/hansam.ts)을 무대 좌표에서 초당 96번 계산한다. 손에 모인 천이 끝으로 갈수록 넓어지고, 손목이 멈춰도 끝자락은 관성으로 계속 움직이다가 중력과 공기 저항을 받아 내려온다. 5초부터 소매를 뿌릴 때 손의 최고점과 한삼 끝의 최고점 사이에는 약 0.17~0.25초 차이가 있다. [직조 무늬와 주름](../src/memorial/drape.ts)은 천과 함께 구부러진다.
+
+[다섯 사람의 동작](../src/memorial/steps.ts)은 바닥을 딛는 발을 고정하고 허리와 어깨, 팔꿈치와 손목으로 이어진다. 무게를 옮기는 동안 [옷자락과 소매](../src/memorial/costume.ts)가 발과 팔의 움직임에 따라 벌어진다. 탈은 고개와 함께 기울고 귀고리와 사모의 꽃은 고개가 돌아간 뒤에 조금 더 움직인다. 오방 대형을 위에서 보여 주고, 다시 한 줄로 모일 때 청색 무용수의 옆걸음을 가까이에서 따라간다.
+
+게임에서 확인한 [무용수 근경](evidence/memorial/solo.jpg) · [한삼 뿌리기](evidence/memorial/toss.jpg) · [대형 이동](evidence/memorial/form.jpg) · [다섯 무용수](evidence/memorial/five.jpg) · [공연을 마친 뒤](evidence/memorial/dance.jpg)
 
 게임은 같은 장면과 음향을 실시간으로 만든다. 일시 정지·재생·건너뛰기가 가능하며, 다섯 색을 모으면 지도에서 **섬의 처용무 다시 보기**와 **처용탈 살펴보기**가 열린다. 영상 파일은 검토용으로 저장소에만 포함했다. [내보내기 방법](../README.md#화면과-영상-재생성)으로 같은 공연을 다시 녹화할 수 있다.
 
@@ -93,7 +101,7 @@ PC에서는 W로 걷고 드래그로 둘러본다. 터치에서는 왼손으로 
 
 ## 검증 방법
 
-Debian 13, Node.js 24.22.3, npm 11.19.1에서 실행했다. [단위 시험 34건과 브라우저 시험 38건의 결과](evidence/memorial/checks.txt)를 기록했다. 아래는 시스템 Chromium이 있는 Linux 기준이다. 다른 환경에서는 `npx playwright install chromium` 후 `CHROMIUM_PATH`를 생략할 수 있다.
+Debian 13, Node.js 24.22.3, npm 11.19.1에서 실행했다. [단위 시험 38건과 브라우저 시험 38건의 결과](evidence/memorial/checks.txt)를 기록했다. 메모리얼가든 브라우저 시험 5건은 모두 첫 실행에서 통과했다. 영상과 함께 실행했을 때 첫 정원 로딩에 18초를 넘긴 2건은 영상 출력용 Chromium과 CPU를 분리해 같은 빌드에서 통과했다. 아래는 시스템 Chromium이 있는 Linux 기준이다. 다른 환경에서는 `npx playwright install chromium` 후 `CHROMIUM_PATH`를 생략할 수 있다.
 
 ```sh
 npm ci
@@ -106,9 +114,11 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memori
 ```
 
 - [단위 시험](../tests/memorial.test.ts)은 포탈 조건, 저장 기록 복구, 첫 금화 이전의 제한, 코인 수집 순서와 보행 가능 경로를 확인한다.
+- [공연 단위 시험](../tests/dance.test.ts)은 20초 동안 다섯 명의 양발과 팔 길이, 열 장의 한삼을 초당 48번 확인한다. 디딘 발이 미끄러지거나 천이 바닥 아래로 꺼지지 않는지, 한삼 끝이 손을 뒤따르는지 살핀다. 멈춤과 다시 보기, 프레임을 건너뛴 뒤 같은 시각에서 주름의 기준점이 일치하는지도 확인한다. 근경과 원경에서 한삼 양쪽 가장자리가 소매 끝과 이어지는지 별도로 검사한다.
 - [식재 위치 검사](../scripts/flowers.mjs)에서 12곳의 보행 경로에 카메라를 두고 포탈 안팎의 클릭 판정을 확인했다. 위치와 시간을 고정한 뒤 포탈을 열기 전과 촬영 중에 캔버스를 비교했다. 12곳 모두 그림이 일치했다.
 - [첫 산책 시험](../tests/garden.spec.ts)은 도안 색칠부터 금화 네 개와 무작위 장소의 꽃, 사진 저장, 포탈을 통한 왕복과 새 퀘스트까지 확인한다.
 - [두 번째 산책 시험](../tests/memorial.spec.ts)은 직접 색칠한 꽃에 네 금화와 꽃 앞 위치를 준비한 뒤 발견 버튼을 누른다. 긴 경로에서는 두 번째 정원의 위치를 덮어쓰지 않고 움직임과 가상 시계로 14곳을 돈다. 별도 시험으로 마지막 금화와 마지막 색을 따로 모으고 각 장면과 지도 복귀를 확인한다.
 - Chromium 156의 WebGL 2·SwiftShader 환경에서 하위 경로의 정적 빌드, 960×540 마우스·키보드, [568×320 터치](evidence/memorial/mobile-west.jpg)와 [세로 전환](evidence/memorial/rotate.jpg)을 확인했다. [야경](evidence/memorial/mobile-night.jpg)에서 조감으로 복귀했을 때와 산책 중 화풍을 바꿨다가 복귀했을 때 같은 화면이 그려지는지도 비교했다.
 - 보조 시험에서 동작 줄이기를 켜고 태화강 꽃 앞과 경기장 금화 앞의 저장 상태를 준비했다. Linux [Firefox 162, 1120×630](evidence/memorial/firefox.jpg), [WebKit 27.2, 844×390에서 568×320으로 전환](evidence/memorial/webkit.jpg), [Chromium 156 오프라인, 844×390](evidence/memorial/offline.jpg)으로 W석·S9·야경·조감, 처용탈 확대와 공연, 태화강 복귀를 확인했다. 오프라인 시험은 첫 접속에서 서비스 워커가 게임을 저장한 뒤 네트워크를 끊고 새로고침했다.
+- 수정한 공연은 마지막 오방색을 얻기 직전부터 별도 저장을 이용해 [Chromium 오프라인](evidence/memorial/dance-chromium.jpg), [Linux WebKit](evidence/memorial/dance-webkit.jpg), [Linux Firefox](evidence/memorial/dance-firefox.jpg)에서 다시 확인했다. 재생과 일시 정지, 건너뛰기, 처용탈 감상, 지도에서 공연 다시 보기와 태화강 복귀까지 확인했다. 동영상 파일을 게임이나 오프라인 캐시에 넣지 않았다.
 - 실제 iPhone·Android, Safari, 모바일 GPU 성능과 스피커 청취는 미검증이다. 실기기에서는 홈 화면에서 설치본을 열고, 문수구장의 야경에서 가로·세로로 돌린 뒤 공연 재생 중 소리와 화면 복귀를 확인한다. [진행 기록](../PROGRESS.md)에 미검증 범위를 함께 적었다.

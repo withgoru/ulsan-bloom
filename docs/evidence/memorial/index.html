@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>문수축구경기장과 처용탈 · 메모리얼가든</title>
+    <title>문수축구경기장과 처용탈, 달빛 아래 처용무 · 메모리얼가든</title>
     <style>
       * {box-sizing:border-box}
       body {margin:0 auto; max-width:1360px; padding:0 4vw 6vw; background:#faf9f5; color:#153c38;
@@ -121,13 +121,27 @@
         </div>
       </section>
       <section id="film" class="pair">
-        <video controls playsinline preload="none" poster="close.jpg" src="cheoyongmu.mp4" aria-label="달빛 아래 처용무. 기악과 춤으로 구성된 창작 공연"></video>
+        <div>
+          <video controls playsinline preload="none" poster="silk.jpg" src="cheoyongmu.mp4" aria-label="달빛 아래 처용무. 기악과 춤으로 구성된 창작 공연"></video>
+          <div class="controls" id="film-cues" role="group" aria-label="공연 구간과 재생 속도" hidden>
+            <button data-time="4">소매 거두기</button>
+            <button data-time="5.16">한삼 뿌리기</button>
+            <button data-time="8.4">오방 대형</button>
+            <button data-time="14.54">옆걸음</button>
+            <button data-time="17.5">군무</button>
+            <button id="half-speed" aria-pressed="false">0.5배속</button>
+          </div>
+        </div>
         <div>
           <small>03 &nbsp; 바다의 섬</small>
           <h2>달빛 아래 처용무</h2>
           <p>다섯 색을 모두 모으면 섬에 불이 들어옵니다. 무용수들이 절을 올린 뒤 다섯 방향으로 흩어졌다가 다시 한 줄로 모입니다.</p>
-          <p>게임에서 만든 안무와 음악을 담은 20초 창작 공연입니다.</p>
-          <a href="cheoyongmu.mp4" download>공연 영상 받기 · MP4</a>
+          <p>5초부터 손이 내려온 뒤에도 천 끝이 잠시 더 솟는 모습을, 15초에는 청색 무용수가 옆으로 무게를 옮기는 모습을 볼 수 있습니다.</p>
+          <p class="hint">게임을 위해 만든 안무와 음악을 담은 20초 창작 공연입니다.</p>
+          <nav class="links" aria-label="처용무 영상과 비교 사진">
+            <a href="cheoyongmu.mp4" download>공연 영상 받기 · MP4</a>
+            <a href="comparison.jpg">수정 전후 비교</a>
+          </nav>
         </div>
       </section>
     </main>
@@ -139,6 +153,30 @@
         <a href="blossom.jpg">내 꽃</a><a href="complete.jpg">정원 완성</a>
       </nav>
     </footer>
+    <script type="module">
+      // Keep the film controls available even without WebGL or the Vite development server.
+      const movie = document.querySelector('#film video')
+      const cues = document.querySelector('#film-cues')
+      const half = document.querySelector('#half-speed')
+      const speed = () => half.setAttribute('aria-pressed', String(movie.playbackRate === 0.5))
+      movie.addEventListener('ratechange', speed)
+      half.addEventListener('click', () => {
+        movie.defaultPlaybackRate = movie.playbackRate === 0.5 ? 1 : 0.5
+        movie.playbackRate = movie.defaultPlaybackRate
+      })
+      for (const button of cues.querySelectorAll('[data-time]')) {
+        button.addEventListener('click', () => {
+          const jump = () => {
+            movie.onloadeddata = null
+            movie.currentTime = Number(button.dataset.time)
+          }
+          if (movie.readyState >= 2) jump()
+          else movie.onloadeddata = jump
+          movie.play().catch(() => movie.focus())
+        })
+      }
+      cues.hidden = false
+    </script>
     <script type="module" src="./review.js"></script>
   </body>
 </html>

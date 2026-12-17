@@ -133,6 +133,10 @@ npm run dev
 3. 문수축구경기장 이야기에서 **경기장 둘러보기**를 누르세요. 조감·정면·W석·S9·야경에서 드래그하거나 좌우 방향키로 돌릴 수 있습니다. 모은 금화의 이야기는 지도에서 다시 엽니다.
 4. 별도로 오방색 다섯 개를 모으면 [섬에서 펼쳐지는 처용무](docs/evidence/memorial/cheoyongmu.mp4)를 볼 수 있습니다. 지도에서 공연을 다시 보거나 [처용탈](docs/evidence/memorial/angles.jpg)을 확대해 돌려 보세요. **태화강으로**를 누르면 첫 정원으로 돌아갑니다.
 
+[![한삼을 하늘로 뿌리는 황색 무용수와 양옆의 홍색·흑색 무용수](docs/evidence/memorial/silk.jpg)](docs/evidence/memorial/cheoyongmu.mp4)
+
+**[달빛 아래 처용무](docs/evidence/memorial/cheoyongmu.mp4)** · 20초. 5초부터 한삼을 뿌릴 때 손이 내려온 뒤에도 천 끝이 잠시 더 솟습니다. 15초에는 청색 무용수가 발을 딛고 옆으로 무게를 옮깁니다. [네 장면의 수정 전후 비교](docs/evidence/memorial/comparison.jpg)와 [공연 동작과 자료](docs/MEMORIAL.md#처용탈과-섬-공연)를 볼 수 있습니다.
+
 | [W석 승강기 타워와 로비](docs/evidence/memorial/west.jpg) | [S9 콘크리트 골조](docs/evidence/memorial/south.jpg) | [빅 크라운 야경](docs/evidence/memorial/night.jpg) |
 | --- | --- | --- |
 | ![유리 로비 양쪽의 타워](docs/evidence/memorial/west.jpg) | ![남측 경사보와 외부 계단](docs/evidence/memorial/south.jpg) | ![경기장 지붕의 주황빛 조명과 파란 관중석](docs/evidence/memorial/night.jpg) |
@@ -234,9 +238,9 @@ npm run preview -- --base /ulsan-bloom/
 
 ## 검증 결과
 
-### 명세 1.14 메모리얼가든
+### 명세 1.15 메모리얼가든과 처용무
 
-Debian 13에서 [단위 시험 34개와 장거리 경로를 포함한 브라우저 시험 38개](docs/evidence/memorial/checks.txt)가 모두 통과했습니다. 새 폴더에서 잠금 파일로 다시 빌드한 33개 파일이 모두 일치했습니다. Chromium 156에서는 [두 번째 지도](docs/evidence/memorial/complete.jpg)의 14곳을 걸어서 찾고, [568×320 터치 화면](docs/evidence/memorial/mobile-west.jpg)에서 경기장 감상과 가로 복귀를 확인했습니다. Linux Firefox 162와 WebKit 27.2에서도 저장된 산책을 이용해 경기장과 처용탈, 공연, 태화강 복귀를 확인했습니다. [검증 방법과 실기기 확인 범위](docs/MEMORIAL.md#검증-방법)를 참고하세요.
+Debian 13에서 [단위 시험 38개와 장거리 경로를 포함한 브라우저 시험 38개](docs/evidence/memorial/checks.txt)가 통과했습니다. 브라우저 시험 중 36개가 첫 실행에서 통과했고, 첫 정원 로딩에 시간이 걸린 2개는 영상 출력과 CPU를 분리해 재실행했습니다. 새 폴더에서 잠금 파일로 다시 빌드한 33개 파일이 모두 일치했습니다. Chromium 156에서는 [두 번째 지도](docs/evidence/memorial/complete.jpg)의 14곳을 걸어서 찾고, [568×320 터치 화면](docs/evidence/memorial/mobile-west.jpg)에서 경기장 감상과 가로 복귀를 확인했습니다. Linux Firefox 162와 WebKit 27.2에서도 저장된 산책을 이용해 경기장과 처용탈, 공연, 태화강 복귀를 확인했습니다. [검증 방법과 실기기 확인 범위](docs/MEMORIAL.md#검증-방법)를 참고하세요.
 
 ### 명세 1.12 로컬 검증
 
@@ -330,6 +334,8 @@ node scripts/wildlife.mjs --video
 node scripts/wildlife.mjs --stone --video
 node scripts/wildlife.mjs --hall --video
 node scripts/memorial.mjs --video
+# 1080p 48fps로 저장하려면 위 명령 대신 아래 명령을 사용합니다.
+node scripts/memorial.mjs --full-hd
 ```
 
 Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 동영상에는 FFmpeg의 libx264가 필요합니다.
@@ -339,7 +345,7 @@ Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 
 - `compare.mjs`는 색칠 화면에서 완성한 꽃을 사용해 1440×810 화풍 비교 이미지 18장을 만듭니다. 특정 장소만 갱신하려면 `node scripts/compare.mjs arch bamboo`처럼 장소 ID를 넘깁니다. `--covers`는 첫 화면 배경 세 장을 만듭니다. `--landscape`는 강변 필름에서 백로상과 식생 10개 시점을 저장합니다. [전후 비교](docs/evidence/index.html#landscape)의 이전 사진은 5440a70에서 같은 시점으로 찍었습니다.
 - `field.mjs`는 색칠한 꽃을 들고 출발해 백로를 발견한 뒤, [세 장소의 숨은 장면](docs/evidence/index.html#field-movie)을 1280×720, 초당 12장으로 기록합니다. 장소별 출발 위치와 대숲의 꽃 자리를 지정하고 마우스로 시선을 바꿉니다. 각 장면에서 수첩 개수가 늘어나는지 검사합니다.
 - `wildlife.mjs`는 정해진 시각마다 실제 3D 장면을 다시 그려 초당 24장으로 합칩니다. 다리 위에서 난간까지 이동해 1배에서 3배로 당기는 [태화루 영상](docs/evidence/hall.mp4)은 16초입니다. 조작 화면을 뺀 장면이며, 이동 중 카메라가 보행 가능한지 매 프레임 검사합니다. 정지 화면만 만들려면 `--video`를 생략하세요. 암각화 영상은 장면 23초에 설명 7초를 덧붙였습니다. 게임에서는 보존 설명을 직접 닫을 때까지 읽을 수 있습니다.
-- [`memorial.mjs`](scripts/memorial.mjs)는 [검토 화면](docs/evidence/memorial/index.html)에서 문수구장의 다섯 시점을 저장합니다. `--video`를 더하면 게임의 섬 공연과 합성 음향을 초당 24장, 1280×720, 20초 분량의 MP4로 내보냅니다. FFmpeg에 AAC 인코더가 필요합니다. 기본 출력 경로는 `test-results/memorial-export`이고 `EVIDENCE`로 바꿀 수 있습니다.
+- [`memorial.mjs`](scripts/memorial.mjs)는 [검토 화면](docs/evidence/memorial/index.html)에서 문수구장의 다섯 시점을 저장합니다. 공연은 게임과 같은 코드로 20초간 그립니다. `--video`는 `cheoyongmu.mp4`(1280×720, 24fps), `--full-hd`는 `cheoyongmu-1080p.mp4`(1920×1080, 48fps)를 만듭니다. 두 방식 모두 4.42초와 6.04초의 사진도 저장합니다. 합성 음악을 넣기 위해 FFmpeg에 AAC 인코더가 필요합니다. 기본 출력 경로는 `test-results/memorial-export`이고 `EVIDENCE`로 바꿀 수 있습니다.
 
 ## 코드와 자산
 
@@ -349,6 +355,8 @@ Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 
 | `src/memorial/world.ts`, `industry.ts`, `future.ts`, `stories.ts` | 매립지와 정원, 코인별 모형, 울산 산업과 미래 이야기 |
 | `src/memorial/stadium.ts`, `grandstand.ts`, `westStand.ts`, `venue.ts` | 문수구장, 콘크리트 골조와 W석 로비, 다섯 시점 |
 | `src/memorial/mask.ts`, `study.ts`, `dance.ts`, `score.ts` | 처용탈 입체 모형, 섬 공연과 합성 음악 |
+| `src/memorial/steps.ts`, `choreography.ts`, `costume.ts`, `embroidery.ts` | 다섯 무용수의 디딤과 몸짓, 의상과 자수 |
+| `src/memorial/hansam.ts`, `drape.ts` | 한삼 열 장의 움직임, 주름과 가장자리 |
 | `src/scene/taehwaru.ts`, `src/scene/horizon.ts` | 태화루, 강변 절벽과 차량교, 강 건너 시가지 |
 | `src/world.ts`, `src/walk.ts` | 가상 좌표와 지형, 지점, 보행 경계, 산책 경로 |
 | `src/places.ts`, `src/elevations.ts` | 네 관람시설과 태화루 안내판의 설명·좌표와 도판 |
