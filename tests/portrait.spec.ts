@@ -7,7 +7,7 @@ import { capture, downloadPhoto, errors, expectReachable, record, reopen, setSav
 test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
 const edges = { top: 0, right: 0, bottom: 0, left: 0 }
 
-test('home-screen viewport spans the window while the editor avoids cutouts and home indicator', async ({
+test('home-screen viewport fills the window while the editor, walking controls and map stay in reach', async ({
   page,
 }) => {
   const failures = errors(page)
@@ -81,6 +81,34 @@ test('home-screen viewport spans the window while the editor avoids cutouts and 
     expect(await page.locator('#art').evaluate((el) => (el as HTMLCanvasElement).toDataURL())).toBe(pixels)
   }
   await capture(page, 'portrait-insets')
+
+  // The background still fills 844px when iOS reports only 780 visible pixels.
+  // Test the bottom of each hit area, not just whether its centre can be tapped.
+  await set(390, 844, 59, 34)
+  await measure(780)
+  const covered = 844 - 780
+  const visible = { ...safe, bottom: covered + safe.bottom + 20 }
+  await expectReachable(page.locator('#fill-empty,#plant,#colors button,#art'), visible)
+  await capture(page, 'portrait-app-editor')
+  await page.tap('#plant')
+  await expect(page.locator('#district')).not.toBeEmpty({ timeout: 40000 })
+  await expect(page.locator('#view')).toHaveCSS('height', '844px')
+  const thumbs = page.locator('#pad,#open-map')
+  await expectReachable(thumbs, visible)
+  await capture(page, 'portrait-app-walk')
+  await page.tap('#open-map')
+  await expectReachable(page.locator('#map button:visible,#chart'), visible)
+  await page.tap('#close-map')
+  // A zero inset can arrive independently of the viewport during rotation.
+  await screen.send('Emulation.setSafeAreaInsetsOverride', { insets: edges })
+  await expectReachable(thumbs, { ...edges, bottom: covered + 44 })
+  await measure()
+  await expect(page.locator('#pad')).toHaveCSS('bottom', '44px')
+  await set(844, 390, 0, 21, 47)
+  await expect(page.locator('#open-map')).toHaveCSS('bottom', '21px')
+  await set(390, 844, 59, 34)
+  await expect(page.locator('#pad')).toHaveCSS('bottom', '54px')
+  await expectReachable(thumbs, { ...safe, bottom: 54 })
   expect(failures).toEqual([])
 })
 

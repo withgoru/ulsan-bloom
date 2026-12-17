@@ -1,7 +1,7 @@
 # 진행 기록 — 태화강국가정원 꽃 찾기 체험
 
 - 최초 작성: 2026-12-15 (Asia/Seoul)
-- 현재 단계 — **명세 1.17은 메모리얼가든과 [처용무](docs/evidence/memorial/cheoyongmu.mp4), 두 정원의 세로 화면, 조선소 둘러보기를 포함한다.** [단위 44개와 브라우저 42개 시험](docs/evidence/yard/checks.txt)을 통과했다. 모바일 실기기 검증은 남아 있다.
+- 현재 단계 — 명세 1.17의 [기존 검증](docs/evidence/yard/checks.txt) 이후 [iPhone 세로 홈 화면 앱의 하단 잘림](docs/evidence/portrait/iphone-bottom.jpg)을 보완했다. 수정본은 단위 시험 44개와 관련 브라우저 시험 13개를 통과했다. 실제 iPhone에서의 재확인은 남아 있다.
 - 제품 기준: [SPEC.md](SPEC.md)
 - 작업 지침: [AGENTS.md](AGENTS.md)
 - 저장소와 공개 배포 브랜치 — withgoru/ulsan-bloom · `main`
@@ -881,3 +881,19 @@
 - 원격 `main`의 `97947a3`에서 이어진 메모리얼가든, 세로 화면, 조선소 전시의 아홉 커밋을 함께 확인했다. README에 꽃 뒤의 포탈에서 조선 금화까지 가는 방법을 적었다.
 - `1853af7`을 새 폴더에 풀어 잠금 파일로 설치했다. 단위 시험 44개, 타입 검사와 빌드가 통과했다. 정적 파일 33개는 [브라우저 시험을 마친 빌드](docs/evidence/yard/checks.txt)와 바이트 단위로 같았다. 서비스 워커 버전은 `0d1e69738c261ada`다.
 - `main` 병합 후의 테스트와 게시 상태는 [GitHub Pages 배포 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml?query=branch%3Amain)에서 확인할 수 있다.
+
+## 17. iPhone 홈 화면 앱의 세로 하단 조작부
+
+### 2026-12-17 23:00 KST — 잘림 재현과 배치 수정
+
+- `main`의 `c14623c`에서 `codex/iphone-pwa-bottom`을 열었다. 사용자가 iPhone 홈 화면 앱을 세로로 실행할 때 하단 버튼이 잘려 누르기 어렵다고 보고했다.
+- Chromium 터치 창을 390×844로 열고, 상단 59px·하단 34px의 안전 여백과 780px의 표시 높이를 모의로 적용했다. 퀘스트 시작 버튼 하단이 표시 경계보다 17px, 이동 패드와 미니맵이 30px 아래에 놓였다. 실제 기기의 표시 높이 차이는 미확인이다.
+- 배경과 3D 장면은 창 끝까지 유지하고, 하단 조작부와 창은 실제 표시 높이 안에 배치한다. 홈 동작을 위해 안전 여백에 20px을 더하고, 0으로 보고될 때도 최소 44px을 남긴다. 작은 화면의 색칠판은 남은 높이에 맞춰 여백과 도구를 조절한다.
+
+### 2026-12-17 23:09 KST — 세로 하단 버튼과 설치 앱 검증
+
+- [수정 전후 비교](docs/evidence/portrait/iphone-bottom.jpg)에서 같은 780px 표시 영역 기준으로 퀘스트 시작 버튼 아래에 63px, 이동 패드와 미니맵 아래에 54px이 남았다. [세로 시험](tests/portrait.spec.ts)은 버튼 전체가 보이는지와 중앙 터치를 검사한다. 하단 안전 여백이 0일 때 44px, 가로 전환 시 기존 21px, 세로 복귀 시 54px을 확인했다. 3D 캔버스는 세로에서 844px을 유지했다.
+- Debian 13, Node.js 24.22.3, Playwright 1.66.0, Chromium 156에서 `npm test` 44건과 `npm run build`를 통과했다. `CHROMIUM_PATH="$(command -v chromium)" npm run test:e2e -- tests/portrait.spec.ts tests/install.spec.ts tests/studio.spec.ts` 13건을 통과했다. 정적 빌드를 `/ulsan-bloom/`에서 실행했다.
+- Linux WebKit 27.2와 Chromium에서 iPhone의 독립 창과 안전 여백을 모의 적용했다. 저장한 산책으로 꽃 앞에서 촬영하고, 흔적 띠와 JPG 저장, 포탈, 두 번째 지도, 조선소와 문수구장, 처용탈과 처용무를 확인했다. WebKit에서 받은 1600×3691 JPG에 꽃과 좌표가 보였다. Chromium에서는 전망대 암호와 고래 장면의 재생 버튼도 확인했다.
+- 별도 Chromium 프로필에 이전 버전을 설치하고 iPhone 사용자 에이전트로 갱신했다. 새 캐시 `14b5f91a9ad4d01b`만 남은 뒤 서버를 끄고 앱을 다시 열었다. 꽃 이미지 해시, 퀘스트와 시점을 대조하고 지도 열기와 가로·세로 회전을 확인했다.
+- **미검증** — 실제 iPhone 홈 화면에서 아이콘으로 실행하고, 앱 전환과 회전 후에도 홈 제스처와 하단 터치가 충돌하지 않는지 확인해야 한다. 일반 탭과 가로 배치에는 이번 추가 여백을 적용하지 않는다.
