@@ -29,6 +29,10 @@
       .triptych a:hover img{transform:scale(1.024)}
       .triptych + p{margin-bottom:2.2em}
       main h2 {scroll-margin-block:16px}
+      .phones {grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 18px; max-width:1160px}
+      .phones img {aspect-ratio:auto}
+      .phones a {border:1px solid #15352414}
+      @media(max-width:740px) {.phones{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.phones figcaption{font-size:.85rem}}
       @media(max-width:740px) {section,.triptych{grid-template-columns:1fr}header{padding-top:34px}}
       .feature {background:#102b38; border-radius:22px; margin:1.6em 0 1.5em; overflow:hidden; color:#f5f8f2}
       .feature figcaption {padding:16px 24px 20px; display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:5px 15px}
@@ -118,6 +122,7 @@
       <nav aria-label="검증 기록 차례">
         <a id="play" hidden>정원 열기 ↗</a>
         <a href="memorial/index.html">문수축구경기장과 처용탈</a>
+        <a href="#portrait">세로로 걷는 두 정원</a>
         <a href="#mobile">가로 화면과 홈 화면 앱</a>
         <a href="#hall-sign">북쪽 난간의 안내판</a>
         <a href="#hall">십리대밭교에서 본 태화루</a>
@@ -143,6 +148,26 @@
       </nav>
     </header>
     <main>
+      <h2 id="portrait">세로로 걷는 두 정원</h2>
+      <p>390×844 크기의 Chromium 터치 화면에서 벚꽃을 칠했습니다. 왼쪽 패드로 걷고 오른쪽에서 시선을 돌리며 금화 네 개를 모았습니다. 지도로 꽃을 찾아 <a href="portrait/flower.jpg">세로 기념사진 원본</a>을 저장하고 <a href="portrait/arrival.jpg">두 번째 정원</a>으로 넘어갔습니다.</p>
+      <section class="phones">
+        <figure><a href="portrait/color.jpg"><img src="portrait/color.jpg" width="390" height="844" alt="벚꽃을 분홍과 연보라로 칠하고 중심을 노랑으로 채운 화면" loading="lazy"></a><figcaption>도안과 두 색 그라데이션</figcaption></figure>
+        <figure><a href="portrait/walk.jpg"><img src="portrait/walk.jpg" width="390" height="844" alt="실개천 꽃길에서 시작한 조작 연습" loading="lazy"></a><figcaption>이동 패드와 미니맵</figcaption></figure>
+        <figure><a href="portrait/map.jpg"><img src="portrait/map.jpg" width="390" height="844" alt="북쪽을 위로 유지한 태화강국가정원 지도와 내 꽃 길 안내" loading="lazy"></a><figcaption>네 번째 금화와 꽃의 위치</figcaption></figure>
+        <figure><a href="portrait/portal.jpg"><img src="portrait/portal.jpg" width="390" height="844" alt="발견한 벚꽃 뒤에 빛나는 메모리얼가든 입구" loading="lazy"></a><figcaption>내 꽃과 열린 포탈</figcaption></figure>
+        <figure><a href="portrait/arrival.jpg"><img src="portrait/arrival.jpg" width="390" height="844" alt="소환 지점에서 가까이 보이는 기초 금화" loading="lazy"></a><figcaption>매립지에서 찾는 첫 금화</figcaption></figure>
+        <figure><a href="portrait/atlas.jpg"><img src="portrait/atlas.jpg" width="390" height="844" alt="섬 공연과 처용탈 감상이 열린 두 번째 지도" loading="lazy"></a><figcaption>메모리얼가든 지도</figcaption></figure>
+        <figure><a href="portrait/stadium.jpg"><img src="portrait/stadium.jpg" width="390" height="844" alt="청색 관중석이 보이는 문수구장 조감과 안내문" loading="lazy"></a><figcaption>문수구장과 울산 이야기</figcaption></figure>
+        <figure><a href="portrait/finish.jpg"><img src="portrait/finish.jpg" width="390" height="844" alt="금화 아홉 개를 모은 뒤 메모리얼가든에 핀 꽃과 완성 안내" loading="lazy"></a><figcaption>다시 피어난 꽃</figcaption></figure>
+        <figure><a href="portrait/whales.jpg"><img src="portrait/whales.jpg" width="390" height="844" alt="별빛을 가르며 태화강을 지나는 고래와 돌고래 무리" loading="lazy"></a><figcaption>전망대에서 만난 고래</figcaption></figure>
+        <figure><a href="portrait/stone.jpg"><img src="portrait/stone.jpg" width="320" height="568" alt="삼호 강가에서 멈춘 반구대 암각화 장면" loading="lazy"></a><figcaption>강에서 솟은 반구대 암각화</figcaption></figure>
+        <figure><a href="portrait/island.jpg"><img src="portrait/island.jpg" width="390" height="844" alt="달빛 아래 섬 무대의 다섯 무용수" loading="lazy"></a><figcaption>오방색으로 연 처용무</figcaption></figure>
+        <figure><a href="portrait/mask.jpg"><img src="portrait/mask.jpg" width="390" height="844" alt="세로 화면에 맞춰 회전하는 처용탈과 사모" loading="lazy"></a><figcaption>처용탈 돌려보기</figcaption></figure>
+      </section>
+      <p>두 번째 지도와 완성 장면, 고래, 암각화와 섬의 공연은 각각 저장한 산책에서 촬영했습니다. <a href="portrait/atlas.jpg">메모리얼가든 지도</a>에서 <a href="portrait/venue.jpg">문수구장</a>과 공연을 다시 볼 수 있습니다. <a href="portrait/insets.jpg">상단 47px와 하단 34px의 여백</a>은 브라우저에서 모의로 설정했습니다. 실제 iPhone 홈 화면 앱의 여백은 미검증입니다.</p>
+      <p>Linux Chromium에 앱을 설치해 <a href="portrait/pwa-start.jpg">독립 창</a>을 열었습니다. 임시 서버를 종료하고 새로고침한 뒤에도 <a href="portrait/pwa-after.jpg">세로로 산책</a>하고 <a href="portrait/pwa-return.jpg">지도를 펼친 채 회전</a>할 수 있었습니다.</p>
+      <p>같은 Chromium 프로필에서 <a href="portrait/cache-old.jpg">가로로만 실행되던 앱</a>을 <a href="portrait/cache-new.jpg">새 버전으로 업데이트</a>했습니다. 서버를 종료한 뒤에도 <a href="portrait/cache-resumed.jpg">같은 산책을 세로로</a> 이어갈 수 있었습니다.</p>
+      <p>회전 직후 안전 여백이 늦게 변하는 경우를 시험했습니다. <a href="portrait/map-before.png">표시 영역보다 84px 작았던 지도</a>를 다시 그려 <a href="portrait/map-square.jpg">표시 영역과 일치하도록 조정</a>했습니다. 완성 장면에서 <a href="portrait/finish-before.jpg">양옆이 잘리던 꽃</a>도 <a href="portrait/finish.jpg">설명 위로 온전히</a> 들어옵니다.</p>
       <h2 id="mobile">짧은 가로 화면과 홈 화면 앱</h2>
       <p>브라우저 메뉴를 제외한 공간이 844×280인 경우를 재현했습니다. Chromium 터치 모드에서 색칠 영역 한 변이 151px에서 250px로 늘었습니다. 좌우에 47px, 아래에 21px의 안전 여백을 적용했을 때는 235px입니다.</p>
       <section class="pair">
@@ -195,7 +220,7 @@
       <p class="guide-route"><a class="start-game" hidden>정원에서 열어 보기 ↗</a><a href="hall-touch-turn.jpg">터치 전</a><a href="hall-touch.jpg">누각 바라보기</a><a href="webkit-hall-card.jpg">WebKit</a><a href="firefox-hall-card.jpg">Firefox</a><a href="#hall">1배와 3배 비교</a></p>
       <details>
         <summary>터치 화면의 가로 복귀와 화풍 바꾸기</summary>
-        <p>설명을 펼쳐 둔 채 <a href="hall-touch-portrait.jpg">세로로 돌리면 회전 안내</a>가 보입니다. 가로로 돌리면 안내문으로 돌아옵니다. 390 × 320에서는 <a href="hall-touch-sources.jpg">아래로 스크롤</a>한 뒤 출처와 버튼을 확인하고 <a href="hall-touch-small.jpg">태화루 쪽으로 시선을 맞췄습니다.</a></p>
+        <p>설명을 펼쳐 둔 채 <a href="hall-touch-portrait.jpg">세로로 돌려도 안내판</a>을 읽을 수 있습니다. 가로로 돌아와도 열린 안내문은 유지됩니다. 390 × 320에서는 <a href="hall-touch-sources.jpg">아래로 스크롤</a>한 뒤 출처와 버튼을 확인하고 <a href="hall-touch-small.jpg">태화루 쪽으로 시선을 맞췄습니다.</a></p>
         <p>북쪽 난간 앞에서 <a href="hall-touch-map.jpg">지도를 열고 닫은 뒤</a> 배경 메뉴에서 화풍을 바꿨습니다. 현재 위치, 강 건너 누각의 방향, 금화 개수는 같았습니다.</p>
         <section class="triptych">
           <figure><a href="hall-touch-plain.jpg"><img src="hall-touch-plain.jpg" width="568" height="320" alt="햇살 정원의 안내판과 강 너머 누각" loading="lazy"></a><figcaption>햇살 정원</figcaption></figure>
@@ -838,8 +863,8 @@
       <p>844×390과 390×844를 오갔습니다. 첫 산책에서는 연습 중인 그림과 보행 위치를 복원했습니다. 두 번째 산책에서는 패드로 십리대숲까지 걸어가 촬영하고, 미리보기에서 화면을 돌렸다 돌아와 JPG를 저장했습니다.</p>
       <section>
         <figure>
-          <a href="08-portrait.jpg"><img src="08-portrait.jpg" alt="08  ·  세로 전환 시 일시정지" loading="lazy"></a>
-          <figcaption>08  ·  세로 전환 시 일시정지</figcaption>
+          <a href="08-portrait.jpg"><img src="08-portrait.jpg" alt="08  ·  세로 전환 후 같은 꽃 이어 칠하기" loading="lazy"></a>
+          <figcaption>08  ·  세로 전환 후 같은 꽃 이어 칠하기</figcaption>
         </figure>
         <figure>
           <a href="09-touch-drawing.jpg"><img src="09-touch-drawing.jpg" alt="09  ·  가로 복귀 후 그림 유지와 편집" loading="lazy"></a>

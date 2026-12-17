@@ -1,12 +1,12 @@
 # 진행 기록 — 태화강국가정원 꽃 찾기 체험
 
 - 최초 작성: 2026-12-15 (Asia/Seoul)
-- 현재 단계 — **처용무의 한삼과 다섯 무용수의 동작을 보완하고 영상과 게임에서 검증했다(명세 1.15).** [수정 영상](docs/evidence/memorial/cheoyongmu.mp4) · [네 장면 비교](docs/evidence/memorial/comparison.jpg) · [후속 메모](#후속-작업-메모) · [경로·근거·검증](docs/MEMORIAL.md) · [웹 제안서](https://withgoru.github.io/ulsan-bloom/proposal/) · [모바일 비교와 앱 창](docs/evidence/index.html#mobile) · [실기기와 현장 확인 범위](#7-남은-검증과-첫-행동)
+- 현재 단계 — **두 정원의 세로 화면과 홈 화면 앱의 높이 보정을 구현했다. iPhone 실기기에서 빈 띠가 사라졌는지는 미검증이다.** 이전 단계의 [처용무 영상](docs/evidence/memorial/cheoyongmu.mp4)은 메모리얼가든에 유지했다.
 - 제품 기준: [SPEC.md](SPEC.md)
 - 작업 지침: [AGENTS.md](AGENTS.md)
-- 저장소와 브랜치 — withgoru/ulsan-bloom · `codex/memorial-garden` (공개 배포는 `main`)
+- 저장소와 브랜치 — withgoru/ulsan-bloom · `codex/mobile-portrait` (공개 배포는 `main`)
 - 공개 배포 — [GitHub Pages](https://withgoru.github.io/ulsan-bloom/) · [커밋별 실행 결과](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)
-- [실행 방법](README.md) · [태화루와 안내판](docs/evidence/index.html#hall-sign) · [산책과 JPG](docs/evidence/index.html#trail) · [관찰 수첩](docs/evidence/index.html#ideas) · [네 장면 영상](docs/evidence/index.html#field-movie) · [식생과 백로상 비교](docs/evidence/index.html#landscape) · [도안과 색칠 영상](docs/evidence/index.html#flowers) · [두 번의 산책](docs/evidence/index.html#walks) · [암면 비교](docs/evidence/index.html#rock) · [화풍 3종·장소 6곳 비교](docs/evidence/looks/index.html) · [산책 화면·JPG·12개 식재 지점](docs/evidence/index.html) · [관람시설 자료](docs/LANDMARKS.md) · [대숲 위치 근거](docs/GEOGRAPHY.md)
+- [실행 방법](README.md) · [세로 플레이](docs/evidence/portrait/README.md) · [태화루와 안내판](docs/evidence/index.html#hall-sign) · [산책과 JPG](docs/evidence/index.html#trail) · [관찰 수첩](docs/evidence/index.html#ideas) · [네 장면 영상](docs/evidence/index.html#field-movie) · [식생과 백로상 비교](docs/evidence/index.html#landscape) · [도안과 색칠 영상](docs/evidence/index.html#flowers) · [두 번의 산책](docs/evidence/index.html#walks) · [암면 비교](docs/evidence/index.html#rock) · [화풍 3종·장소 6곳 비교](docs/evidence/looks/index.html) · [산책 화면·JPG·12개 식재 지점](docs/evidence/index.html) · [관람시설 자료](docs/LANDMARKS.md) · [대숲 위치 근거](docs/GEOGRAPHY.md)
 
 이 문서는 실제로 한 일과 다음 행동을 기록한다. 계획을 완료로 표시하거나, 테스트를 실행하지 않고 통과로 표시하지 않는다. 날짜는 Asia/Seoul 기준으로 기록한다.
 
@@ -16,7 +16,7 @@
 - [x] 꽃송이 도안 10종에 13색 단색과 두 색의 그라데이션 적용. 자유 그리기와 외부 이미지 입력 제외.
 - [x] 기본 줄기·잎을 붙이는 방식 결정.
 - [x] 태화강국가정원 FPV 체험과 십리대숲 위치 중심의 공간 재현 방향 결정.
-- [x] 가로 전용 화면과 모바일 이동 패드 결정.
+- [x] 모바일 이동 패드를 채택했다. 화면 방향은 명세 1.16에서 가로·세로로 확대했다.
 - [x] 오른쪽 아래 원형 미니맵과 전체 2D 지도 요구사항 반영.
 - [x] 미니맵·전체 지도에 꽃 위치를 발견 전부터 표시하도록 반영.
 - [x] 발견 장면·원본 꽃·가상 좌표가 담긴 JPG 결과물 요구사항 정리.
@@ -48,6 +48,7 @@
 - [x] 북쪽 난간의 태화루 안내판을 마우스·터치·E 키로 열었다. 한국관광공사와 『고려사』, 『울산역사문화대전』의 원문을 대조했다.
 - [x] 짧은 가로 화면에서 색칠 도구와 수첩을 재배치했다. 하위 경로에서 설치 자산, 독립 창과 브라우저, 오프라인 재실행 및 두 버전 전환을 확인했다.
 - [ ] 울산시 관람시설 네 페이지의 본문 전체와 페이지 내 첨부 지도는 HTTP 503으로 직접 대조하지 못했다.
+- [x] [세로 산책과 두 번째 정원 입장](docs/evidence/portrait/README.md), 가로·세로 전환, 안전 여백 모의 입력과 세로 JPG 저장을 확인했다.
 - [ ] 모바일 실기기, Safari, 실제 단말 GPU 성능과 스피커로 듣는 음량은 미검증이다.
 - [x] [자동 배포](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) 후 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)의 파일 22개와 로컬 빌드를 대조했다.
 - [x] 태화강의 꽃 뒤 포탈로 삼산·여천매립장에 입장하고 금화 9개, 오방색 5개, 섬 공연, 처용탈 감상과 원래 정원 복귀를 연결했다.
@@ -63,7 +64,7 @@
 | D03 | 기본 줄기·잎을 붙인 내 꽃 한 개를 무작위 식재 | 확정 |
 | D04 | 태화강국가정원을 거니는 FPV 체험 | 확정 |
 | D05 | 십리대숲의 실제 위치가 재현의 핵심. 나머지 세부 시설은 재구성 가능 | 확정 |
-| D06 | 가로 화면에서만 체험. 세로 안내는 `화면을 눕혀주세요` | 확정 |
+| D06 | 가로·세로에서 두 정원을 체험하며 화면 회전 시 입력을 해제하고 상태를 보존한다. | 사용자 요청 · 명세 1.16 |
 | D07 | 모바일 이동 패드와 PC·모바일 공통 서비스 | 확정 |
 | D08 | 오른쪽 아래 원형 미니맵에 현재 위치 표시. 네 번째 금화로 꽃이 핀 순간부터 발견 전에도 꽃 표시 | 확정 |
 | D09 | 미니맵을 누르면 태화강국가정원 전체 2D 지도 열림 | 확정 |
@@ -111,7 +112,7 @@
 | 식생과 조형물 | 풀과 나무에 배포물에 포함한 두 가지 CC0 텍스처를 쓴다. [현장 사진](docs/LANDMARKS.md)을 참조해 아치 왼쪽의 날개를 든 백로와 받침대를 직접 모델링했다. |
 | 그림·저장 | 도안 ID와 버전, 면별 색 번호 및 1024×1024 투명 PNG를 IndexedDB에 한 작품만 저장한다. PNG Blob 저장이 실패하면 원본 바이트로 재시도한다. 복원할 때는 유효한 도안과 색으로 다시 그린다. |
 | 렌더링 | 밝은 낮, 영역별 식생 묶음과 거리별 생략, 기본 렌더 최대 210만 픽셀. 프레임 간격이 반복해서 65ms를 넘으면 이동 중 최대 17.5만 픽셀로 줄인다. 정지 후 170ms가 지나거나 사진을 찍을 때 기본 해상도로 복귀한다. 특수 장면은 느린 경우 34.2만 픽셀까지 낮춘다. |
-| JPG | 가로 1600px, 세로는 장면의 종횡비에 맞춘 높이에 228px의 정보 영역을 더한다. 품질 0.93으로 출력한다. 원본 그림과 구역명·고정 좌표를 넣을 공간을 확보했다. |
+| JPG | 폭 1600px 기준으로 장면의 종횡비를 지키고 아래에 228px의 정보 영역을 더한다. 4096px을 넘으면 전체를 같은 비율로 축소한다. 품질 0.93으로 출력한다. 원본 그림과 구역명·고정 좌표를 넣을 공간을 확보했다. |
 | 메모리얼가든 | 첫 금화는 출발점에서 6.8m 앞이다. 정원 금화와 오방색의 나머지 순서는 자유다. 태화강에서 색칠한 꽃이 정원 완성 장면에 다시 핀다. |
 | 처용무 | 20초의 창작 공연과 입체 감상을 지도에서 다시 열 수 있다. 게임은 필요한 장면을 실시간으로 그린다. 검토용 동영상은 빌드와 오프라인 캐시에 포함하지 않는다. |
 | 문수축구경기장 | 정원의 축소 모형을 그대로 사용해 조감·정면·W석·S9·야경을 보여 준다. 지붕과 철골의 반복 구간은 사진의 비율에 맞춰 72개로 잡았다. |
@@ -143,7 +144,7 @@
 | M0 | 저장소·참고 자료·대숲 위치 근거 확인 | DONE | [자료와 기준점](docs/GEOGRAPHY.md) |
 | M1 | 공통 좌표, 지형·길·대숲, FPV와 지도 연결 | DONE | src/world.ts, src/walk.ts, src/map.ts, src/scene/ |
 | M2 | 도안 색칠, 꽃 표현, 무작위 식재, 저장 복원 | DONE | src/templates.ts, src/drawing.ts, src/storage.ts, src/scene/bloom.ts |
-| M3 | PC·모바일 입력, 가로 전용, UI 상태 전환 | DONE | src/controls.ts, tests/garden.spec.ts |
+| M3 | PC·모바일 입력, UI 상태 전환 | DONE | src/controls.ts, tests/garden.spec.ts |
 | M4 | 발견, 촬영 합성, JPG 미리보기·다운로드 | DONE | src/postcard.ts, 다운로드 JPEG 확인 |
 | M5 | 경관 보완, 전체 흐름·정적 빌드 검증 | DONE | [브라우저 시험](tests/garden.spec.ts), [화면·JPG 모음](docs/evidence/index.html) |
 | 후속 | 네 시설·길 안내·첫 접근 효과·대나무·화풍 비교 | DONE | [구현 자료](docs/LANDMARKS.md) · [비교 화면](docs/evidence/looks/index.html) · [산책](docs/evidence/index.html#landmarks) |
@@ -156,6 +157,8 @@
 | 후속 8 | 메모리얼가든, 오방색과 처용무, 처용탈 감상 | DONE | [진행과 검증](docs/MEMORIAL.md) · [코드](src/memorial) · [브라우저 시험](tests/memorial.spec.ts) |
 | 후속 9 | 문수구장 청색 관중석, W석과 S9 구조, 야경 감상 | DONE | [문수구장](docs/MEMORIAL.md#문수축구경기장) · [콘크리트 골조](src/memorial/grandstand.ts) · [W석](src/memorial/westStand.ts) |
 | 후속 10 | 한삼과 다섯 사람의 디딤, 옷자락과 장식의 움직임 | DONE | [게임 화면](docs/evidence/memorial/toss.jpg) · [동작 시험](tests/dance.test.ts) · [전후 비교](docs/evidence/memorial/comparison.jpg) · [검증 기록](docs/evidence/memorial/checks.txt) |
+| 후속 11 | 두 정원의 세로 플레이와 홈 화면 높이 보정 | DONE | [세로 화면](src/portrait.css) · [검증 사진](docs/evidence/portrait/README.md) · [시험 결과](docs/evidence/portrait/checks.txt) |
+| 단말 확인 | iOS 홈 화면 여백과 Android 터치 실측 | BLOCKED | 실기기 없음 · [확인 순서](docs/evidence/portrait/README.md#실기기에서-확인할-것) |
 | 배포 | 명세 1.11 main 병합, GitHub Actions 빌드와 Pages 게시 | DONE | [배포 워크플로](.github/workflows/pages.yml) · [최초 배포 기록](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) · [공개 주소](https://withgoru.github.io/ulsan-bloom/) |
 
 상태는 `TODO`, `DOING`, `BLOCKED`, `DONE` 중 하나로 기록한다. `DONE`에는 변경 파일과 검증 결과 또는 증거가 필요하다.
@@ -168,10 +171,10 @@
 | A02 | 도안·색·투명 배경과 줄기·잎 | 통과 | [편집](docs/evidence/02-drawing.jpg) → [정원](docs/evidence/06-flower.jpg) → [사진](docs/evidence/taehwa-bloom.jpg). 꽃 바깥의 알파값 0과 꽃술의 단색, 꽃잎 양 끝의 색 차이를 픽셀로 확인했다. |
 | A03 | 유효 식재, 새로고침·회전 후 그림과 위치 유지 | 통과 | [각 후보의 시야](docs/evidence/sites.jpg)와 [경로 검사](tests/world.test.ts). 브라우저에서 PNG 해시·지점·좌표·발견 상태·시점을 복원하고 재식재 취소와 교체를 확인했다. |
 | A04 | PC 입력, 모바일 동시 터치, UI 분리 | 통과 · 터치 에뮬레이션 | [PC 이동](docs/evidence/05-bamboo.jpg), [패드·시선 동시 입력](docs/evidence/10-two-fingers.jpg). 지도에서 W와 드래그를 사용한 뒤 같은 시점인지 검사했다. |
-| A05 | 세로 안내, 정지와 복귀 | 통과 · 터치 에뮬레이션 및 PC | [세로 안내](docs/evidence/08-portrait.jpg), [복귀 후 편집](docs/evidence/09-touch-drawing.jpg). 누르던 면의 색칠 취소, 이동·시선 해제, 지도와 미리보기 유지, 정사각형 600×600도 확인했다. |
+| A05 | 세로 시작과 방향 전환, 입력 해제 | 통과 · 터치 에뮬레이션 | [두 정원](docs/evidence/portrait/README.md) · [세로 동선](tests/portrait.spec.ts) · [회전](tests/garden.spec.ts) |
 | A06 | 발견 전부터 원형 미니맵과 전체 지도에 두 위치 표시 | 통과 | [출발지](docs/evidence/03-walk.jpg), [전체 지도](docs/evidence/04-map.jpg), [터치 지도](docs/evidence/11-touch-map.jpg). |
 | A07 | 3D·지도·JPG 좌표 일치, 지도 종료 후 FPV 유지 | 통과 | 실개천 다리에서 남쪽 대숲 분기점, 서쪽 식재 지점 순으로 걸었다. 지도 닫기 전후 시점 일치. 카메라 X 262.59, Z 125.22 부근에서 [꽃](docs/evidence/06-flower.jpg) 좌표 X 260.0, Z 124.2를 출력했다. |
-| A08 | 실제 장면·원본·꽃 좌표가 담긴 JPG | 통과 | [PC 미리보기](docs/evidence/07-preview.jpg) · [PC JPG](docs/evidence/taehwa-bloom.jpg) · [터치 발견](docs/evidence/13-touch-found.jpg) · [회전 후 미리보기](docs/evidence/14-touch-preview.jpg) · [터치 JPG](docs/evidence/taehwa-touch.jpg). 추가로 [강변 필름](docs/evidence/taehwa-film.jpg), [수묵 담채](docs/evidence/taehwa-ink.jpg), [두 산책의 사진](docs/evidence/index.html#walks)과 [다른 두 브라우저의 사진](docs/evidence/index.html#browsers)을 열었다. |
+| A08 | 실제 장면·원본·꽃 좌표가 담긴 JPG | 통과 | [세로 JPG](docs/evidence/portrait/flower.jpg) · [PC 미리보기](docs/evidence/07-preview.jpg) · [PC JPG](docs/evidence/taehwa-bloom.jpg) · [터치 발견](docs/evidence/13-touch-found.jpg) · [회전 후 미리보기](docs/evidence/14-touch-preview.jpg) · [터치 JPG](docs/evidence/taehwa-touch.jpg). 추가로 [강변 필름](docs/evidence/taehwa-film.jpg), [수묵 담채](docs/evidence/taehwa-ink.jpg), [두 산책의 사진](docs/evidence/index.html#walks)과 [다른 두 브라우저의 사진](docs/evidence/index.html#browsers)을 열었다. |
 | A09 | 정적 빌드와 하위 경로 | 통과 · 로컬 및 GitHub Pages | [로컬 시험](playwright.config.ts)과 [공개 사이트](https://withgoru.github.io/ulsan-bloom/)에서 `/ulsan-bloom/`을 확인했다. HTML, 스크립트, 스타일, 폰트, 이미지, 라이선스 22개가 모두 HTTP 200으로 내려왔고 로컬 `dist/`와 바이트 단위로 일치했다. |
 | A10 | 환경·실행 결과·증거·제한 기록 | 통과 | [README](README.md), 아래 M5 로그, [검증 화면](docs/evidence/). |
 | A11 | 시설 4곳의 위치·외형 대조, 안내판과 산책 | 통과 · 대체 자료로 대조 | [출처별 확인 범위](docs/LANDMARKS.md) · [안내판과 경로](docs/evidence/index.html#landmarks). 출발점부터 걸어서 네 표지판을 읽고 마루에 올라갔다. 옥상에서 내려와 위치와 시선이 같은지 확인했다. |
@@ -197,7 +200,7 @@
 | A31 | 식생과 백로상 | 통과 · 시각 대조 | [10개 시점 비교](docs/evidence/index.html#landscape) · [안내판](docs/evidence/field-sign.jpg) · [식재 12곳](docs/evidence/sites.jpg) · [화풍 3종](docs/evidence/looks/index.html). 미니맵과 금화, 보행과 안내판 열기도 확인했다. |
 | A32 | 태화루와 동쪽 강 굽이 | 통과 | [실제 보행 1배](docs/evidence/hall-walk.jpg) · [3배](docs/evidence/hall-zoom.jpg) · [지도](docs/evidence/hall-map.jpg) · [시야 비교와 영상](docs/evidence/index.html#hall) · [각도 및 보행 경계 시험](tests/world.test.ts). 실측 거리는 미검증이다. |
 | A33 | 북쪽 난간 안내판과 출처 | 통과 | [마우스와 E 키](tests/garden.spec.ts) · [터치와 가로 복귀](tests/field.spec.ts) · [안내판과 자료 세 곳](docs/evidence/index.html#hall-sign) · [Firefox](docs/evidence/firefox-hall-card.jpg) · [WebKit](docs/evidence/webkit-hall-card.jpg). 시선 맞추기 전후에 위치·배율·금화와 수첩을 유지했다. |
-| A34 | 공간 절약과 홈 화면 앱 | 통과 · 실기기 미검증 | [844×280 전후](docs/evidence/index.html#mobile) · [잘림 영역과 입력](tests/studio.spec.ts) · [안내와 앱 창, 오프라인](tests/install.spec.ts). Linux Chromium에서 독립 창 실행과 안내 숨김을 확인했다. |
+| A34 | 공간 절약과 홈 화면 앱 | 통과 · 실기기 미검증 | [세로 여백](docs/evidence/portrait/insets.jpg) · [844×280 전후](docs/evidence/index.html#mobile) · [잘림 영역과 입력](tests/studio.spec.ts) · [안내와 앱 창, 오프라인](tests/install.spec.ts). Linux Chromium에서 독립 창 실행과 안내 숨김을 확인했다. |
 | A35 | 웹 제안서와 제출용 PDF | 정적 빌드 통과 | [별도 페이지와 게임 캐시 검사](tests/proposal.spec.ts). 제안서의 사진 19장과 인쇄 8쪽을 확인했다. PDF는 저장소에만 보관한다. |
 | A36 | 태화강 포탈과 사진 분리 | 통과 | [발견 후](docs/evidence/memorial/portal.jpg) · [실제 저장한 JPG](docs/evidence/memorial/flower.jpg) · [네 금화부터 복귀까지](tests/garden.spec.ts) |
 | A37 | 매립지와 첫 금화 | 통과 | [입장](docs/evidence/memorial/arrival.jpg) · [첫 금화](docs/evidence/memorial/basis.jpg) · [수집할 13개](docs/evidence/memorial/map.jpg) |
@@ -211,17 +214,18 @@
 
 ## 7. 남은 검증과 첫 행동
 
-1. **스마트폰 실기기 미검증.** 현재 환경에는 iOS·Android 단말이 없다. Safari와 Android Chrome에서 HTTPS 주소를 열어 홈 화면에 추가한다. 아이콘으로 다시 열어 주소창과 설치 안내가 사라지는지, 노치와 홈 표시줄이 버튼을 가리지 않는지 확인한다. 앱에서 가로로 열고, 색칠 중 회전 → 패드와 시선 동시 입력 → 지도 확대와 복귀 → 다리 북쪽 안내판 읽기와 회전 → 촬영 및 파일 앱에서 JPEG 열기를 우선 확인한다. 카메라를 두 손가락으로 확대해 동물 기록을 남기고, 대숲에서 하늘을 올려다보며 꽃빛과 수첩을 확인한다. 화면 안전 영역과 메모리 부담, GPU 성능을 측정한다. 스피커와 이어폰에서 작은 음량의 배경음과 효과음이 어떻게 들리는지도 확인한다.
+1. **스마트폰 실기기 미검증.** 현재 환경에는 iOS·Android 단말이 없다. Safari와 Android Chrome에서 HTTPS 주소를 열어 홈 화면에 추가한다. 아이콘으로 다시 열어 주소창과 설치 안내가 사라지는지, 노치와 홈 표시줄이 버튼을 가리지 않는지 확인한다. 아이콘을 눌러 세로로 시작한 뒤 상하단에 빈 띠가 남는지 살핀다. 색칠 중 회전 → 패드와 시선 동시 입력 → 지도 확대와 복귀 → 다리 북쪽 안내판 읽기와 회전 → 촬영 및 파일 앱에서 JPEG 열기를 우선 확인한다. 카메라를 두 손가락으로 확대해 동물 기록을 남기고, 대숲에서 하늘을 올려다보며 꽃빛과 수첩을 확인한다. 화면 안전 영역과 메모리 부담, GPU 성능을 측정한다. 스피커와 이어폰에서 작은 음량의 배경음과 효과음이 어떻게 들리는지도 확인한다.
 2. **공식 공간 경계 미검증.** 시청 페이지 HTTP 503과 해당 구역 GIS 파일 미확보로 측량 수준의 일치는 검증하지 못했다. 공식 자료를 확보하면 서쪽 교량, 실개천과 본류 사이 숲, 동쪽 아치교를 먼저 대조한다. 기존 지점의 좌표가 바뀌면 지도 버전을 올리고 복구 시험을 다시 실행한다.
 3. **울산시 네 관람시설 원문 페이지의 사진·지도는 미검증.** 접근할 수 있게 되면 네 시설의 현장 사진과 지도 위치를 [대조 자료](docs/LANDMARKS.md)와 비교한다. 특히 전망대 주변 동선과 만회정 앞 안내판 위치는 가상정원용으로 구성했다.
 4. **메모리얼가든 실측 및 공연 감수 미검증.** 게임의 부지와 경기장 비율은 사용자 제공 사진을 해석했다. 실제 동선이나 건축 치수에는 원도면 대조가 필요하다. 처용무는 전통 자료를 바탕으로 만든 창작 장면이다. 정식 전승 무보, 음악·탈의 세부 재현은 전문가 감수를 거치지 않았다.
 
 ### 후속 작업 메모
 
-2026-12-17 사용자 요청에 따라 처용무를 개선했다. 모바일 관련 검토와 구현은 별도 요청이 있을 때까지 보류한다.
+2026-12-17 사용자 요청에 따라 처용무를 개선했다. 같은 날 사용자가 세로 화면 지원을 요청해 보류를 해제했다.
 
 - [x] **처용무의 천과 인체 움직임.** 손목이 멈춘 뒤에도 한삼이 따라오다 접히고 가라앉도록 했다. 몸의 무게를 발에서 발로 옮기고 허리와 어깨, 소매, 고개를 함께 움직인다. [수정 전후](docs/evidence/memorial/comparison.jpg)와 [검증 내역](docs/MEMORIAL.md#검증-방법)을 남겼다.
-- [ ] **iOS 홈 화면 앱 여백과 모바일 세로 모드.** iOS Safari에서 PWA를 홈 화면에 추가해 실행해도 메뉴바 높이만큼 빈 공간이 남는다는 사용자 보고가 있다. 이 여백 문제를 해결하고 모바일 세로 모드 지원 가능성을 검토해 가로·세로 모두 지원하는 방향으로 진행한다.
+- [x] **두 정원의 세로 모드.** 조작 연습부터 메모리얼가든까지 세로로 진행하고, 회전 후에도 편집·산책·사진·공연을 이어간다.
+- [ ] **iOS 홈 화면 앱의 실기기 확인.** 사용자가 보고한 메뉴바 높이만큼의 빈 띠에 대응해 앱의 높이 계산과 상태 표시줄 설정을 변경했다. 기기 설치와 실행은 미검증이다. [점검 순서](docs/evidence/portrait/README.md#실기기에서-확인할-것)에 따라 재확인한다.
 
 ## 8. 작업 로그
 
@@ -769,3 +773,50 @@
 
 - 기본 `--video`와 `--full-hd` 모두 실제로 실행해 음성과 영상의 길이, 재생과 디코딩을 확인했다. 원본의 전달용 파일은 1080p 48fps, 비교 화면은 720p 48fps다. 저장소에는 한삼 테두리가 더 매끄러웠던 [풀HD에서 축소한 720p 24fps 검토본](docs/evidence/memorial/cheoyongmu.mp4)을 남겼다. [검증 결과](docs/evidence/memorial/checks.txt)에 프레임 수와 파일 해시를 기록했다.
 - 마지막으로 단위 시험 38건, 정적 빌드, 두 빌드와 일반 게임 미리보기의 33개 파일 일치를 확인했다. 첫 정원의 십리대숲 위치, 꽃과 코인, 공연이 열리는 조건은 그대로다. 모바일 세로 모드와 iOS 여백 관련 작업은 요청대로 보류했다. 실제 단말과 스피커, 전승 안무 감수는 7절의 미검증 항목으로 남긴다.
+
+## 15. 모바일 가로·세로 지원
+
+### 2026-12-17 18:00 KST — 입력과 앱 크기 기준 변경
+
+- 사용자 요청에 따라 메모리얼가든과 처용무 수정이 포함된 커밋에서 별도 브랜치로 전환했다. 가로 고정과 회전 안내를 해제하고, 실제 표시 영역이 변하면 이전 터치와 키 입력을 정리한 뒤 같은 장면을 다시 그리도록 변경했다.
+- 홈 화면 앱의 상태 표시줄 아래까지 배경을 그리도록 설정했다. 일반 브라우저는 보이는 높이를 따르고, 홈 화면에서는 큰 뷰포트 높이도 고려한다. 세로 화면에서 관찰한 기록을 복원하지 못하던 검사도 수정했다.
+- 세로 조작 배치, 카메라와 촬영, 두 정원의 브라우저 검증은 진행 중이다. 실제 iOS 홈 화면 앱의 여백은 미검증이다.
+
+### 2026-12-17 18:12 KST — 세로 색칠, 산책, 지도와 장면 연결
+
+- 휴대전화에서 도안 두 줄, 색칠판, 팔레트를 위에서 아래로 배치했다. 높이가 부족하면 도안 선택 목록을 쓴다. 이동 패드가 꽃 보기 버튼의 터치를 가로챘던 문제를 고쳤다.
+- 첫 정원 지도는 북쪽과 좌표를 유지하고, 확대 버튼과 길 안내를 캔버스 밖에 뒀다. 관찰 수첩, 은화와 명소 목록도 다시 배치했다. 메모리얼가든의 지도는 위에 고정하고 아래 목록을 스크롤한다.
+- 산책 중 좁은 화각을 보정했다. 고래와 암각화의 연출은 목표 폭을 기준으로 렌즈와 거리를 계산한다. 메모리얼가든의 이야기 창은 화면 아래에 놓고 위에 전시물이 보이도록 구도를 조정했다.
+- Debian Chromium 터치 에뮬레이션에서 390×844 색칠과 지도, 저장한 꽃 앞에서의 발견·JPG 다운로드·포탈 입장, 문수구장, 탈, 일시 정지 중인 처용무의 회전을 확인했다. 단위 시험 38건과 빌드가 통과했다. 실제 터치 이동을 포함하는 통합 검증은 진행 중이다.
+
+### 2026-12-17 18:29 KST — 실제 터치 동선과 회전 확인
+
+- Chromium에서 390×844 터치로 도안을 칠하고 조작 연습, 네 금화 수집, 무작위 식재 지점까지 이동, 발견과 JPG 내려받기, 포탈 진입을 확인했다. 버튼에 겹치던 안내 문구를 고치고 320×568에서 단독 행동 버튼을 두 엄지 사이에 놓았다. 1600×3691 JPG의 촬영 장면과 하단 꽃·좌표를 확인했다.
+- 고래 장면의 8초 지점에서 멈춘 뒤 가로로 돌렸다가 세로로 돌아왔을 때 화면이 일치했다. Linux WebKit과 Firefox에서는 색칠과 첫 산책 후 꽃 앞의 저장 위치를 복원해 사진과 두 번째 정원, 첫 정원 복귀를 확인했다.
+- 홈 화면 앱일 때 표시 영역이 메뉴 높이만큼 짧게 보고되는 상황을 합성해 검사했다. 안전 여백, 오프라인, 처용무와 세로 산책을 묶은 네 시험도 통과했다. 전체 브라우저 회귀 시험은 진행 중이다. 실제 iPhone의 홈 화면 실행은 미검증이다.
+
+### 2026-12-17 18:41 KST — 완성 장면과 화면 높이 보정
+
+- 메모리얼가든의 금화 아홉 개를 모은 저장 기록에서 각 전시물과 이야기 창을 세로로 열어 보았다. 마지막에 다시 피는 꽃은 휴대폰 화면 밖으로 양쪽 꽃잎과 윗부분이 잘렸다. 마무리 장면의 렌즈를 조정하고 390×844와 360×900에서 꽃잎과 줄기가 설명 위로 들어온 것을 확인했다.
+- 브라우저 주소창을 제외한 높이를 계산할 때 회전 전 너비가 잠깐 보고되는 경우를 처리했다. 홈 화면 앱에서는 창 높이, 실제 보이는 높이와 큰 뷰포트 높이를 비교한다. 앱을 배경으로 보냈다가 돌아오는 경우에도 다시 측정한다.
+- 시작과 색칠 화면을 24개 크기·안전 여백 조합에서 확인했다. 꽃에 근접한 시야, 좁은 화면의 연출 구도와 설명창 위 시점에 단위 시험을 추가했다. 40건이 통과했다. 이 시험은 실기기에서의 여백 확인을 대신하지 않는다.
+
+### 2026-12-17 18:51 KST — 회전 직후 지도 왜곡 수정과 긴 화면 촬영
+
+- 앱 크기가 바뀐 직후 기기의 안전 여백이 따로 반영되면 지도의 실제 표시 영역과 그려 놓은 그림이 달라졌다. 320×320 창에서 [수정 전](docs/evidence/portrait/map-before.png)에는 세로 84px 차이를 재현했다. 지도 두 개와 처용탈 표시 영역의 크기도 관찰하도록 바꿨다.
+- 같은 오프라인 실행에서 안전 여백을 늦게 갱신했을 때 [수정 후](docs/evidence/portrait/map-square.jpg) 차이가 가로와 세로 모두 0px이었다. 별도 세로 산책에서 메모리얼가든 지도를 열고 안전 여백만 바꾸었을 때도 표시 높이가 일치했다.
+- 홈 화면 앱 모의 실행과 일반 탭에서 같은 64px 높이 차이를 다르게 처리하는지 확인했다. 390×844 기념사진에 이어 320×900에서도 다시 촬영해 JPG가 가로세로 비율을 유지하면서 높이 4096px 안에 들어왔다.
+
+### 2026-12-17 19:05 KST — 독립 창 설치, 이전 버전 복원과 휴대전화 프로필
+
+- 첫 정원의 금화·은화 수집, 특별 장면과 메모리얼가든의 14개 코인까지 포함한 Chromium 통합 시험 41건을 통과했다. 지도 보정과 추가 화면 조건을 포함한 최종 빌드로 전체 시험을 다시 진행하고 있다.
+- Linux Chromium의 임시 프로필에서 앱을 실제로 설치했다. 독립 창의 표시 모드를 확인하고 임시 웹 서버를 종료한 뒤 세로 색칠과 지도 회전, 새로고침 후 이어가기를 확인했다.
+- 이전 가로 전용 커밋을 별도로 빌드해 설치하고 코스모스를 칠한 뒤 새 버전으로 교체했다. 새 캐시만 남았을 때 서버를 종료했다. [오프라인으로 세로 복귀](docs/evidence/portrait/cache-resumed.jpg) 후 꽃 파일의 SHA-256, 도안과 색, 퀘스트와 시점이 같았다.
+- Linux WebKit 27.2와 Firefox 162에서 새 빌드를 다시 확인했다. Playwright의 iPhone 15 Pro·Pixel 7 프로필도 각각 확인했다. 세로 화면의 가용 높이에 따라 [목록](docs/evidence/portrait/webkit-compact.jpg) 또는 [두 줄의 도안](docs/evidence/portrait/chromium-tall.jpg)을 사용했다. 실제 iPhone·Android의 검증은 남아 있다.
+
+### 2026-12-17 19:20 KST — 세로 산책과 브라우저 회귀 시험
+
+- 게임 코드 `308caa1`에서 단위 시험 40개, 타입 검사와 정적 빌드, 장거리 산책을 포함한 Chromium 시험 41개를 통과했다. [시험 기록](docs/evidence/portrait/checks.txt)에 실행 방법과 결과를 남겼다. 새 폴더의 잠금 파일 설치와 빌드로 생성한 33개 파일을 비교해 일치를 확인했다.
+- [세로 산책](docs/evidence/portrait/README.md)은 새 벚꽃으로 시작해 햇살마당의 내 꽃을 발견하고 두 번째 정원에 입장했다. 내려받은 [1600×3691 원본](docs/evidence/portrait/flower.jpg)에 꽃과 좌표 X 281.0, Z 95.7이 보인다. [흔적 띠](docs/evidence/portrait/ribbon.jpg)는 동물 네 종을 기록한 상태로 따로 확인했다.
+- Linux WebKit의 모의 독립 창에서 393×852로 돌아온 뒤 표시 높이를 659px로 보고하는 상황을 재현했다. 앱의 3D 캔버스는 852px을 유지했다. 사용자가 세로 동작을 확인했다. 기기 종류와 iPhone의 빈 띠 해소 여부는 확인하지 못했다.
+- 기능 브랜치에서 개인 미리보기를 준비했다. 공개 사이트와 `main`은 변경하지 않았다.
