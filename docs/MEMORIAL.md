@@ -4,7 +4,7 @@
 
 [실행 방법](../README.md#내-컴퓨터에서-실행하기) · [문수축구경기장](#문수축구경기장) · [처용탈과 섬 공연](#처용탈과-섬-공연) · [영상 파일](evidence/memorial/cheoyongmu.mp4) · [검증 방법](#검증-방법)
 
-> **모형만 바로 보려면** 이 브랜치에서 `npm run dev`를 실행하고 [입체 모형과 공연](http://localhost:5173/docs/evidence/memorial/)을 연다. 게임의 모형과 조명을 그대로 사용하며 산책 기록을 읽거나 변경하지 않는다. 개발 서버가 다른 포트에서 열리면 포트만 바꾼다.
+> **모형만 바로 보려면** 이 브랜치에서 `npm run dev`를 실행한 뒤 [조선소와 LNG선](http://localhost:5173/docs/evidence/yard/#lng) 또는 [문수구장과 처용무](http://localhost:5173/docs/evidence/memorial/)를 연다. 게임의 모형과 조명을 그대로 사용하며 산책 기록을 읽거나 변경하지 않는다. 개발 서버가 다른 포트에서 열리면 포트만 바꾼다.
 
 ## 꽃을 찾은 뒤
 
@@ -30,21 +30,39 @@ PC에서는 W로 걷고 드래그로 둘러본다. 터치에서는 왼손으로 
 
 | 금화와 장면 | 울산 이야기 |
 | --- | --- |
-| [정원의 기초](evidence/memorial/basis.jpg) | 매립지에 산책로와 물빛극장이 생기고 꽃밭을 가꿀 길이 열린다. |
-| [조선](evidence/memorial/ship.jpg) | 배와 골리앗 크레인 옆에서 미포만에 모였던 기술자들을 만난다. |
-| [자동차](evidence/memorial/car.jpg) | 초기 국산차를 연상시키는 차체를 따라 부품 공장과 수출 부두의 연결을 살펴본다. |
-| [석유화학](evidence/memorial/petro.jpg) | 공장을 잇는 배관의 원료가 옷과 생활용품으로 바뀌는 과정을 읽는다. |
-| [AI 데이터센터](evidence/memorial/data.jpg) | 연산 장비를 식히는 데 액화천연가스 기화 과정의 냉기를 쓰는 구상을 소개한다. |
+| [정원의 기초](evidence/memorial/basis.jpg) | 매립지에 산책로와 [물빛극장](evidence/yard/theatre.jpg)이 생기고 꽃밭을 가꿀 길이 열린다. |
+| [조선](evidence/yard/ship.jpg) | 골리앗 크레인이 말뫼에서 울산으로 온 과정을 따라가고 LNG선의 갑판 아래를 살펴본다. |
+| [자동차](evidence/yard/car.jpg) | 초기 국산차를 연상시키는 차체를 따라 부품 공장과 수출 부두의 연결을 살펴본다. |
+| [석유화학](evidence/yard/petro.jpg) | 공장을 잇는 배관의 원료가 옷과 생활용품으로 바뀌는 과정을 읽는다. |
+| [AI 데이터센터](evidence/yard/data.jpg) | 연산 장비를 식히는 데 액화천연가스 기화 과정의 냉기를 쓰는 구상을 소개한다. |
 | [문수축구경기장](evidence/memorial/stadium-story.jpg) | 2001년 완공된 경기장을 통해 앞으로도 시민들이 함께 모일 공간을 생각한다. |
-| [이차전지](evidence/memorial/cell.jpg) | 전기를 모으는 전지와 사용 후 소재 회수를 연결한다. |
-| [수소산업](evidence/memorial/hydrogen.jpg) | 산업 현장에서 수소를 다룬 경험과 수소를 활용한 이동수단을 소개한다. |
-| [부유식 해상풍력](evidence/memorial/wind.jpg) | 앞바다에 세운 발전기에서 해양 구조물 제작 기술의 새로운 쓰임을 찾는다. |
+| [이차전지](evidence/yard/battery.jpg) | 전기를 모으는 전지와 사용 후 소재 회수를 연결한다. |
+| [수소산업](evidence/yard/hydrogen.jpg) | 산업 현장에서 수소를 다룬 경험과 수소를 활용한 이동수단을 소개한다. |
+| [부유식 해상풍력](evidence/yard/wind.jpg) | 앞바다에 세운 발전기에서 해양 구조물 제작 기술의 새로운 쓰임을 찾는다. |
 
 마지막 금화의 안내에서 **완성된 정원 보기**를 누르면 물빛극장 옆에 처음 색칠한 내 꽃이 피어난다. 완성 장면은 지도에서 다시 볼 수 있다.
 
 | 첫 금화를 모은 뒤 | 정원 완성 | 선택 과제까지 마친 지도 |
 | --- | --- | --- |
 | ![정원의 길과 수집 가능한 코인 위치](evidence/memorial/map.jpg) | ![처음 색칠한 꽃이 있는 메모리얼가든](evidence/memorial/blossom.jpg) | ![금화 9개와 오방색 5개의 수집 표시](evidence/memorial/complete.jpg) |
+
+## 조선소 둘러보기
+
+[![세로로 긴 검은 선수와 붉은 수선부, 흰 경사면이 이어진 화물창과 선미 선교](evidence/yard/ship-sea.jpg)](evidence/yard/index.html)
+
+조선 금화를 모으면 선박과 크레인이 함께 솟아오른다. **말뫼의 눈물, 울산의 바다 → 조선소 둘러보기**로 들어가면 사진에 맞춘 LNG 운반선 구도가 먼저 열린다. 지도의 **조선** 금화를 다시 눌러도 같은 안내를 읽을 수 있다.
+
+| 어디에서 | 볼거리와 조작 |
+| --- | --- |
+| [말뫼](evidence/yard/ship-malmo.jpg) | 벽돌 건물 사이의 하얀 코쿰스 크레인. 2002년 1달러의 매각가에 붙은 조건을 알아본다. |
+| [울산](evidence/yard/ship-down.jpg) | [블록 올리기](evidence/yard/ship-up.jpg)와 **블록 내리기**를 눌러 두 후크와 강재 블록의 움직임을 관찰한다. |
+| [LNG선](evidence/yard/ship-portrait.jpg) | 볼록한 구상선수와 수선부에서 시작해 흰 화물창 외피를 따라 선미까지 돌려 본다. |
+| [갑판](evidence/yard/ship-deck.jpg) | 배관이 부두와 연결되는 곳을 찾는다. **단면 보기**를 누르면 [주름진 금속막과 단열재](evidence/yard/ship-hold.jpg)를 볼 수 있다. |
+| [선교](evidence/yard/ship-bridge.jpg) | 창 위의 레이더와 안테나, 선체 옆의 주황색 구명정을 확인한다. |
+
+화면을 밀거나 방향키로 돌린다. 두 손가락·휠·더하기와 빼기 키로 1~3배 확대하고 배율 숫자나 **0**으로 초기화한다. **장면만 보기**에서는 화면을 누르거나 **Esc**를 눌러 안내를 다시 띄운다. 닫으면 읽던 금화 이야기로 돌아온다.
+
+울산에서 배를 땅 위에서 짓던 역사와 오늘날의 LNG선 기술을 두 주제로 나눴다. 사진 속 배에 실제로 쓰인 크레인은 확인되지 않았다. 배와 크레인, 항구의 비율은 전시 공간에 맞춰 조정했다. [전시 변경 전후와 근거 자료](evidence/yard/README.md)에서 원본과 재구성 범위를 구분했다.
 
 ## 문수축구경기장
 
@@ -101,7 +119,7 @@ PC에서는 W로 걷고 드래그로 둘러본다. 터치에서는 왼손으로 
 
 ## 검증 방법
 
-Debian 13, Node.js 24.22.3, npm 11.19.1에서 실행했다. [단위 시험 38건과 브라우저 시험 38건의 결과](evidence/memorial/checks.txt)를 기록했다. 메모리얼가든 브라우저 시험 5건은 모두 첫 실행에서 통과했다. 영상과 함께 실행했을 때 첫 정원 로딩에 18초를 넘긴 2건은 영상 출력용 Chromium과 CPU를 분리해 같은 빌드에서 통과했다. 아래는 시스템 Chromium이 있는 Linux 기준이다. 다른 환경에서는 `npx playwright install chromium` 후 `CHROMIUM_PATH`를 생략할 수 있다.
+조선소의 [최신 시험과 재현 방법](evidence/yard/README.md)은 별도로 남겼다. 명세 1.15는 Debian 13, Node.js 24.22.3, npm 11.19.1에서 실행했다. [단위 시험 38건과 브라우저 시험 38건의 결과](evidence/memorial/checks.txt)를 기록했다. 메모리얼가든 브라우저 시험 5건은 모두 첫 실행에서 통과했다. 영상과 함께 실행했을 때 첫 정원 로딩에 18초를 넘긴 2건은 영상 출력용 Chromium과 CPU를 분리해 같은 빌드에서 통과했다. 아래는 시스템 Chromium이 있는 Linux 기준이다. 다른 환경에서는 `npx playwright install chromium` 후 `CHROMIUM_PATH`를 생략할 수 있다.
 
 ```sh
 npm ci
@@ -109,7 +127,7 @@ npm test
 npm run build
 # 전체 장거리 시험
 FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" npm run test:e2e
-# 메모리얼가든 다섯 시험과 자료 저장
+# 메모리얼가든 여섯 시험과 자료 저장
 FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memorial npm run test:e2e -- tests/memorial.spec.ts
 ```
 
@@ -117,6 +135,7 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memori
 - [공연 단위 시험](../tests/dance.test.ts)은 20초 동안 다섯 명의 양발과 팔 길이, 열 장의 한삼을 초당 48번 확인한다. 디딘 발이 미끄러지거나 천이 바닥 아래로 꺼지지 않는지, 한삼 끝이 손을 뒤따르는지 살핀다. 멈춤과 다시 보기, 프레임을 건너뛴 뒤 같은 시각에서 주름의 기준점이 일치하는지도 확인한다. 근경과 원경에서 한삼 양쪽 가장자리가 소매 끝과 이어지는지 별도로 검사한다.
 - [식재 위치 검사](../scripts/flowers.mjs)에서 12곳의 보행 경로에 카메라를 두고 포탈 안팎의 클릭 판정을 확인했다. 위치와 시간을 고정한 뒤 포탈을 열기 전과 촬영 중에 캔버스를 비교했다. 12곳 모두 그림이 일치했다.
 - [첫 산책 시험](../tests/garden.spec.ts)은 도안 색칠부터 금화 네 개와 무작위 장소의 꽃, 사진 저장, 포탈을 통한 왕복과 새 퀘스트까지 확인한다.
+- [조선소 시험](../tests/yard.test.ts)은 선체와 사진의 구도, 선체 회전과 후크·블록의 연결을 확인한다. 터치 시험은 조선 금화 앞에서 시작해 배율과 회전, 인양, 화물창 단면, 지도 재관람과 산책 기록의 보존을 확인한다.
 - [두 번째 산책 시험](../tests/memorial.spec.ts)은 직접 색칠한 꽃에 네 금화와 꽃 앞 위치를 준비한 뒤 발견 버튼을 누른다. 긴 경로에서는 두 번째 정원의 위치를 덮어쓰지 않고 움직임과 가상 시계로 14곳을 돈다. 별도 시험으로 마지막 금화와 마지막 색을 따로 모으고 각 장면과 지도 복귀를 확인한다.
 - Chromium 156의 WebGL 2·SwiftShader 환경에서 하위 경로의 정적 빌드, 960×540 마우스·키보드, [568×320 터치](evidence/memorial/mobile-west.jpg)를 확인했다. [당시의 회전 안내](evidence/memorial/rotate.jpg)는 명세 1.16에서 제거했다. [야경](evidence/memorial/mobile-night.jpg)에서 조감으로 복귀했을 때와 산책 중 화풍을 바꿨다가 복귀했을 때 같은 화면이 그려지는지도 비교했다.
 - 보조 시험에서 동작 줄이기를 켜고 태화강 꽃 앞과 경기장 금화 앞의 저장 상태를 준비했다. Linux [Firefox 162, 1120×630](evidence/memorial/firefox.jpg), [WebKit 27.2, 844×390에서 568×320으로 전환](evidence/memorial/webkit.jpg), [Chromium 156 오프라인, 844×390](evidence/memorial/offline.jpg)으로 W석·S9·야경·조감, 처용탈 확대와 공연, 태화강 복귀를 확인했다. 오프라인 시험은 첫 접속에서 서비스 워커가 게임을 저장한 뒤 네트워크를 끊고 새로고침했다.

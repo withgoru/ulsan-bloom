@@ -4,7 +4,7 @@
 
 **내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
-[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [메모리얼가든](#꽃-뒤의-메모리얼가든) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
+[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [메모리얼가든](#꽃-뒤의-메모리얼가든) · [조선소 둘러보기](#조선소-둘러보기) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
 
 | [전체 지도](docs/evidence/trail-map.jpg) | [십리대밭교에서 본 태화루](docs/evidence/hall-film.jpg) | [십리대숲에서 저장한 JPG](docs/evidence/trail-print.jpg) |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 2028 울산국제정원박람회 사전 홍보를 위해 만든 가상정원입니다. PC와 모바일 브라우저에서 가로·세로로 즐길 수 있습니다. 로그인이나 앱 설치, 위치·카메라 권한은 필요 없습니다.
 
-> **세로 화면과 메모리얼가든**은 `codex/mobile-portrait` 브랜치에서 함께 실행할 수 있습니다. 위 공개 주소는 `main` 배포본입니다. 이 브랜치는 [로컬 실행 방법](#내-컴퓨터에서-실행하기)과 [세로 플레이 기록](docs/evidence/portrait/README.md)을 참고하세요.
+> **메모리얼가든과 조선소 둘러보기**는 `codex/memorial-shipyard` 작업본에 있습니다. 두 정원 모두 [세로로 플레이](docs/evidence/portrait/README.md)할 수 있습니다. 위 공개 주소는 `main` 배포본입니다. 작업본은 [내 컴퓨터에서 실행](#내-컴퓨터에서-실행하기)하세요.
 
 ## 실행
 
@@ -47,12 +47,9 @@
 
 ### 내 컴퓨터에서 실행하기
 
-**Node.js 22.18 이상**과 npm이 필요합니다. 이 브랜치를 이미 열었다면 프로젝트 루트에서 `npm ci`부터 실행하세요.
+**Node.js 22.18 이상**과 npm이 필요합니다. 현재 작업본의 `package.json`이 있는 폴더에서 실행하세요.
 
 ```sh
-git clone https://github.com/withgoru/ulsan-bloom.git
-cd ulsan-bloom
-git switch codex/mobile-portrait
 npm ci
 npm run dev
 ```
@@ -148,6 +145,18 @@ npm run dev
 | ![유리 로비 양쪽의 타워](docs/evidence/memorial/west.jpg) | ![남측 경사보와 외부 계단](docs/evidence/memorial/south.jpg) | ![경기장 지붕의 주황빛 조명과 파란 관중석](docs/evidence/memorial/night.jpg) |
 
 [정원 조성 과정과 이야기의 출처](docs/MEMORIAL.md) · [문수구장과 처용탈을 바로 돌려 보기](http://localhost:5173/docs/evidence/memorial/) (개발 서버 실행 중)
+
+### 조선소 둘러보기
+
+[![왼쪽으로 뻗은 검은 선수와 붉은 수선부, 하얀 화물창 덮개, 선미 선교가 보이는 LNG 운반선](docs/evidence/yard/ship-sea.jpg)](docs/evidence/yard/ship-sea.jpg)
+
+첫 금화를 주운 뒤 지도의 **조선**을 선택해 금화까지 걸어가세요. **말뫼의 눈물, 울산의 바다** 안내에서 **조선소 둘러보기**를 누르면 위 구도가 열립니다. 이미 모았다면 지도에서 **조선**을 다시 누르세요.
+
+- **말뫼 → 울산**을 따라가며 스웨덴에서 건너온 크레인을 살펴보세요. **블록 올리기**를 누르면 두 후크가 선체의 일부를 함께 들어 올립니다. [8초 영상](docs/evidence/yard/hoist.mp4)에서 동작을 확인할 수 있습니다.
+- **LNG선 → 갑판 → 단면 보기**로 들어가면 영하 162°C의 액체를 담는 금속막과 단열층이 보입니다. **선교**에서는 레이더와 구명정을 찾아보세요.
+- 드래그나 방향키로 돌리고 휠, 두 손가락 또는 ＋·－로 최대 3배까지 확대합니다. **배율 숫자**나 **0**으로 구도를 초기화하세요. **장면만 보기**를 누르면 안내가 사라지고 화면을 한 번 누르면 다시 나타납니다.
+
+개발 서버가 실행 중이면 [조선소 모형 바로 보기](http://localhost:5173/docs/evidence/yard/#lng)에서 저장 기록과 별개로 체험할 수 있습니다. [전시 변경 전후와 자료](docs/evidence/yard/README.md) · [다른 산업 모형](docs/MEMORIAL.md#아홉-개의-금화)
 
 ## 관찰 수첩과 숨은 풍경
 
@@ -246,6 +255,12 @@ npm run preview -- --base /ulsan-bloom/
 
 ## 검증 결과
 
+### 명세 1.17 LNG 운반선과 말뫼의 눈물
+
+[조선소의 다섯 시점과 단면](docs/evidence/yard/README.md) · [전시 변경 전후](docs/evidence/yard/index.html#garden) · [시험 결과](docs/evidence/yard/checks.txt)
+
+`ce19571`에서 단위 시험 44개와 Chromium 브라우저 시험 42개를 통과했습니다. 조선 금화 수집, 인양, 두 손가락 확대와 화면 전환, 단면 보기, 지도 재관람과 저장 복귀를 확인했습니다. Linux WebKit과 Firefox에서도 조선소를 열었습니다. Chromium 설치 앱은 이전 버전의 꽃과 조선 기록을 보존했고 오프라인에서 새 전시를 열었습니다. 실제 iPhone과 Android 기기의 성능, iOS Safari와 홈 화면 앱의 아래쪽 여백은 미검증입니다.
+
 ### 명세 1.16 두 정원의 세로 플레이
 
 Debian 13에서 [단위 시험 40개와 브라우저 시험 41개](docs/evidence/portrait/checks.txt)를 모두 통과했습니다. [세로 플레이 기록과 원본 JPG](docs/evidence/portrait/README.md)에서 터치 이동과 포탈 진입, 고래·암각화·처용무, 화면 회전과 홈 화면 앱의 안전 여백 검증을 볼 수 있습니다. Linux Chromium에 앱을 설치하고 임시 서버를 종료한 뒤 [세로 산책](docs/evidence/portrait/pwa-after.jpg)과 [회전 후 지도](docs/evidence/portrait/pwa-return.jpg)를 확인했습니다. [이전 설치 앱 업데이트](docs/evidence/portrait/README.md#기존-설치-앱-업데이트) 후 꽃과 진행 기록도 유지했습니다. 실제 iOS·Android의 실행과 iPhone에서 보고된 메뉴바 높이의 여백은 미검증입니다.
@@ -325,7 +340,7 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/trail 
 - Linux의 Playwright [Firefox·WebKit에서 내려받은 사진과 산책 화면](docs/evidence/index.html#browsers)도 확인했습니다. 두 브라우저에서 동작 줄이기를 켜고 수첩 일곱 장면과 흔적 띠 JPG를 확인했습니다. 위치별 시험은 각 장소에서 이어갔습니다. 이전 삼호지구 시험에서는 은화 일곱 개를 모은 상태와 꽃 위치를 각각 준비했습니다. 실제 스마트폰과 Safari는 미검증입니다.
 - [검증 기록과 한계](PROGRESS.md) · [화면과 사진 모음](docs/evidence/index.html) · [제품 명세](SPEC.md) · [개발 지침](AGENTS.md)
 
-아래 명령은 정적 빌드 후 [두 번째 정원의 다섯 시험](tests/memorial.spec.ts)만 실행합니다. 첫 정원의 금화 네 개와 꽃 앞 위치를 준비한 뒤 발견부터 확인합니다. `FIELD_TRIP=1`을 주면 두 번째 정원의 14곳을 모두 걷습니다.
+아래 명령은 정적 빌드 후 [두 번째 정원의 여섯 시험](tests/memorial.spec.ts)만 실행합니다. 포탈 시험은 첫 정원의 금화 네 개와 꽃 앞 위치에서 시작합니다. 조선소 시험은 두 번째 정원의 첫 금화를 모은 뒤 조선 금화 위치에서 시작합니다. `FIELD_TRIP=1`을 주면 두 번째 정원의 14곳을 모두 걷습니다.
 
 ```sh
 FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memorial npm run test:e2e -- tests/memorial.spec.ts

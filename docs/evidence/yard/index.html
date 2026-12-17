@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>말뫼의 눈물, 울산의 바다 · 나의 꽃을 찾아서</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./review.css">
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <a href="../index.html#shipyard" class="brand">나의 꽃을 찾아서 <span>메모리얼가든</span></a>
+        <nav aria-label="전시 안내"><a href="#harbours">두 항구</a><a href="#cargo">LNG선</a><a href="#garden">정원에서</a></nav>
+      </header>
+      <main>
+        <section class="intro">
+          <div>
+            <small>조선 금화 전시</small>
+            <h1>말뫼의 눈물, 울산의 바다</h1>
+          </div>
+          <button type="button" data-stop="lng" class="enter" hidden>조선소 둘러보기 <span aria-hidden="true">↗</span></button>
+        </section>
+        <p id="runtime" role="status">게임 화면을 누르면 원본 크기로 열립니다.</p>
+        <figure class="hero">
+          <a href="ship-sea.jpg"><img src="ship-sea.jpg" alt="검은 선체 아래로 붉은 수선부가 이어지고 뒤쪽 선교에 주황색 구명정이 달린 LNG 운반선" width="1280" height="712"></a>
+          <figcaption>LNG 운반선을 선수 쪽에서 바라본 게임 장면</figcaption>
+        </figure>
+
+        <section id="harbours">
+          <small>01　골리앗 크레인</small>
+          <h2>말뫼를 떠난 크레인은 울산에서 무엇을 들었을까요?</h2>
+          <div class="pair">
+            <figure>
+              <a href="ship-malmo.jpg"><img loading="lazy" src="ship-malmo.jpg" alt="붉은 벽돌 건물과 해 질 무렵의 흰 코쿰스 크레인" width="1200" height="680"></a>
+              <h3>2002년, 스웨덴 말뫼</h3>
+              <p>항구의 상징이었던 크레인은 해체비를 구매자가 부담하는 조건으로 1달러에 팔렸습니다. 그 모습을 지켜본 사람들의 아쉬움이 ‘말뫼의 눈물’이라는 별명에 남았습니다.</p>
+              <button type="button" class="open" data-stop="malmo" hidden>말뫼 항구 보기 ↗</button>
+            </figure>
+            <figure>
+              <video controls playsinline muted preload="none" width="1280" height="720" poster="hoist.jpg" aria-label="울산의 크레인이 두 후크에 매단 선체 블록을 들어 올렸다가 내리는 8초 무음 장면">
+                <source src="hoist.mp4" type="video/mp4">
+                <a href="hoist.mp4">선체 블록을 들어 올리는 영상 열기</a>
+              </video>
+              <h3>2003년 이후, 울산</h3>
+              <p>울산에서 다시 조립한 크레인은 배를 여러 조각으로 나눠 만든 선체 블록을 들어 올렸습니다. 바닷물을 채우는 도크 밖에서도 큰 배를 조립할 수 있게 됐습니다.</p>
+              <button type="button" class="open" data-stop="ulsan" hidden>블록 직접 들어 보기 ↗</button>
+              <a class="clip" href="hoist.mp4">인양 영상 열기 · 8초</a>
+            </figure>
+          </div>
+        </section>
+
+        <section id="cargo">
+          <small>02　LNG 운반선</small>
+          <h2>영하 162°C를 지키며 바다를 건너는 법</h2>
+          <p class="lead">천연가스를 액체로 만들면 부피가 약 600분의 1로 줄어듭니다. 흰 덮개 아래에는 극저온을 견디는 얇은 금속막과 열이 들어오는 것을 늦추는 단열재가 겹겹이 들어 있습니다.</p>
+          <div class="pair">
+            <figure>
+              <a href="ship-deck.jpg"><img loading="lazy" src="ship-deck.jpg" alt="갑판을 따라 이어져 부두 쪽으로 꺾이는 배관과 연결구" width="1280" height="712"></a>
+              <h3>항구와 배를 잇는 배관</h3>
+              <p>갑판 가운데에서 선체 옆으로 뻗은 배관을 찾아보세요. 부두의 장비와 연결해 LNG를 싣고 내리는 곳입니다.</p>
+              <button type="button" class="open" data-stop="deck" hidden>갑판에 오르기 ↗</button>
+            </figure>
+            <figure>
+              <a href="ship-hold.jpg"><img loading="lazy" src="ship-hold.jpg" alt="팔각형 화물창 안쪽의 은빛 금속막, 노란색 단열재와 그 사이의 보조막" width="1280" height="712"></a>
+              <h3>화물창 단면</h3>
+              <p>안쪽의 주름진 스테인리스 막과 단열재 사이의 보조막을 구분해 보세요. 멤브레인 방식의 한 예를 보여 주기 위해 각 층을 두껍게 표현했습니다.</p>
+              <button type="button" class="open" data-stop="section" hidden>단면 돌려 보기 ↗</button>
+            </figure>
+          </div>
+          <div class="bridge">
+            <a href="ship-bridge.jpg"><img loading="lazy" src="ship-bridge.jpg" alt="선교의 검은 창과 레이더, 굴뚝, 주황색 구명정" width="1200" height="680"></a>
+            <div>
+              <h3>선미에서 바라보는 바다</h3>
+              <p>선교는 항해사가 주변 선박과 항로를 살피는 곳입니다. 창 위의 레이더와 통신 안테나, 선체 옆 주황색 구명정까지, 수많은 일터에서 온 장비들이 모여 배 한 척이 완성됩니다.</p>
+              <button type="button" class="open" data-stop="bridge" hidden>선교 가까이 보기 ↗</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="garden">
+          <small>03　메모리얼가든</small>
+          <h2>정원에서 만나는 울산의 일터</h2>
+          <p class="lead">게임에서 첫 금화를 모은 뒤 지도의 <strong>조선</strong> 금화를 찾아가세요. 이미 모았다면 지도에서 같은 금화를 누르고 <strong>조선소 둘러보기</strong>를 선택하세요.</p>
+          <div class="pair compare">
+            <figure><a href="before.jpg"><img loading="lazy" src="before.jpg" width="1152" height="648" alt="이전 전시의 작은 컨테이너선과 크레인"></a><figcaption>변경 전 · 컨테이너선</figcaption></figure>
+            <figure><a href="ship.jpg"><img loading="lazy" src="ship.jpg" width="1152" height="648" alt="조선소 바닥, 운반차와 강판을 배치한 LNG 운반선 전시"></a><figcaption>변경 후 · LNG선과 골리앗 크레인</figcaption></figure>
+          </div>
+          <div class="more">
+            <a href="car.jpg"><img loading="lazy" src="car.jpg" width="1152" height="648" alt="주황색 패스트백과 둥근 전조등"><strong>자동차</strong>초기 국산차의 차체와 실내</a>
+            <a href="petro.jpg"><img loading="lazy" src="petro.jpg" width="1152" height="648" alt="분별탑과 원통형 저장 탱크"><strong>석유화학</strong>분별탑 사이를 잇는 배관</a>
+            <a href="data.jpg"><img loading="lazy" src="data.jpg" width="1152" height="648" alt="드러난 서버 열과 옥상의 냉각 팬"><strong>AI 데이터센터</strong>서버와 냉각 설비</a>
+            <a href="battery.jpg"><img loading="lazy" src="battery.jpg" width="1152" height="648" alt="일부를 잘라 속을 드러낸 원통형 전지"><strong>이차전지</strong>둥글게 감긴 전극과 분리막</a>
+            <a href="hydrogen.jpg"><img loading="lazy" src="hydrogen.jpg" width="1152" height="648" alt="수소 분자 모형과 민트색 트램"><strong>수소산업</strong>두 칸을 이은 수소전기트램</a>
+            <a href="wind.jpg"><img loading="lazy" src="wind.jpg" width="1152" height="648" alt="바다 위 노란색 부유체가 지탱하는 풍력발전기"><strong>부유식 해상풍력</strong>비틀린 날개와 해상 작업 통로</a>
+          </div>
+        </section>
+      </main>
+      <footer class="end"><a href="./README.md">출처와 검증 기록</a><a href="../index.html">다른 게임 장면</a><a href="#">맨 위로 ↑</a></footer>
+    </div>
+    <script type="module" src="./review.js"></script>
+  </body>
+</html>
