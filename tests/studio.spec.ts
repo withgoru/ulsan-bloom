@@ -29,8 +29,9 @@ for (const { width, height, touch } of [
   { width: 1280, height: 720, touch: false },
   { width: 568, height: 320, touch: true },
   { width: 390, height: 320, touch: true },
+  { width: 390, height: 844, touch: true },
 ]) {
-  test.describe('coloring at ' + width, () => {
+  test.describe('coloring at ' + width + 'x' + height, () => {
     test.use({ viewport: { width, height }, hasTouch: touch, isMobile: touch })
     test('every region can be filled once on each of the ten templates', async ({ page }) => {
       const failures: string[] = []

@@ -14,16 +14,20 @@ import {
 import { prepareStone } from './stone.ts'
 import { medal } from '../medal.ts'
 import { places, type Place } from '../places.ts'
-import { distance, type Pose } from '../world.ts'
+import { distance, type Point, type Pose } from '../world.ts'
 import { Batch, color, tau, v } from './mesh.ts'
 
 function token(place: Destination) {
   const silver = isSilver(place)
+  return { place, ...tokenBody(place.approach, silver ? silverMedal(place.id) : medal(place.id), silver) }
+}
+
+export function tokenBody(at: Point, artwork: HTMLCanvasElement, silver = false) {
   const group = new Group(),
     item = new Group()
-  group.position.set(place.approach.x, 0, place.approach.z)
+  group.position.set(at.x, 0, at.z)
   group.add(item)
-  const map = new CanvasTexture(silver ? silverMedal(place.id) : medal(place.id))
+  const map = new CanvasTexture(artwork)
   map.colorSpace = SRGBColorSpace
   const face = new Mesh(new CircleGeometry(0.51, 56), new MeshBasicMaterial({ map, side: DoubleSide }))
   face.position.z = 0.06
@@ -82,7 +86,7 @@ function token(place: Destination) {
   halo.position.y = 0.034
   halo.rotation.x = -Math.PI / 2
   group.add(halo)
-  return { place, group, item, halo, stars }
+  return { group, item, halo, stars }
 }
 
 export class Coins {

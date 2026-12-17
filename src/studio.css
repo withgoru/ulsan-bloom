@@ -3,7 +3,7 @@
   --spacing: clamp(14px, 3.2vmin, 36px);
   --radius: clamp(10px, 2.2vmin, 22px);
   --key: clamp(32px, 5.4vmin, 52px);
-  --bar: calc(var(--control) + 2 * var(--edge));
+  --bar: calc(var(--control) + var(--top) + var(--edge));
   padding: var(--bar) var(--right) var(--bottom) var(--left);
 }
 .studio {

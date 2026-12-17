@@ -1,7 +1,11 @@
-/* Follow the visible viewport as browser bars appear and disappear. */
-main,
-#rotate {
-  height: 100dvh;
+/* Keep the scene edge to edge. Only inset interactive content. Home-screen
+   WebKit may retain the shorter browser viewport on launch or rotation. */
+:root.standalone {
+  --viewport-height: max(100lvh, var(--window-height, 100dvh), var(--measured-height, 100dvh));
+}
+main {
+  position: fixed;
+  height: var(--viewport-height);
 }
 #open-install {
   position: absolute;
@@ -79,7 +83,7 @@ main,
 }
 @media (orientation: landscape) and (max-height: 565px) {
   #home:has(#open-install:not([hidden])) .welcome {
-    inset: calc(var(--edge) + var(--control)) var(--right) calc(var(--bottom) + max(42px, 8vmin)) var(--left);
+    inset: calc(var(--top) + var(--control)) var(--right) calc(var(--bottom) + max(42px, 8vmin)) var(--left);
     transform: none;
     justify-content: center;
   }
@@ -264,7 +268,7 @@ main,
   }
   #silver,
   #field-open {
-    top: calc(var(--edge) + var(--control) + var(--gap));
+    top: calc(var(--top) + var(--control) + var(--gap));
     height: 36px;
     width: 74px;
     padding: 0 6px;

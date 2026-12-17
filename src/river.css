@@ -3,7 +3,7 @@
 #silver {
   position: absolute;
   left: var(--left);
-  top: calc(var(--edge) + var(--control) + var(--gap));
+  top: calc(var(--top) + var(--control) + var(--gap));
   padding: 0.36em 0.93em 0.36em 0.41em;
   border: 1px solid #f1f8ffae;
   border-radius: 3em;
@@ -317,7 +317,7 @@
 }
 #film-credit {
   position: absolute;
-  top: var(--edge);
+  top: var(--top);
   left: var(--left);
   display: grid;
   gap: 0.43em;

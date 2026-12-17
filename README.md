@@ -4,17 +4,19 @@
 
 **내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
-[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
+[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [메모리얼가든](#꽃-뒤의-메모리얼가든) · [조선소 둘러보기](#조선소-둘러보기) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
 
 | [전체 지도](docs/evidence/trail-map.jpg) | [십리대밭교에서 본 태화루](docs/evidence/hall-film.jpg) | [십리대숲에서 저장한 JPG](docs/evidence/trail-print.jpg) |
 | --- | --- | --- |
 | ![두 지구의 산책로와 명소를 표시한 지도](docs/evidence/trail-map.jpg) | ![북쪽 난간 너머 강물에 비친 태화루](docs/evidence/hall-film.jpg) | ![대숲의 코스모스와 관찰 기록 네 개가 담긴 기념사진](docs/evidence/trail-print.jpg) |
 
-2028 울산국제정원박람회 사전 홍보를 위해 만든 가상정원입니다. PC와 모바일 브라우저에서 가로 화면으로 즐길 수 있습니다. 로그인이나 앱 설치, 위치·카메라 권한은 필요 없습니다.
+2028 울산국제정원박람회 사전 홍보를 위해 만든 가상정원입니다. PC와 모바일 브라우저에서 가로·세로로 즐길 수 있습니다. 로그인이나 앱 설치, 위치·카메라 권한은 필요 없습니다.
+
+> **[메모리얼가든](#꽃-뒤의-메모리얼가든)**은 내 꽃을 발견하면 꽃 뒤에 열리는 포탈로 들어갑니다. 입구의 첫 금화를 모은 뒤 지도에서 **조선**을 선택해 금화까지 걸어가면 [LNG 운반선과 골리앗 크레인](#조선소-둘러보기)을 살펴볼 수 있습니다. 두 정원 모두 [세로로 플레이](docs/evidence/portrait/README.md)할 수 있습니다.
 
 ## 실행
 
-브라우저에서 [정원 열기](https://withgoru.github.io/ulsan-bloom/)를 누르세요. WebGL 2를 지원하는 브라우저와 가로 화면이 필요합니다.
+브라우저에서 [정원 열기](https://withgoru.github.io/ulsan-bloom/)를 누르세요. WebGL 2를 지원하는 브라우저가 필요합니다.
 
 1. **꽃 색칠하기**에서 도안을 고르고 꽃잎을 누릅니다. **빈 곳 채우기**를 사용하면 한 번에 완성할 수 있습니다.
 2. **퀘스트 시작**을 누릅니다. 걷기, 시선 돌리기, 지도 열기를 연습한 뒤 금빛 점선을 따라 금화 네 개를 모으세요.
@@ -22,7 +24,7 @@
 
 ### 휴대폰에서 넓게 플레이하기
 
-시작 화면 아래에서 **홈 화면에 추가해 넓게 즐기기**를 누르세요. 추가 후 홈 화면의 **나의 꽃을 찾아서** 아이콘으로 실행하면 지원 기기에서 주소창 없이 열립니다. 필요하면 기기를 가로로 돌리세요. 바로 체험하려면 **꽃 색칠하기**를 누르면 됩니다.
+시작 화면 아래에서 **홈 화면에 추가해 넓게 즐기기**를 누르세요. 추가 후 홈 화면의 **나의 꽃을 찾아서** 아이콘으로 실행하면 지원 기기에서 주소창 없이 열립니다. 바로 체험하려면 **꽃 색칠하기**를 누르면 됩니다.
 
 | 기기 | 홈 화면에 추가하는 방법 |
 | --- | --- |
@@ -31,7 +33,13 @@
 
 메신저 안에서 설치 메뉴가 보이지 않으면 Safari나 Chrome으로 주소를 여세요. **브라우저와 홈 화면 앱의 기록은 분리될 수 있습니다.** 기존 꽃은 처음 색칠한 곳에서 이어가세요. 기기 간 동기화는 지원하지 않습니다.
 
-가로로 긴 화면은 색칠 도구를 좌우에 모읍니다. 노치로 폭이 좁아지면 꽃 이름을 눌러 도안을 바꿀 수 있습니다. 산책 화면 왼쪽 위의 은화와 쌍안경을 누르면 각각 은화 수첩과 관찰 수첩이 열립니다.
+세로로 들면 위에서 도안을 고르고 가운데 꽃을 칠한 뒤 아래에서 색을 바꿉니다. 가로로 돌리면 도구가 양옆으로 이동합니다. 공간이 좁으면 꽃 이름을 눌러 도안을 바꿀 수 있습니다.
+
+| [꽃 색칠하기](docs/evidence/portrait/color.jpg) | [산책](docs/evidence/portrait/walk.jpg) | [꽃 뒤의 포탈](docs/evidence/portrait/portal.jpg) | [메모리얼가든](docs/evidence/portrait/arrival.jpg) |
+| --- | --- | --- | --- |
+| ![도안 열 가지와 팔레트](docs/evidence/portrait/color.jpg) | ![실개천 꽃길의 이동 패드와 지도](docs/evidence/portrait/walk.jpg) | ![내 꽃과 메모리얼가든 입구](docs/evidence/portrait/portal.jpg) | ![매립지의 첫 금화](docs/evidence/portrait/arrival.jpg) |
+
+세로 산책 화면에서 왼쪽 위의 은화, 오른쪽 위의 쌍안경을 누르면 각각 은화 수첩과 관찰 수첩이 열립니다. 이동은 왼쪽 아래 패드, 시선 전환은 화면 드래그, 전체 지도는 오른쪽 아래 미니맵을 사용하세요.
 
 | [시작 화면](docs/evidence/mobile-home.jpg) | [꽃 색칠](docs/evidence/mobile-studio.jpg) | [정원 산책](docs/evidence/mobile-walk.jpg) |
 | --- | --- | --- |
@@ -39,16 +47,14 @@
 
 ### 내 컴퓨터에서 실행하기
 
-**Node.js 22.18 이상**과 npm이 필요합니다. 저장소를 이미 받았다면 프로젝트 루트에서 `npm ci`부터 실행하세요.
+**Node.js 22.18 이상**과 npm이 필요합니다. 현재 작업본의 `package.json`이 있는 폴더에서 실행하세요.
 
 ```sh
-git clone https://github.com/withgoru/ulsan-bloom.git
-cd ulsan-bloom
 npm ci
 npm run dev
 ```
 
-<http://localhost:5173/>를 가로 창에서 엽니다. Vite가 다른 포트를 표시하면 터미널에 나온 주소를 사용하세요.
+<http://localhost:5173/>를 브라우저에서 엽니다. Vite가 다른 포트를 표시하면 터미널에 나온 주소를 사용하세요.
 
 같은 네트워크의 휴대폰으로 접속하려면 신뢰할 수 있는 네트워크에서 `npm run dev -- --host 0.0.0.0`을 실행하고 터미널의 **Network** 주소를 여세요. 정원이 열리지 않으면 브라우저의 그래픽 가속과 WebGL 2 지원 여부를 확인하세요.
 
@@ -110,16 +116,47 @@ npm run dev
 | 걷기와 시선 돌리기 | WASD 또는 방향키로 이동, 마우스 드래그로 시선 회전 | 왼쪽 패드로 이동, 다른 손으로 화면 드래그 |
 | 안내판 읽기 | 가까이에서 E 키 또는 안내판 클릭 | 안내판이나 화면 아래 안내판 버튼 누르기 |
 | [산책 장면 확대](docs/evidence/24-zoom.jpg) | 휠 또는 +와 − 키 | 산책 화면에서 두 손가락 벌리기·오므리기 |
-| 관찰 수첩 | 왼쪽 쌍안경 또는 N 키, 닫을 때 Esc | 왼쪽 쌍안경, 닫기 버튼 |
+| 관찰 수첩 | 쌍안경 또는 N 키, 닫을 때 Esc | 쌍안경, 닫기 버튼 |
 | 1배로 복귀 | 위쪽 중앙의 배율 또는 0 키 | 배율 누르기 |
 | 전체 지도 열고 닫기 | 오른쪽 아래 미니맵 또는 M 키, 닫을 때 Esc 가능 | 미니맵 누르기, 닫기 버튼 |
 | 지도 이동·확대 | 드래그, 휠, +와 − 버튼 | 드래그, 핀치, +와 − 버튼 |
 
 산책 배율은 1~3배이고 확대할 때만 숫자가 보입니다. 지도는 북쪽 고정으로 별도 5배까지 확대됩니다. 지도 번호나 시설 이름을 고르면 안내판으로 가는 길을 표시합니다. 꽃이 핀 뒤에는 **내 꽃**으로 경로를 되돌릴 수 있습니다.
 
-세로 또는 정사각형 화면에서는 일시정지합니다. 가로로 돌아오면 그림이나 산책을 이어갑니다. 처음 보는 안내는 산책 중 [4초간 두 배 크기](docs/evidence/22-practice.jpg)로 표시한 다음 [작은 크기](docs/evidence/38-guide.jpg)로 남습니다. 지도를 보거나 화면을 돌린 시간은 제외합니다.
+기기를 돌리면 누르고 있던 이동과 드래그 입력이 풀립니다. 색칠, 위치와 시선, 열어 둔 지도와 촬영한 사진은 그대로 이어집니다. 처음 보는 안내는 산책 중 [4초간 두 배 크기](docs/evidence/22-practice.jpg)로 표시한 다음 [작은 크기](docs/evidence/38-guide.jpg)로 남습니다. 지도를 보는 동안은 안내 시간이 흐르지 않습니다.
 
 오른쪽 위 스피커를 누르면 [음량 슬라이더](docs/evidence/39-volume.jpg)가 열립니다. 처음 열거나 새로고침하면 **0%**입니다. 100%까지 드래그하거나 화살표 키로 조절할 수 있고, Home 키로 소리를 끌 수 있습니다. 바람, 새소리, 수집 알림, 만회정의 종소리와 특별 장면의 음악·빗소리에 함께 적용됩니다.
+
+## 꽃 뒤의 메모리얼가든
+
+태화강의 금화 네 개를 모아 **내 꽃 발견**을 누르면 [꽃 뒤에 포탈](docs/evidence/memorial/portal.jpg)이 열립니다. 사진은 언제든 찍을 수 있고, [저장한 JPG](docs/evidence/memorial/flower.jpg)에는 포탈이 보이지 않습니다.
+
+1. **메모리얼가든**을 눌러 [삼산·여천매립장](docs/evidence/memorial/arrival.jpg)에 도착하면 앞에 있는 금화까지 걸어가세요. 산책로와 물빛극장이 열리면서 [다른 코인 13개](docs/evidence/memorial/map.jpg)가 나타납니다.
+2. 미니맵이나 **M**으로 지도를 열고 목적지를 고르세요. **방향 맞추기** 또는 **E**로 길을 바라보고 걷습니다. 조선·자동차·석유화학과 다섯 가지 미래 주제의 모형이 하나씩 솟아납니다. 첫 금화를 포함해 아홉 개를 모으면 [내 꽃이 다시 핍니다](docs/evidence/memorial/blossom.jpg).
+3. 문수축구경기장 이야기에서 **경기장 둘러보기**를 누르세요. 조감·정면·W석·S9·야경에서 드래그하거나 좌우 방향키로 돌릴 수 있습니다. 모은 금화의 이야기는 지도에서 다시 엽니다.
+4. 별도로 오방색 다섯 개를 모으면 [섬에서 펼쳐지는 처용무](docs/evidence/memorial/cheoyongmu.mp4)를 볼 수 있습니다. 지도에서 공연을 다시 보거나 [처용탈](docs/evidence/memorial/angles.jpg)을 확대해 돌려 보세요. **태화강으로**를 누르면 첫 정원으로 돌아갑니다.
+
+[![한삼을 하늘로 뿌리는 황색 무용수와 양옆의 홍색·흑색 무용수](docs/evidence/memorial/silk.jpg)](docs/evidence/memorial/cheoyongmu.mp4)
+
+**[달빛 아래 처용무](docs/evidence/memorial/cheoyongmu.mp4)** · 20초. 5초부터 한삼을 뿌릴 때 손이 내려온 뒤에도 천 끝이 잠시 더 솟습니다. 15초에는 청색 무용수가 발을 딛고 옆으로 무게를 옮깁니다. [네 장면의 수정 전후 비교](docs/evidence/memorial/comparison.jpg)와 [공연 동작과 자료](docs/MEMORIAL.md#처용탈과-섬-공연)를 볼 수 있습니다.
+
+| [W석 승강기 타워와 로비](docs/evidence/memorial/west.jpg) | [S9 콘크리트 골조](docs/evidence/memorial/south.jpg) | [빅 크라운 야경](docs/evidence/memorial/night.jpg) |
+| --- | --- | --- |
+| ![유리 로비 양쪽의 타워](docs/evidence/memorial/west.jpg) | ![남측 경사보와 외부 계단](docs/evidence/memorial/south.jpg) | ![경기장 지붕의 주황빛 조명과 파란 관중석](docs/evidence/memorial/night.jpg) |
+
+[정원 조성 과정과 이야기의 출처](docs/MEMORIAL.md) · [문수구장과 처용탈을 바로 돌려 보기](http://localhost:5173/docs/evidence/memorial/) (개발 서버 실행 중)
+
+### 조선소 둘러보기
+
+[![왼쪽으로 뻗은 검은 선수와 붉은 수선부, 하얀 화물창 덮개, 선미 선교가 보이는 LNG 운반선](docs/evidence/yard/ship-sea.jpg)](docs/evidence/yard/ship-sea.jpg)
+
+첫 금화를 주운 뒤 지도의 **조선**을 선택해 금화까지 걸어가세요. **말뫼의 눈물, 울산의 바다** 안내에서 **조선소 둘러보기**를 누르면 위 구도가 열립니다. 이미 모았다면 지도에서 **조선**을 다시 누르세요.
+
+- **말뫼 → 울산**을 따라가며 스웨덴에서 건너온 크레인을 살펴보세요. **블록 올리기**를 누르면 두 후크가 선체의 일부를 함께 들어 올립니다. [8초 영상](docs/evidence/yard/hoist.mp4)에서 동작을 확인할 수 있습니다.
+- **LNG선 → 갑판 → 단면 보기**로 들어가면 영하 162°C의 액체를 담는 금속막과 단열층이 보입니다. **선교**에서는 레이더와 구명정을 찾아보세요.
+- 드래그나 방향키로 돌리고 휠, 두 손가락 또는 ＋·－로 최대 3배까지 확대합니다. **배율 숫자**나 **0**으로 구도를 초기화하세요. **장면만 보기**를 누르면 안내가 사라지고 화면을 한 번 누르면 다시 나타납니다.
+
+개발 서버가 실행 중이면 [조선소 모형 바로 보기](http://localhost:5173/docs/evidence/yard/#lng)에서 저장 기록과 별개로 체험할 수 있습니다. [전시 변경 전후와 자료](docs/evidence/yard/README.md) · [다른 산업 모형](docs/MEMORIAL.md#아홉-개의-금화)
 
 ## 관찰 수첩과 숨은 풍경
 
@@ -175,10 +212,11 @@ npm run dev
 
 </details>
 
-두 특별 장면에는 **일시 정지**, **지도**, **건너뛰기**와 음량 조절이 있습니다. 지도를 열거나 화면을 세로로 돌리면 재생이 멈춥니다. 기기의 동작 줄이기 설정을 켜면 카메라 이동이 줄어듭니다. 관찰 수첩의 별자리와 꽃빛도 한 장면으로 보여주고 방향 안내를 그대로 남깁니다.
+두 특별 장면에는 **일시 정지**, **지도**, **건너뛰기**와 음량 조절이 있습니다. 지도를 열면 재생이 멈춥니다. 재생 중 기기를 돌리면 장면이 이어지고, 직접 멈춰 두었다면 같은 시점에서 기다립니다. 기기의 동작 줄이기 설정을 켜면 카메라 이동이 줄어듭니다. 관찰 수첩의 별자리와 꽃빛도 한 장면으로 보여주고 방향 안내를 그대로 남깁니다.
 
 ## 저장과 지도
 
+- 촬영 시점의 화면 비율을 유지하고 꽃 원본과 좌표를 사진 아래에 붙입니다. 예를 들어 390×844에서 촬영한 [세로 JPG](docs/evidence/portrait/flower.jpg)는 1600×3691입니다. 매우 긴 화면에서는 사진 전체를 비례 축소해 높이를 4096px 이내로 맞춥니다.
 - 한 송이의 도안 ID와 버전, 면별 색 번호, 투명 PNG, 산책 진도와 첫 관찰의 시점·날짜를 IndexedDB에 보관합니다. PNG Blob 저장이 거부되면 같은 바이트를 ArrayBuffer로 저장합니다. 출발 전 편집 중인 내용은 새로고침하면 사라집니다. 이전 지도와 맞지 않는 위치는 **내 꽃 복구하기**로 도안을 확인하고 새로 출발합니다.
 - 자유 필기, 글자나 사진 삽입은 제공하지 않습니다. 면 밖을 누르거나 드래그해도 흔적이 남지 않습니다. 정원과 사진은 검증한 도안과 색 번호로 꽃을 다시 만들고 위치명은 정원 데이터에서 가져옵니다. 저장된 임의 이미지가 있어도 사진에 합성하지 않습니다. 이 처리는 정상 앱 사용과 로컬 기록 복원에 적용됩니다. 이용자가 직접 수정한 프로그램이나 편집한 JPG까지 검증할 수는 없습니다.
 - 브라우저·기기·사이트 출처가 다르면 기록이 공유되지 않습니다. 사이트 데이터 삭제 시 산책 기록도 삭제됩니다. 브라우저 저장이 차단되면 창을 닫기 전에 기념사진을 내려받으세요. 그림 업로드, GPS, 카메라 권한 요청은 없습니다.
@@ -202,6 +240,7 @@ npm run preview -- --base /ulsan-bloom/
 
 ### 홈 화면 앱과 오프라인 실행
 
+- 일반 탭에서는 브라우저 도구 모음을 제외한 영역에 게임을 맞춥니다. 홈 화면 앱에서는 상태 표시줄 뒤까지 배경을 그리고 버튼은 노치와 홈 표시줄을 피해 배치합니다. iPhone에서 보고된 빈 띠가 실제로 사라졌는지는 [실기기 확인](docs/evidence/portrait/README.md#실기기에서-확인할-것)이 필요합니다.
 - `npm run build`가 [앱 설정](public/manifest.webmanifest)과 아이콘을 복사하고 [서비스 워커](src/worker.js)에 빌드 파일 목록과 내용 해시를 넣습니다. 시작 주소와 서비스 워커의 범위는 현재 배포 폴더입니다. 아이콘을 다시 만들 때만 `node scripts/app-icons.mjs`를 실행하세요.
 - 첫 방문은 인터넷 연결이 필요합니다. HTTPS 또는 같은 기기의 localhost에서 정적 빌드를 열고 워커가 저장을 마치면 오프라인에서도 다시 실행할 수 있습니다. 저장 공간이 부족하거나 브라우저 데이터를 지운 경우 다시 연결해야 합니다. 개발 서버에서는 워커를 등록하지 않습니다.
 - 온라인에서는 새 시작 페이지를 먼저 요청합니다. 업데이트 중인 탭의 게임 파일은 그 창을 닫을 때까지 유지됩니다. 업데이트가 보이지 않으면 열어 둔 게임 창을 모두 닫고 인터넷에 연결한 상태에서 다시 여세요. 브라우저 데이터를 지우면 꽃과 수집 기록까지 사라질 수 있습니다.
@@ -215,6 +254,20 @@ npm run preview -- --base /ulsan-bloom/
 3. [Actions 실행 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)에서 커밋과 `build` · `deploy` 결과를 확인합니다. 수동으로 다시 배포하려면 **Run workflow**에서 `main`을 선택하세요.
 
 ## 검증 결과
+
+### 명세 1.17 LNG 운반선과 말뫼의 눈물
+
+[조선소의 다섯 시점과 단면](docs/evidence/yard/README.md) · [전시 변경 전후](docs/evidence/yard/index.html#garden) · [시험 결과](docs/evidence/yard/checks.txt)
+
+`ce19571`에서 단위 시험 44개와 Chromium 브라우저 시험 42개를 통과했습니다. 조선 금화 수집, 인양, 두 손가락 확대와 화면 전환, 단면 보기, 지도 재관람과 저장 복귀를 확인했습니다. Linux WebKit과 Firefox에서도 조선소를 열었습니다. Chromium 설치 앱은 이전 버전의 꽃과 조선 기록을 보존했고 오프라인에서 새 전시를 열었습니다. 실제 iPhone과 Android 기기의 성능, iOS Safari와 홈 화면 앱의 아래쪽 여백은 미검증입니다.
+
+### 명세 1.16 두 정원의 세로 플레이
+
+Debian 13에서 [단위 시험 40개와 브라우저 시험 41개](docs/evidence/portrait/checks.txt)를 모두 통과했습니다. [세로 플레이 기록과 원본 JPG](docs/evidence/portrait/README.md)에서 터치 이동과 포탈 진입, 고래·암각화·처용무, 화면 회전과 홈 화면 앱의 안전 여백 검증을 볼 수 있습니다. Linux Chromium에 앱을 설치하고 임시 서버를 종료한 뒤 [세로 산책](docs/evidence/portrait/pwa-after.jpg)과 [회전 후 지도](docs/evidence/portrait/pwa-return.jpg)를 확인했습니다. [이전 설치 앱 업데이트](docs/evidence/portrait/README.md#기존-설치-앱-업데이트) 후 꽃과 진행 기록도 유지했습니다. 실제 iOS·Android의 실행과 iPhone에서 보고된 메뉴바 높이의 여백은 미검증입니다.
+
+### 명세 1.15 메모리얼가든과 처용무
+
+Debian 13에서 [단위 시험 38개와 장거리 경로를 포함한 브라우저 시험 38개](docs/evidence/memorial/checks.txt)가 통과했습니다. 브라우저 시험 중 36개가 첫 실행에서 통과했고, 첫 정원 로딩에 시간이 걸린 2개는 영상 출력과 CPU를 분리해 재실행했습니다. 새 폴더에서 잠금 파일로 다시 빌드한 33개 파일이 모두 일치했습니다. Chromium 156에서는 [두 번째 지도](docs/evidence/memorial/complete.jpg)의 14곳을 걸어서 찾고, [568×320 터치 화면](docs/evidence/memorial/mobile-west.jpg)에서 경기장 감상과 가로 복귀를 확인했습니다. Linux Firefox 162와 WebKit 27.2에서도 저장된 산책을 이용해 경기장과 처용탈, 공연, 태화강 복귀를 확인했습니다. [검증 방법과 실기기 확인 범위](docs/MEMORIAL.md#검증-방법)를 참고하세요.
 
 ### 명세 1.12 로컬 검증
 
@@ -278,7 +331,8 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/trail 
 ```
 
 - [관찰 시험](tests/field.spec.ts)은 실제 휠·드래그·두 손가락 입력으로 동물을 기록합니다. [수첩](docs/evidence/field-complete.jpg)과 장소 연출은 별도의 출발 좌표를 저장해 걸음을 줄이고, 촬영한 두 JPG의 장면과 좌우 정보 영역을 비교합니다.
-- [색칠 시험](tests/studio.spec.ts)은 10종의 91개 면을 PC와 두 가지 터치 화면 크기에서 하나씩 확인합니다. 작은 가로 창과 화면 가장자리 여백이 있는 기기 조건에서는 버튼의 표시 범위와 지우기, 되돌리기를 검사합니다. [복원 시험](tests/garden.spec.ts)은 편집 화면과 저장 이미지나 구역명이 바뀌었을 때의 출력, 손그림 교체와 취소, 수집·발견 상태의 보존을 검사합니다.
+- [세로 시험](tests/portrait.spec.ts)은 390×844에서 색칠과 터치 조작, JPG 내려받기, 포탈 진입과 두 번째 지도를 검사합니다. `FIELD_TRIP=1`이면 네 금화를 직접 모아 무작위 식재 지점까지 걷습니다. 기본 실행은 조작 연습 후 저장한 산책을 이어갑니다. 안전 여백과 회전도 함께 시험하려면 빌드 후 `FIELD_TRIP=1 npm run test:e2e -- tests/portrait.spec.ts`를 사용하세요.
+- [색칠 시험](tests/studio.spec.ts)은 10종의 91개 면을 PC와 세 가지 터치 화면 크기에서 하나씩 확인합니다. 작은 가로 창과 화면 가장자리 여백이 있는 기기 조건에서는 버튼의 표시 범위와 지우기, 되돌리기를 검사합니다. [복원 시험](tests/garden.spec.ts)은 편집 화면과 저장 이미지나 구역명이 바뀌었을 때의 출력, 손그림 교체와 취소, 수집·발견 상태의 보존을 검사합니다.
 - 단위 시험은 좌표, 보행 경계, 식재 접근성, 배율, 연습과 코인 중복 방지, 한 번의 추첨과 저장 유효성을 확인합니다. 각 은화를 마지막 순서에 두고 여덟 경우 모두 같은 강변에 도착하는지도 검사합니다.
 - Playwright가 정적 빌드를 `/ulsan-bloom/`에서 엽니다. PC 순회 시험은 꽃송이를 색칠하고 시간 간격을 조절해 키보드와 마우스로 이동합니다. 첫 코인 뒤 새로고침해 이어가고, 무작위로 나온 지점까지 찾아가 JPG를 받습니다. 이 순회에서 저장 위치와 식재 난수는 바꾸지 않습니다. 안내판을 추가한 뒤에는 관찰 수첩 일곱 장을 완성하고 [십리대숲의 JPG](docs/evidence/index.html#trail)를 확인했습니다. 이전에는 같은 꽃으로 [첫 산책](docs/evidence/taehwa-quest.jpg)과 [두 번째 산책](docs/evidence/taehwa-repeat.jpg)을 진행해 서로 다른 두 지점에서 저장한 결과를 비교했습니다.
 - 별도 PC 시험은 삼호지구 서쪽 끝까지 갔다가 동쪽 호랑이 은화를 마지막으로 얻습니다. 획득과 동시에 저장된 보행 좌표, 연출 도중 지도, 설명과 산책 재개를 검사합니다. 터치 시험은 꽃을 발견하고 은화 7개를 가진 상태를 준비한 후 배 은화를 얻습니다. 장면 도중 새로고침 및 회전, 원본 유지와 재생 완료 기록을 확인합니다.
@@ -286,7 +340,13 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/trail 
 - Linux의 Playwright [Firefox·WebKit에서 내려받은 사진과 산책 화면](docs/evidence/index.html#browsers)도 확인했습니다. 두 브라우저에서 동작 줄이기를 켜고 수첩 일곱 장면과 흔적 띠 JPG를 확인했습니다. 위치별 시험은 각 장소에서 이어갔습니다. 이전 삼호지구 시험에서는 은화 일곱 개를 모은 상태와 꽃 위치를 각각 준비했습니다. 실제 스마트폰과 Safari는 미검증입니다.
 - [검증 기록과 한계](PROGRESS.md) · [화면과 사진 모음](docs/evidence/index.html) · [제품 명세](SPEC.md) · [개발 지침](AGENTS.md)
 
-### 도안과 화풍 비교, 동물과 암각화 자료 재생성
+아래 명령은 정적 빌드 후 [두 번째 정원의 여섯 시험](tests/memorial.spec.ts)만 실행합니다. 포탈 시험은 첫 정원의 금화 네 개와 꽃 앞 위치에서 시작합니다. 조선소 시험은 두 번째 정원의 첫 금화를 모은 뒤 조선 금화 위치에서 시작합니다. `FIELD_TRIP=1`을 주면 두 번째 정원의 14곳을 모두 걷습니다.
+
+```sh
+FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memorial npm run test:e2e -- tests/memorial.spec.ts
+```
+
+### 화면과 영상 재생성
 
 검증용 페이지는 저장소의 `docs/evidence/`에 있습니다. 게임 빌드에는 비교용 사진과 브라우저 시험 코드를 포함하지 않습니다. 개발 서버를 `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`로 실행한 뒤 다른 터미널에서 다음 명령을 실행합니다.
 
@@ -301,20 +361,30 @@ node scripts/field.mjs
 node scripts/wildlife.mjs --video
 node scripts/wildlife.mjs --stone --video
 node scripts/wildlife.mjs --hall --video
+node scripts/memorial.mjs --video
+# 1080p 48fps로 저장하려면 위 명령 대신 아래 명령을 사용합니다.
+node scripts/memorial.mjs --full-hd
 ```
 
 Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 동영상에는 FFmpeg의 libx264가 필요합니다.
 
-- `flowers.mjs`는 도안 10종의 빈 면·단색·그라데이션 비교와 색칠 화면 4장을 만듭니다. `--sites`를 붙이면 12곳의 보행 경로에서 꽃에 접근할 수 있는지와 화면 안에 꽃이 들어오는지 검사하고 [비교 사진](docs/evidence/sites.jpg)을 저장합니다.
+- `flowers.mjs`는 도안 10종의 빈 면·단색·그라데이션 비교와 색칠 화면 4장을 만듭니다. `--sites`를 붙이면 12곳의 보행 경로에서 꽃에 접근할 수 있는지와 화면 안에 꽃이 들어오는지 검사하고 [비교 사진](docs/evidence/sites.jpg)을 저장합니다. [같은 12곳에 문을 열어](docs/evidence/memorial/portals.jpg) 클릭 범위와 촬영할 때 포탈이 사라지는지도 검사합니다.
 - `studio.mjs`는 브라우저에서 튤립을 선택하고 색칠한 다음 되돌리기와 다시 실행을 누릅니다. 녹화할 때만 마우스 표시와 클릭 위치를 추가합니다.
 - `compare.mjs`는 색칠 화면에서 완성한 꽃을 사용해 1440×810 화풍 비교 이미지 18장을 만듭니다. 특정 장소만 갱신하려면 `node scripts/compare.mjs arch bamboo`처럼 장소 ID를 넘깁니다. `--covers`는 첫 화면 배경 세 장을 만듭니다. `--landscape`는 강변 필름에서 백로상과 식생 10개 시점을 저장합니다. [전후 비교](docs/evidence/index.html#landscape)의 이전 사진은 5440a70에서 같은 시점으로 찍었습니다.
 - `field.mjs`는 색칠한 꽃을 들고 출발해 백로를 발견한 뒤, [세 장소의 숨은 장면](docs/evidence/index.html#field-movie)을 1280×720, 초당 12장으로 기록합니다. 장소별 출발 위치와 대숲의 꽃 자리를 지정하고 마우스로 시선을 바꿉니다. 각 장면에서 수첩 개수가 늘어나는지 검사합니다.
 - `wildlife.mjs`는 정해진 시각마다 실제 3D 장면을 다시 그려 초당 24장으로 합칩니다. 다리 위에서 난간까지 이동해 1배에서 3배로 당기는 [태화루 영상](docs/evidence/hall.mp4)은 16초입니다. 조작 화면을 뺀 장면이며, 이동 중 카메라가 보행 가능한지 매 프레임 검사합니다. 정지 화면만 만들려면 `--video`를 생략하세요. 암각화 영상은 장면 23초에 설명 7초를 덧붙였습니다. 게임에서는 보존 설명을 직접 닫을 때까지 읽을 수 있습니다.
+- [`memorial.mjs`](scripts/memorial.mjs)는 [검토 화면](docs/evidence/memorial/index.html)에서 문수구장의 다섯 시점을 저장합니다. 공연은 게임과 같은 코드로 20초간 그립니다. `--video`는 `cheoyongmu.mp4`(1280×720, 24fps), `--full-hd`는 `cheoyongmu-1080p.mp4`(1920×1080, 48fps)를 만듭니다. 두 방식 모두 4.42초와 6.04초의 사진도 저장합니다. 합성 음악을 넣기 위해 FFmpeg에 AAC 인코더가 필요합니다. 기본 출력 경로는 `test-results/memorial-export`이고 `EVIDENCE`로 바꿀 수 있습니다.
 
 ## 코드와 자산
 
 | 파일 | 역할 |
 | --- | --- |
+| `src/scene/portal.ts`, `src/memorial/index.ts`, `plan.ts`, `map.ts` | 꽃 뒤 포탈, 두 번째 정원 이동·수집·복원과 경로 |
+| `src/memorial/world.ts`, `industry.ts`, `future.ts`, `stories.ts` | 매립지와 정원, 코인별 모형, 울산 산업과 미래 이야기 |
+| `src/memorial/stadium.ts`, `grandstand.ts`, `westStand.ts`, `venue.ts` | 문수구장, 콘크리트 골조와 W석 로비, 다섯 시점 |
+| `src/memorial/mask.ts`, `study.ts`, `dance.ts`, `score.ts` | 처용탈 입체 모형, 섬 공연과 합성 음악 |
+| `src/memorial/steps.ts`, `choreography.ts`, `costume.ts`, `embroidery.ts` | 다섯 무용수의 디딤과 몸짓, 의상과 자수 |
+| `src/memorial/hansam.ts`, `drape.ts` | 한삼 열 장의 움직임, 주름과 가장자리 |
 | `src/scene/taehwaru.ts`, `src/scene/horizon.ts` | 태화루, 강변 절벽과 차량교, 강 건너 시가지 |
 | `src/world.ts`, `src/walk.ts` | 가상 좌표와 지형, 지점, 보행 경계, 산책 경로 |
 | `src/places.ts`, `src/elevations.ts` | 네 관람시설과 태화루 안내판의 설명·좌표와 도판 |
@@ -329,14 +399,15 @@ Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 
 | `src/scene/wildlife.ts`, `src/riverSecret.ts` | 물가의 새와 연어, 옥상 암호 |
 | `src/cinema.ts`, `src/films.ts`, `src/scene/movie.ts` | 고래 무리와 암각화 장면의 카메라, 자막, 비와 강물 |
 | `src/main.ts`, `src/controls.ts`, `src/ui.ts` | 화면 전환, 조작, 정지 및 재개 |
-| `src/install.ts`, `src/mobile.css` | 홈 화면 추가 안내, 짧은 가로 화면의 도구와 수첩 배치 |
+| `src/install.ts`, `src/mobile.css`, `src/portrait.css` | 홈 화면 추가 안내와 표시 영역, 가로·세로 화면의 도구와 수첩 배치 |
+| `src/scene/framing.ts` | 산책 시야와 특별 장면의 구도 보정 |
 | `public/manifest.webmanifest`, `src/worker.js`, `scripts/build-worker.mjs` | 앱 시작 주소와 아이콘, 오프라인 실행과 버전별 캐시 관리 |
 | `src/templates.ts`, `src/drawing.ts`, `src/studio.css` | 꽃 10종과 면별 그라데이션 방향, 색칠, 편집 이력과 투명 출력 |
 | `src/storage.ts` | 원본과 산책 진도의 IndexedDB 저장 및 복원 |
 | `src/scene/`, `src/map.ts`, `src/postcard.ts` | Three.js 정원, 두 지도, 실제 렌더 장면과 원본의 JPEG 합성 |
 
 - TypeScript 7.0.2, Vite 8.4.3, Three.js 0.187.0, Lucide 1.92.0, Playwright 1.66.0을 사용했습니다. 정확한 의존성은 [잠금 파일](package-lock.json)에 있습니다.
-- 꽃송이 도안과 정원의 지형, 대나무, 꽃, 물, 시설, 표지판은 코드로 생성합니다. 효과음은 Web Audio로 합성합니다. 첫 화면은 직접 만든 3D 정원의 실제 렌더입니다. 입장과 색칠 중의 세로 안내에는 이 프로젝트용으로 생성한 배경 일러스트가 표시됩니다. 산책 중에는 이미 불러온 화풍별 배경을 표시합니다. 꽃 아이콘은 직접 만든 SVG입니다. 공식 로고, 외부 항공사진, 조감도, 실시간 지도 타일은 배포물에 넣지 않았습니다.
+- 꽃송이 도안과 정원의 지형, 대나무, 꽃, 물, 시설, 표지판은 코드로 생성합니다. 효과음은 Web Audio로 합성합니다. 첫 화면은 직접 만든 3D 정원의 실제 렌더입니다. 기본 배경 일러스트는 이 프로젝트용으로 생성했습니다. 시작 화면에서는 세 가지 화풍의 렌더를 선택할 수 있습니다. 꽃 아이콘은 직접 만든 SVG입니다. 공식 로고, 외부 항공사진, 조감도, 실시간 지도 타일은 배포물에 넣지 않았습니다.
 - 느티나무 껍질과 땅의 풀은 Charlotte Baglioni의 [Japanese Zelkova Bark](https://polyhaven.com/a/japanese_zelkova_bark)와 [Leafy Grass](https://polyhaven.com/a/leafy_grass) 색상 지도를 768픽셀 WebP로 변환해 사용합니다. [Poly Haven CC0 이용 조건](https://polyhaven.com/license)을 따르며, 실행 중 외부 서버에 요청하지 않습니다.
 - 반구대 암각화의 주 암면은 사용자가 제공한 형상도와 사진, 세계유산센터의 현장 사진을 참고해 구성했습니다. 별도 바위 질감은 Poly Haven의 [Cliff Side](https://polyhaven.com/a/cliff_side) 1K 확산색 및 OpenGL 노멀 맵을 WebP로 변환해 사용했습니다. [CC0](https://polyhaven.com/license)이며 제작자와 적용 범위는 [암면 자료](docs/BANGUDAE.md)에 적었습니다.
 - [Three.js MIT](public/licenses/three.txt) · [Lucide ISC 및 MIT](public/licenses/lucide.txt). 글꼴은 Google Fonts의 [Noto Sans KR](https://github.com/google/fonts/tree/main/ofl/notosanskr)과 [Yeon Sung](https://github.com/google/fonts/tree/main/ofl/yeonsung)을 필요한 글자만 WOFF2로 묶었습니다. [Noto Sans KR 조건](public/fonts/notosanskr.txt) · [Yeon Sung 조건](public/fonts/yeonsung.txt). 한글 문구를 추가할 때는 글꼴에 새 글자가 들어 있는지 확인하세요.

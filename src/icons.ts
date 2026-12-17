@@ -22,6 +22,7 @@ import {
   Flower2,
   Footprints,
   House,
+  Layers,
   Map,
   MapPin,
   Maximize,
@@ -31,7 +32,6 @@ import {
   Check,
   Plus,
   Redo2,
-  RotateCcwSquare,
   Route,
   Smartphone,
   Sprout,
@@ -66,6 +66,7 @@ const icons = {
   expand: Expand,
   pin: MapPin,
   home: House,
+  layers: Layers,
   mute: VolumeX,
   sound: Volume2,
   flower: Flower2,
@@ -84,7 +85,6 @@ const icons = {
   sprout: Sprout,
   direction: Navigation2,
   download: Download,
-  rotate: RotateCcwSquare,
 }
 
 export function icon(key: keyof typeof icons) {

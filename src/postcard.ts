@@ -50,7 +50,11 @@ export async function postcard(
 ) {
   const width = 1600,
     height = Math.round((width * frame.height) / frame.width)
-  const c = sheet(width, height + 228)
+  // Bound the longest canvas dimension on tall phones. Scale the photograph
+  // and its footer together, never crop the player's frame.
+  const ratio = Math.min(1, 4096 / (height + 228))
+  const c = sheet(Math.round(width * ratio), Math.round((height + 228) * ratio))
+  c.scale(c.canvas.width / width, c.canvas.height / (height + 228))
   // The WebGL buffer is copied synchronously, in the same task as the render.
   c.drawImage(frame, 0, 0, width, height)
   c.translate(0, height)

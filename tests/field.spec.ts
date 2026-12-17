@@ -283,7 +283,9 @@ test('trunk and direction sign hide the egret until the observer steps aside', a
   const poses = [
     { x: 269.111394, z: 93.28867, yaw: -2.986255, pitch: -0.08171 },
     { x: 278.53177, z: 101.185409, yaw: -1.729943, pitch: -0.072131 },
-    { x: 270.6, z: 93.28867, yaw: -2.82, pitch: -0.0871 },
+    // Centre the stationary torso. When the reticle is just to its right
+    // a moving mallard can be closer to it than the unobstructed egret.
+    { x: 270.6, z: 93.28867, yaw: -2.831841, pitch: -0.090074 },
   ]
   for (const [i, pose] of poses.entries()) {
     await resumeAt(page, pose)
@@ -351,7 +353,7 @@ test.describe('pocket field book', () => {
     const read = page.locator('#read-place')
     await expect(read).toContainText('태화루 안내판')
     await capture(page, 'hall-touch-turn')
-    // The explanation, illustration and rotation prompt are local.
+    // The explanation and illustration remain available across rotations offline.
     await page.context().setOffline(true)
     await page.touchscreen.tap(284, 160)
     const card = page.locator('#place-card')
@@ -360,12 +362,13 @@ test.describe('pocket field book', () => {
     await expect(page.locator('#hall-more nav a').last()).toBeInViewport()
     expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
     await capture(page, 'hall-touch-card')
-    // An open top-layer dialog must yield to the orientation screen.
+    // The open dialog must remain readable on both portrait and square screens.
     for (const height of [568, 320]) {
       await page.setViewportSize({ width: 320, height })
       await advance(page, 1, 800)
-      await expect(page.locator('#rotate')).toBeVisible()
-      await expect(card).toBeHidden()
+      await expect(card).toBeVisible()
+      await expect(page.locator('#close-place')).toBeInViewport({ ratio: 1 })
+      expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
       await expect(card).toHaveJSProperty('open', true)
       if (height === 568) await capture(page, 'hall-touch-portrait')
     }
@@ -425,12 +428,14 @@ test.describe('pocket field book', () => {
     await capture(page, 'field-touch-watch')
     await page.setViewportSize({ width: 320, height: 568 })
     await advance(page, 2, 4800)
-    await expect(page.locator('#rotate')).toBeVisible()
+    await expect(page.locator('#zoom-level')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#field-open')).toBeInViewport({ ratio: 1 })
     await page.setViewportSize({ width: 568, height: 320 })
     await advance(page, 5)
     await expect(page.locator('#field-count')).toHaveText('0 / 7')
-    await advance(page, 8)
-    await expect(page.locator('#field-count')).toHaveText('1 / 7')
+    // Resizing can deliver a late orientation event, which resets focus.
+    // Step the paused browser clock until the two visible seconds elapse.
+    await observeNext(page, 1)
     await page.locator('#field-open').tap()
     await expect(page.locator('#entry-name')).toHaveText('백로')
     await capture(page, 'field-touch')

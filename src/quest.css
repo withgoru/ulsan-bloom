@@ -74,7 +74,7 @@
 }
 #zoom-level {
   position: absolute;
-  top: calc(var(--edge) + clamp(14px, 1.93vmin, 19px) * 4 + 6px);
+  top: calc(var(--top) + clamp(14px, 1.93vmin, 19px) * 4 + 6px);
   left: 50%;
   translate: -50% 0;
   height: 2.2em;
@@ -95,10 +95,10 @@
   font-variant-numeric: tabular-nums;
 }
 #app[data-screen='garden'] #toast {
-  top: max(calc(var(--edge) + 68px), 17%);
+  top: max(calc(var(--top) + 68px), 17%);
 }
 #app[data-screen='garden']:has(#zoom-level:not([hidden])) #toast {
-  top: max(calc(var(--edge) + 104px), 22%);
+  top: max(calc(var(--top) + 104px), 22%);
 }
 #reward {
   position: absolute;
@@ -325,7 +325,7 @@
 }
 @media (max-height: 590px), (max-width: 730px) {
   #zoom-level {
-    top: calc(var(--edge) + 54px);
+    top: calc(var(--top) + 54px);
     height: 2em;
   }
   #mission {
@@ -336,7 +336,7 @@
   }
   #app[data-screen='garden'] #toast {
     font-size: 12px;
-    top: calc(var(--edge) + 58px);
+    top: calc(var(--top) + 58px);
   }
   #reward {
     font-size: 12px;

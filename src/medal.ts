@@ -15,6 +15,12 @@ const designs = new Map<string, HTMLCanvasElement>()
 export function medal(id: Place['id']) {
   const ready = designs.get(id)
   if (ready) return ready
+  const canvas = mint(engravings[id])
+  designs.set(id, canvas)
+  return canvas
+}
+
+export function mint(symbol: string) {
   const c = sheet(512)
   c.scale(2, 2)
   const gradient = (a: string, b: string, d: string) => {
@@ -47,7 +53,7 @@ export function medal(id: Place['id']) {
     c.fill()
     c.restore()
   }
-  const relief = new Path2D(engravings[id])
+  const relief = new Path2D(symbol)
   const star = new Path2D('M128 39L132 50L143 54L132 58L128 69L124 58L113 54L124 50Z')
   for (let j = 0; j < 2; j++) {
     c.save()
@@ -60,6 +66,5 @@ export function medal(id: Place['id']) {
     c.stroke(new Path2D('M98 194q8 -5 15 0t15 0t15 0t15 0M112 204q7 -5 15 0t15 0'))
     c.restore()
   }
-  designs.set(id, c.canvas)
   return c.canvas
 }

@@ -1,0 +1,773 @@
+/* The same controls and canvases stay mounted across rotations. */
+@media (orientation: portrait) {
+  :root {
+    --control: clamp(38px, 10.8vw, 50px);
+    --gap: clamp(6px, 1.7vw, 12px);
+  }
+  #home .brand {
+    font-size: clamp(11px, 3.22vw, 19px);
+  }
+  #home::before {
+    background:
+      radial-gradient(ellipse 72% 15% at left top, #062f2ddd, transparent),
+      radial-gradient(ellipse 75% 36% at 50% 36%, #fffdf2d6, transparent);
+  }
+  #home .welcome {
+    width: calc(100% - var(--left) - var(--right));
+  }
+  #home h1 {
+    margin-bottom: 0.14em;
+    font-size: min(14vw, 10dvh, 100px);
+  }
+  .welcome p {
+    font-size: clamp(13px, 3.88vw, 21px);
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .home-buttons {
+    margin-top: clamp(16px, 3.3dvh, 44px);
+  }
+  .home-buttons .primary,
+  .home-buttons .secondary {
+    padding-inline: 1.24em;
+    font-size: clamp(13px, 3.8vw, 19px);
+  }
+  .home-buttons #redraw[hidden] + #begin {
+    min-width: 11.6em;
+    font-size: clamp(16px, 4.45vw, 20px);
+  }
+  #utilities .glass,
+  #back {
+    width: var(--control);
+    padding: 0;
+    gap: 0;
+  }
+  #app #choose-look svg,
+  #app[data-screen='garden'] #choose-look svg {
+    display: block;
+    width: 48%;
+    height: 48%;
+  }
+  #choose-look b,
+  #choose-look span,
+  #back span {
+    display: none;
+  }
+  #back svg {
+    width: 55%;
+    height: 55%;
+  }
+  .studio header {
+    top: var(--top);
+    left: calc(var(--left) + var(--control) + var(--gap) * 1.55);
+    width: auto;
+    height: var(--control);
+    text-align: left;
+    align-items: start;
+  }
+  .studio h2 {
+    font-size: min(1.34em, 4.8vw);
+  }
+  .studio p {
+    display: none;
+  }
+  #help ol {
+    grid-template-columns: 1fr;
+  }
+}
+@media (orientation: portrait) and (min-height: 444px) {
+  /* Keep palette, undo and the whole drawing visible without scrolling. */
+  #editor {
+    --spacing: clamp(8px, 1.25dvh, 16px);
+    --padding: clamp(8px, 3vw, 20px);
+    --key: clamp(32px, min(10.8vw, 5.3dvh), 54px);
+  }
+  .studio {
+    display: block;
+    width: min(100%, 700px);
+    height: min(100%, 1210px);
+    font-size: clamp(12px, 3.3vw, 17px);
+  }
+  .workbench {
+    height: 100%;
+    container-type: size;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .patterns {
+    display: block;
+  }
+  #templates {
+    height: clamp(92px, 16cqh, 180px);
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 1.45vw, 9px);
+  }
+  #templates span,
+  #template-select {
+    display: none;
+  }
+  #flower-name {
+    display: block;
+  }
+  .paper {
+    grid-row: 2;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    padding: clamp(6px, 2vw, 14px);
+  }
+  .paper-info {
+    justify-content: start;
+    font-size: 1.12em;
+    gap: 0.52em;
+  }
+  #fill-count {
+    white-space: nowrap;
+  }
+  .drawing {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .history {
+    grid-area: 1 / 2;
+    gap: 0.36em;
+  }
+  #clear,
+  #erase {
+    padding: 0;
+    width: var(--key);
+  }
+  #clear span,
+  #erase span {
+    display: none;
+  }
+  #erase svg {
+    width: 52%;
+    height: 52%;
+  }
+  .paints {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: center;
+    gap: var(--spacing);
+  }
+  .modes,
+  .paint-preview {
+    height: calc(var(--key) + 6px);
+  }
+  #sample {
+    border-radius: 40px;
+  }
+  #endpoints {
+    height: calc(var(--key) - 4px);
+  }
+  #colors {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.54em 1%;
+  }
+  .swatch {
+    width: min(86%, var(--key) - 2px);
+  }
+  #erase {
+    grid-column: auto;
+  }
+  #fill-empty,
+  #plant {
+    height: calc(var(--key) + 7px);
+    font-size: 1.12em;
+  }
+  @container (height < 595px) or (min-aspect-ratio: 4/5) {
+    .patterns,
+    #flower-name {
+      display: none;
+    }
+    #template-select {
+      display: block;
+      min-height: var(--key);
+    }
+    .paper {
+      margin-top: calc(-1 * var(--spacing));
+    }
+  }
+  @container (height < 480px) {
+    .paints {
+      gap: 6px;
+    }
+    #colors {
+      row-gap: 4px;
+    }
+  }
+}
+@media (orientation: portrait) and (max-width: 359px) {
+  #editor {
+    --spacing: 7px;
+  }
+  #endpoints {
+    grid-template-columns: 1fr 27px 1fr;
+  }
+  .endpoint {
+    gap: 0.2em;
+    font-size: 0.95em;
+  }
+  .paper-info {
+    font-size: 1em;
+  }
+  .home-buttons .primary svg:last-child {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 590px) {
+  #home .welcome,
+  #home:has(#replay:not([hidden])) .welcome {
+    inset: calc(var(--top) + var(--control)) var(--right) calc(var(--bottom) + 44px) var(--left);
+    transform: none;
+    justify-content: center;
+  }
+  .home-buttons .primary,
+  .home-buttons .secondary {
+    height: clamp(35px, 10dvh, 44px);
+  }
+  #home #replay {
+    margin-top: 8px;
+  }
+}
+
+@media (orientation: portrait) {
+  #garden {
+    --mini: clamp(84px, min(28vw, 20dvh), 156px);
+    --dock: calc(var(--bottom) + var(--mini) + 15px);
+    --action-size: clamp(40px, 11.4vw, 52px);
+    --second-row: calc(var(--top) + var(--control) + 10px);
+  }
+  .place {
+    display: none;
+  }
+  #mission {
+    left: calc(var(--left) + var(--control) + var(--gap));
+    max-width: calc(100% - var(--left) - var(--right) - 4 * (var(--control) + var(--gap)));
+    transform: none;
+    padding: 0.28em 0.74em 0.28em 0.4em;
+    font-size: clamp(11px, 3.12vw, 16px);
+    min-height: var(--control);
+    gap: 0.46em;
+  }
+  #mission:active {
+    transform: scale(0.97);
+  }
+  #mission .mission-text {
+    min-width: 0;
+  }
+  #mission b,
+  #mission .mission-text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.34;
+  }
+  #portrait,
+  #task-icon {
+    width: 2.52em;
+    height: 2.52em;
+    flex: none;
+  }
+  #silver,
+  #field-open,
+  #mem-back,
+  #zoom-level {
+    top: var(--second-row);
+    height: clamp(35px, 9.32vw, 46px);
+    font-size: clamp(12px, 3.22vw, 16px);
+  }
+  #field-open {
+    left: auto;
+    right: var(--right);
+  }
+  #zoom-level {
+    top: calc(var(--second-row) + 1px);
+  }
+  #garden #field-hint {
+    top: calc(var(--second-row) + var(--control) + 4px);
+    max-width: 92vw;
+    font-size: clamp(12px, 3.34vw, 16px);
+    margin-top: 0;
+  }
+  #app[data-screen='garden'] #toast,
+  #app[data-screen='garden']:has(#zoom-level:not([hidden])) #toast,
+  #reward {
+    top: max(calc(var(--top) + 2 * var(--control) + 23px), 20%);
+    font-size: clamp(19px, 5.6vw, 30px);
+    padding: 0.58em 0.86em;
+    max-width: 92vw;
+  }
+  #pad,
+  #open-map {
+    width: var(--mini);
+    bottom: var(--bottom);
+  }
+  #pad {
+    left: var(--left);
+  }
+  .action,
+  .camera-actions,
+  #riddle {
+    bottom: var(--dock);
+  }
+  #garden .action,
+  #riddle,
+  #shoot,
+  #frame,
+  #portal {
+    height: var(--action-size);
+    padding: 0 1em;
+    font-size: clamp(13px, 3.6vw, 18px);
+  }
+  .camera-actions {
+    gap: var(--gap);
+  }
+  #shoot svg,
+  #portal svg:first-child,
+  #frame svg {
+    display: block;
+  }
+  #garden:has(:is(#face, #discover, .camera-actions):not([hidden])) #read-place {
+    bottom: calc(var(--dock) + var(--action-size) + 8px);
+  }
+  #riddle {
+    bottom: var(--bottom);
+    height: var(--control);
+  }
+  #garden:has(:is(.action, .camera-actions):not([hidden])) {
+    --actions: calc(var(--action-size) + 10px);
+  }
+  #garden:has(:is(#face, #discover, .camera-actions):not([hidden])):has(#read-place:not([hidden])) {
+    --actions: calc(2 * var(--action-size) + 18px);
+  }
+  #app #garden #tips {
+    --type: clamp(12px, 3.27vw, 16px);
+    bottom: calc(var(--dock) + var(--actions, 0px));
+    max-width: calc(100% - var(--left) - var(--right));
+  }
+  #app #garden #tips.introducing {
+    font-size: calc(2 * var(--type));
+    padding: 0.45em 0.76em;
+    border-radius: 1.12em;
+  }
+  #garden:has(#reward:not([hidden])) #tips.introducing {
+    font-size: var(--type);
+  }
+}
+/* A short screen still has room for one action between the thumbs. */
+@media (orientation: portrait) and (max-height: 710px) {
+  #garden:has(:is(#discover, #face, #mem-aim):not([hidden])):not(:has(#read-place:not([hidden]))) {
+    --actions: 0px;
+  }
+  #garden :is(#discover, #face, #mem-aim) {
+    bottom: calc(var(--bottom) + (var(--mini) - var(--action-size)) / 2);
+    padding-inline: 0.6em;
+    min-width: 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 379px) {
+  #frame svg,
+  #shoot svg,
+  #portal svg:first-child {
+    display: none;
+  }
+  #task-count {
+    padding-left: 0.35em;
+  }
+  #mission {
+    gap: 0.3em;
+  }
+}
+@media (orientation: portrait) and (max-width: 349px) {
+  #mission #portrait {
+    display: none;
+  }
+  #mission {
+    padding-inline: 0.7em;
+  }
+  #mem-back {
+    padding-inline: 0.6em;
+  }
+}
+
+/* Preserve north and the full east-west extent of the river. Keep the zoom
+   buttons outside the canvas, including when a pin is near its edge. */
+@media (orientation: portrait) {
+  .atlas {
+    width: min(95vw, 790px);
+    height: min(92dvh, 81vw + 350px);
+  }
+  .atlas header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.58em;
+    padding: 0.78em 1em;
+  }
+  .atlas header h2 {
+    font-size: clamp(18px, 5.05vw, 26px);
+  }
+  #close-map {
+    grid-area: 1 / 2;
+  }
+  .legend {
+    grid-column: 1 / -1;
+    margin: 0;
+    gap: 1.1em;
+    font-size: clamp(12px, 3.36vw, 16px);
+    white-space: nowrap;
+  }
+  #silver-key b {
+    max-width: none;
+  }
+  .map-view {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / auto 1fr;
+    background: #e9f0e1;
+    align-items: center;
+  }
+  #chart {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .compass,
+  .map-zoom {
+    position: static;
+    flex-direction: row;
+    gap: var(--gap);
+    padding: 0.5em 0.8em;
+  }
+  .map-zoom {
+    justify-content: end;
+  }
+  #routes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.9em;
+    gap: 0.6em;
+    font-size: clamp(13px, 3.6vw, 18px);
+  }
+  #routes strong {
+    display: none;
+  }
+  #routes button {
+    height: clamp(39px, 5.55dvh, 54px);
+    font-size: 1em;
+  }
+  #routes #destination {
+    grid-column: span 2;
+  }
+  #routes #destination span {
+    display: inline;
+  }
+  #routes #destination svg {
+    display: block;
+  }
+
+  #confirm,
+  #fieldbook,
+  #place-card,
+  #journal,
+  #cipher,
+  #album,
+  #lesson {
+    font-size: clamp(13px, 3.65vw, 17px);
+    padding: 1.1em;
+    overflow: auto;
+  }
+  #place-card header {
+    margin-bottom: 0.8em;
+  }
+  #place-picture {
+    max-height: 25dvh;
+  }
+  #face-hall {
+    margin-top: 0.88em;
+  }
+  #collection {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6em;
+  }
+  #collection button {
+    padding: 0.88em;
+    gap: 0.35em;
+  }
+  #collection b {
+    font-size: 1em;
+  }
+  #task-prompt {
+    margin: 0.9em 0;
+  }
+  #stages li {
+    font-size: 0.83em;
+  }
+  #fieldbook .leaves {
+    grid-template-columns: 1fr;
+  }
+  #open-leaf {
+    padding: 0.65em 0 0;
+    border: 0;
+    border-top: 1px solid #ded9c9;
+  }
+  .plate {
+    font-size: 0.92em;
+  }
+  .plate canvas {
+    max-height: min(8dvh, 80px);
+  }
+  #specimen canvas {
+    max-height: min(16dvh, 170px);
+  }
+  #motifs {
+    grid-template-columns: 1fr 1fr;
+  }
+  #motifs button {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 0 0.46em;
+    padding: 0.84em 0.25em;
+    font-size: 0.91em;
+  }
+  #motifs button img {
+    grid-row: span 2;
+    width: 3.54em;
+    margin: 0;
+  }
+  :is(#album, #lesson) footer button {
+    font-size: 0.93em;
+    padding-inline: 1em;
+  }
+  #album header button,
+  #lesson header button {
+    width: var(--control);
+    height: var(--control);
+  }
+  .print {
+    max-width: 96%;
+    padding: 2.6vmin;
+    padding-bottom: 4vmin;
+  }
+  #result {
+    margin: auto;
+    max-height: calc(var(--safe-height) - 120px);
+    max-width: min(86vw, var(--safe-width) - 48px);
+    height: auto;
+  }
+  .save-actions {
+    margin-top: 1em;
+    gap: var(--gap);
+  }
+  .save-actions > * {
+    padding: 0 1.15em;
+  }
+  .print:has(#ribbon:not([hidden])) .save-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (orientation: portrait) and (max-height: 519px) {
+  .atlas {
+    height: 98%;
+  }
+  .atlas header,
+  .compass,
+  .map-zoom,
+  #routes {
+    padding-block: 4px;
+    gap: 3px;
+  }
+  #routes button {
+    height: 32px;
+  }
+  .compass,
+  .map-zoom {
+    --control: 31px;
+  }
+  .legend {
+    gap: 0.54em;
+    font-size: 11px;
+  }
+  #garden {
+    --mini: clamp(64px, 18dvh, 90px);
+  }
+  /* Keep the photo subject clear on short, nearly square displays. */
+  #app #garden:has(.camera-actions:not([hidden])) #tips:not(.introducing) {
+    bottom: calc(var(--bottom) + 5px);
+    max-width: calc(100% - var(--left) - var(--right) - 2 * var(--mini) - 12px);
+    padding: 0.55em 0.7em;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 385px) {
+  .map-view {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  #chart {
+    grid-column: 1;
+  }
+  .map-zoom {
+    flex-direction: column;
+    padding: 0 5px;
+  }
+  .compass {
+    position: absolute;
+    padding: 0;
+  }
+}
+
+/* Memorial Garden. Keep the selected exhibit in view above the story. */
+@media (orientation: portrait) {
+  #mem-atlas {
+    width: min(95vw, 780px);
+    height: min(95dvh, var(--safe-height), 1180px);
+    --space: clamp(8px, 2.6vw, 18px);
+  }
+  #mem-atlas header {
+    gap: 0.42em;
+    flex-wrap: wrap;
+  }
+  #mem-tally {
+    margin: 0;
+  }
+  .mem-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: min(42%, 92vw) minmax(0, 1fr);
+  }
+  .mem-shelf {
+    padding-right: 0;
+    overscroll-behavior: contain;
+  }
+  #mem-map-tip,
+  #mem-options {
+    font-size: clamp(14px, 3.7vw, 18px);
+  }
+  #mem-options button {
+    min-height: 3.85em;
+  }
+  #mem-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #mem-options :is(h3, button.playback) {
+    grid-column: span 2;
+  }
+  #mem-article {
+    width: min(94vw, 640px);
+    max-height: min(48dvh, var(--safe-height));
+    margin: auto auto calc(var(--bottom) - var(--safe-bottom));
+    padding: clamp(13px, 4vw, 24px);
+  }
+  #mem-article::backdrop {
+    background: linear-gradient(transparent 30%, #061e24b3);
+  }
+  #mem-article header .round {
+    width: var(--control);
+    height: var(--control);
+  }
+  #mem-article footer {
+    flex-direction: row;
+    gap: 0.52em;
+  }
+  #mem-next,
+  #mem-open-yard,
+  #mem-open-venue {
+    height: var(--control);
+    margin: 0;
+    padding: 0 0.5em;
+    width: auto;
+    flex: 1;
+    font-size: clamp(12px, 3.4vw, 17px);
+  }
+  #mem-caption {
+    bottom: calc(var(--bottom) + var(--control) + 1.1em);
+    left: 50%;
+    translate: -50% 0;
+    text-align: center;
+    max-width: 90vw;
+    text-wrap: balance;
+    font-size: clamp(16px, 4.1vw, 21px);
+  }
+  .mem-playback button {
+    height: var(--control);
+  }
+  #mem-mask[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .mem-display {
+    padding: var(--top) var(--right) 1em var(--left);
+  }
+  .mem-display label {
+    font-size: clamp(12px, 3.5vw, 17px);
+  }
+  #mem-turn {
+    width: 39vw;
+  }
+  #mem-close-mask {
+    top: var(--edge);
+  }
+  #mem-mask section {
+    padding: 1em max(var(--right), 6vw) var(--bottom) max(var(--left), 6vw);
+  }
+  #mem-detail {
+    font-size: clamp(14px, 3.85vw, 20px);
+    min-height: 3.4em;
+  }
+  #mem-mask-title {
+    font-size: clamp(34px, 6dvh, 64px);
+  }
+  #mem-mask nav button {
+    height: var(--control);
+    font-size: clamp(14px, 3.65vw, 20px);
+  }
+  #mem-venue nav {
+    width: min(95vw, 520px);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #mem-venue nav button {
+    padding: 0;
+    height: var(--control);
+  }
+  #mem-venue .venue-hint {
+    display: flex;
+    left: 50%;
+    translate: -50% 0;
+    bottom: calc(var(--bottom) + var(--control) + 1.5em);
+    white-space: nowrap;
+  }
+}
+@media (orientation: portrait) and (max-width: 359px) {
+  #mem-atlas header h2 {
+    font-size: 15px;
+  }
+  #mem-tally {
+    font-size: 11px;
+  }
+}
+@media (orientation: portrait) and (max-height: 580px) {
+  #mem-mask section {
+    padding-top: 0.46em;
+  }
+  #mem-mask .mem-silks,
+  #mem-mask small {
+    display: none;
+  }
+  #mem-mask-title {
+    font-size: 26px;
+  }
+  #mem-detail {
+    font-size: 13px;
+    line-height: 1.48;
+  }
+  #mem-mask nav {
+    margin-top: 0.5em;
+  }
+  .mem-display {
+    padding-bottom: 0.4em;
+  }
+  #mem-article {
+    max-height: 52dvh;
+    padding: 0.64em;
+  }
+}

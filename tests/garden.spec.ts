@@ -209,11 +209,12 @@ test.describe('small landscape touch screen', () => {
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
     const portrait = async () => {
       await page.setViewportSize({ width: 390, height: 844 })
-      await expect(page.getByText('화면을 눕혀주세요', { exact: true })).toBeVisible()
+      await expect(page.locator('#app')).toHaveJSProperty('inert', false)
+      await expect(page.locator('#app')).toHaveCSS('height', '844px')
     }
     const landscape = async () => {
       await page.setViewportSize({ width: 844, height: 390 })
-      await expect(page.locator('#rotate')).toBeHidden()
+      await expect(page.locator('#app')).toHaveCSS('height', '390px')
     }
     await page.goto('./')
     await page.locator('#begin').tap()
@@ -246,6 +247,8 @@ test.describe('small landscape touch screen', () => {
     await page.locator('#solid').tap()
     await send('touchStart', tip)
     await portrait()
+    await expect(art).toBeInViewport({ ratio: 1 })
+    expect((await art.boundingBox())!.width).toBeGreaterThan(300)
     await capture(page, '08-portrait')
     await send('touchEnd')
     await landscape()
@@ -306,6 +309,8 @@ test.describe('small landscape touch screen', () => {
     await send('touchMove', { ...right, x: 350 })
     await send('touchEnd')
     await portrait()
+    await expect(page.locator('#chart')).toBeInViewport({ ratio: 1 })
+    await page.locator('#minus').tap()
     await landscape()
     await expect(page.locator('#map')).toBeVisible()
     await page.locator('#close-map').tap()
@@ -406,7 +411,8 @@ test.describe('small landscape touch screen', () => {
     await expect(page.locator('#preview')).toBeVisible()
     const src = await page.locator('#result').getAttribute('src')
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(page.locator('#rotate')).toBeVisible()
+    await expect(page.locator('#result')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#download')).toBeInViewport({ ratio: 1 })
     await page.setViewportSize({ width: 844, height: 390 })
     await expect(page.locator('#result')).toHaveAttribute('src', src!)
     await capture(page, '14-touch-preview')
@@ -611,7 +617,7 @@ test('unavailable WebGL keeps the drawing and reports a recovery action', async 
   expect(errors).toEqual([])
 })
 
-test('square screens pause the guide and editor, then release a held petal without filling it', async ({
+test('square screens keep the guide and editor usable and release a held petal without filling it', async ({
   page,
 }) => {
   const failures = errors(page)
@@ -620,11 +626,12 @@ test('square screens pause the guide and editor, then release a held petal witho
   await expect(page.locator('#help')).toBeVisible()
   const square = async () => {
     await page.setViewportSize({ width: 600, height: 600 })
-    await expect(page.getByText('화면을 눕혀주세요', { exact: true })).toBeVisible()
-    await expect(page.locator('#app')).toHaveJSProperty('inert', true)
+    await expect(page.locator('#app')).toHaveCSS('height', '600px')
+    await expect(page.locator('#app')).toHaveJSProperty('inert', false)
   }
   await square()
-  await expect(page.locator('#help')).toBeHidden()
+  await expect(page.locator('#help')).toBeVisible()
+  await expect(page.locator('#close-help')).toBeInViewport({ ratio: 1 })
   await page.setViewportSize({ width: 920, height: 570 })
   await expect(page.locator('#help')).toBeVisible()
   await page.locator('#close-help').click()
@@ -969,6 +976,7 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   await page.locator('#frame').click()
   await step(540)
   await step(2100)
+  await expect(page.locator('#portal')).toBeVisible()
   await capture(page, '33-quest-end')
   await page.locator('#shoot').click()
   await expect(page.locator('#preview')).toBeVisible()
@@ -987,6 +995,18 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   expect(saved.site).toEqual(target)
   expect(saved.hash).toEqual(initial.hash)
   console.log('quest completed', saved.site, saved.quest)
+  // The real four-coin run must open the gate after a reload as well.
+  // No pose, placement or progress is written by this test.
+  await page.locator('#portal').click()
+  await expect(page.locator('#site')).toContainText('금화 0/9', { timeout: 40000 })
+  await page.locator('#mem-back').click()
+  await expect(page.locator('#portal')).toBeVisible()
+  const back = await record(page)
+  expect(back.pose).toEqual(saved.pose)
+  expect(back.site).toEqual(saved.site)
+  expect(back.hash).toEqual(initial.hash)
+  expect(back.memorial?.active).toBe(false)
+  saved = back
   if (fieldTrip) {
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)))
     await step(50)
@@ -1018,6 +1038,7 @@ test('walk from the start through both quests, signs, hidden river visit and a r
   const restarted = await record(page)
   expect(restarted.site).toBeUndefined()
   expect(restarted.hash).toBe(initial.hash)
+  expect(restarted.memorial).toBeUndefined()
   expect(restarted.quest).toEqual({ practice: [], coins: [] })
   expect(failures).toEqual([])
 })
@@ -1068,8 +1089,8 @@ test.describe('touch signs and routes', () => {
     await page.touchscreen.tap(422, 195)
     await expect(page.locator('#place-name')).toHaveText('태화강 전망대')
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(page.locator('#rotate')).toBeVisible()
-    await expect(page.locator('#place-card')).toBeHidden()
+    await expect(page.locator('#place-card')).toBeVisible()
+    await expect(page.locator('#ascend')).toBeInViewport({ ratio: 1 })
     await page.setViewportSize({ width: 568, height: 320 })
     await expect(page.locator('#place-card')).toBeVisible()
     const overflow = await page.locator('#place-card').evaluate((e) => e.scrollHeight - e.clientHeight)
@@ -1088,7 +1109,8 @@ test.describe('touch signs and routes', () => {
     await expect(page.locator('#cipher')).toBeHidden()
     await expect(page.locator('#film-title')).toHaveText('별을 따라 헤엄치는 고래')
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(page.locator('#rotate')).toBeVisible()
+    await expect(page.locator('#cinema')).toBeVisible()
+    await expect(page.locator('#pause-film')).toBeInViewport({ ratio: 1 })
     await page.setViewportSize({ width: 568, height: 320 })
     await expect(page.locator('#cinema')).toBeVisible()
     await page.locator('#pause-film').tap()
@@ -1430,8 +1452,11 @@ test.describe('silver on a small landscape screen', () => {
     const displayed = await page.locator('#film-time').innerText()
     await capture(page, '59-touch-stone')
     await page.setViewportSize({ width: 320, height: 568 })
-    await expect(page.locator('#rotate')).toBeVisible()
+    await expect(page.locator('#pause-film')).toHaveAttribute('aria-label', '재생')
+    await expect(page.locator('#skip-film')).toBeInViewport({ ratio: 1 })
     await page.clock.fastForward(30100)
+    await expect(page.locator('#film-time')).toHaveText(displayed)
+    await capture(page, 'portrait-stone')
     await page.setViewportSize({ width: 568, height: 320 })
     await expect(page.locator('#film-time')).toHaveText(displayed)
     await tap('skip-film')

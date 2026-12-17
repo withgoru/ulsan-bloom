@@ -91,7 +91,7 @@ test('the full face clears the river, captions and frame at the front view on wi
     const { offset } = stoneView(cam, focus, t, false)
     assert.ok(box.max.y + offset < 0)
   }
-  for (const aspect of [1.02, 390 / 320, 4 / 3, 16 / 9, 844 / 390, 2.56]) {
+  for (const aspect of [360 / 900, 390 / 844, 3 / 4, 1, 1.02, 390 / 320, 4 / 3, 16 / 9, 844 / 390, 2.56]) {
     cam.aspect = aspect
     for (const calm of [true, false]) {
       for (const t of [7.65, 9.2]) {

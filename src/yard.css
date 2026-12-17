@@ -1,0 +1,294 @@
+/* The shipyard borrows the FPV canvas. The underlying story remains open
+   so closing the inspection returns to the same coin and scroll position. */
+#app[data-feature='yard'] :is(#utilities, #mem-article),
+#app[data-feature='yard'] #mem-article::backdrop,
+#mem-yard.clear-view :is(header, footer) {
+  display: none;
+}
+#mem-yard::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+#mem-yard {
+  --dial: clamp(40px, 5.78vmin, 54px);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: var(--viewport-height);
+  color: #122e44;
+  overflow: hidden;
+  background: transparent;
+}
+.yard-drag {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  touch-action: none;
+  cursor: grab;
+}
+.yard-drag:active {
+  cursor: grabbing;
+}
+#mem-yard header,
+#mem-yard footer {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  pointer-events: none;
+}
+#mem-yard header {
+  top: 0;
+  padding: var(--top) var(--right) 0 var(--left);
+  align-items: start;
+  justify-content: space-between;
+  text-shadow: 0 1px 9px #ffffffc7;
+}
+#mem-yard header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -5vmin;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse max(36vmin, 250px) 95% at 3% 24%,
+    #f5f9fff7,
+    #f5f9ffbc 47%,
+    transparent
+  );
+}
+#yard-date {
+  display: block;
+  font-size: clamp(12px, 1.85vmin, 18px);
+  color: #405264;
+  margin-bottom: 0.26em;
+  font-weight: 580;
+  letter-spacing: 0.06em;
+}
+#yard-title {
+  font-weight: 720;
+  font-size: clamp(20px, 4.2vmin, 43px);
+  line-height: 1.19;
+  letter-spacing: -0.055em;
+}
+.yard-tools,
+.yard-lens,
+#mem-yard nav {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.yard-tools {
+  gap: 8px;
+}
+.yard-tools > * {
+  background: #fffffff0;
+  border-radius: 60px;
+  box-shadow: 0 2px 10px #162e411c;
+}
+.yard-tools button {
+  width: var(--dial);
+  height: var(--dial);
+  display: grid;
+  place-items: center;
+  font-size: clamp(14px, 2.23vmin, 22px);
+  border-radius: 60px;
+}
+#yard-fit {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 690;
+}
+#mem-yard footer {
+  bottom: 0;
+  flex-direction: column;
+  padding: 0 var(--right) var(--bottom) var(--left);
+  color: white;
+  align-items: center;
+}
+#mem-yard footer::before {
+  content: '';
+  position: absolute;
+  inset: -8.5vmin 0 0;
+  background: linear-gradient(transparent, #0b243abe 34%, #061d33ed);
+  z-index: -1;
+}
+#yard-story {
+  font-weight: 520;
+  font-size: clamp(14px, 2.32vmin, 22px);
+  line-height: 1.58;
+  text-wrap: balance;
+  word-break: keep-all;
+  text-align: center;
+  max-width: min(46em, 100%);
+  margin-bottom: 0.9em;
+  text-shadow: 0 1px 6px #05192d;
+}
+#mem-yard nav {
+  width: min(100%, 38em);
+  padding: 4px;
+  border: 1px solid #ffffff52;
+  border-radius: 64px;
+  background: #07192ec4;
+}
+#mem-yard nav button {
+  height: var(--dial);
+  border-radius: 48px;
+  min-width: 0;
+  flex: 1;
+  font-size: clamp(13px, 2.25vmin, 22px);
+  font-weight: 650;
+  color: white;
+  background: transparent;
+}
+#mem-yard nav button[aria-pressed='true'] {
+  background: #ffdf90;
+  color: #112b3e;
+}
+@media (hover: hover) {
+  #mem-yard nav button:hover:not([aria-pressed='true']) {
+    background: #ffffff24;
+  }
+  .yard-tools button:hover {
+    background: #ffebba;
+  }
+}
+@media (orientation: portrait) and (max-width: 639px) {
+  #yard-story {
+    font-size: clamp(14px, 4.08vw, 18px);
+  }
+  #mem-yard header {
+    flex-direction: column-reverse;
+    gap: 18px;
+  }
+  .yard-tools {
+    align-self: end;
+  }
+  .yard-lens {
+    position: absolute;
+    left: var(--left);
+  }
+  #yard-title {
+    font-size: clamp(22px, 6.1vw, 30px);
+  }
+}
+@media (max-height: 540px) {
+  #mem-yard {
+    --dial: 36px;
+  }
+  #mem-yard header {
+    gap: 7px;
+  }
+  #yard-date {
+    display: none;
+  }
+  #yard-title {
+    font-size: 18px;
+    line-height: 34px;
+  }
+  #yard-story {
+    font-size: clamp(12px, 3.3vmin, 15px);
+    line-height: 1.37;
+    margin-bottom: 6px;
+    max-width: min(94%, 56em);
+  }
+  #mem-yard nav {
+    padding: 2px;
+    width: min(100%, 404px);
+  }
+  .yard-tools {
+    gap: 4px;
+  }
+  .yard-tools button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 431px) and (max-width: 470px) {
+  #mem-yard header {
+    flex-direction: column-reverse;
+  }
+  .yard-lens {
+    position: absolute;
+    left: var(--left);
+  }
+  .yard-tools {
+    align-self: end;
+  }
+  #yard-title {
+    font-size: 15px;
+    line-height: 18px;
+  }
+  #yard-story {
+    font-size: 12px;
+  }
+}
+
+.yard-action {
+  pointer-events: auto;
+  position: absolute;
+  top: calc(100% + 0.65em);
+  height: var(--dial);
+  padding: 0 1.05em;
+  background: #143c53;
+  color: white;
+  font-size: clamp(13px, 2vmin, 18px);
+  font-weight: 640;
+  border-radius: 30px;
+  box-shadow: 0 2px 10px #03193629;
+}
+.yard-action svg {
+  color: #ffdb80;
+}
+#yard-lift[aria-pressed='true'] svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .yard-action:hover {
+    background: #245775;
+  }
+}
+@media (orientation: portrait) and (max-width: 639px) {
+  #mem-yard header::before {
+    background: linear-gradient(#f7fbffab, #f7fbffcb 62%, transparent);
+  }
+}
+@media (orientation: portrait) and (max-width: 639px) and (min-height: 541px) and (max-height: 680px) {
+  #mem-yard header {
+    gap: 10px;
+  }
+  .yard-action {
+    top: auto;
+    bottom: 0;
+    right: var(--right);
+    padding: 0 0.65em;
+    font-size: 12px;
+  }
+  #mem-yard:has(.yard-action:not([hidden])) #yard-title {
+    font-size: clamp(17px, 5vw, 21px);
+  }
+}
+@media (max-height: 540px) {
+  .yard-action {
+    font-size: 12px;
+    padding: 0 0.83em;
+  }
+  #mem-yard:has(.yard-action:not([hidden])) #yard-title {
+    display: none;
+  }
+  .yard-action {
+    top: var(--top);
+  }
+  #mem-yard:has(.yard-action:not([hidden])) header::before {
+    display: none;
+  }
+}
+@media (max-height: 431px) and (max-width: 470px) {
+  .yard-action {
+    position: static;
+    height: 28px;
+  }
+}

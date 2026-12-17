@@ -1,7 +1,7 @@
 /* The optional observations live next to the silver collection. */
 #field-open {
   position: absolute;
-  top: calc(var(--edge) + var(--control) + 2 * var(--gap) + 2.75em + 2px);
+  top: calc(var(--top) + var(--control) + 2 * var(--gap) + 2.75em + 2px);
   left: var(--left);
   gap: 0.5em;
   font-weight: 690;
@@ -42,7 +42,7 @@
 }
 #field-hint {
   position: absolute;
-  top: calc(var(--edge) + clamp(14px, 1.93vmin, 19px) * 4 + 7px);
+  top: calc(var(--top) + clamp(14px, 1.93vmin, 19px) * 4 + 7px);
   left: 50%;
   transform: translateX(-50%);
   overflow: hidden;
@@ -317,7 +317,7 @@
     margin-top: 0.4em;
   }
   #field-hint {
-    top: calc(var(--edge) + 54px);
+    top: calc(var(--top) + 54px);
     font-size: clamp(12px, 3.24vh, 16px);
   }
   #garden:has(#zoom-level:not([hidden])) #field-hint {

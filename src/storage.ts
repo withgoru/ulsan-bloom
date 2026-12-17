@@ -1,3 +1,4 @@
+import type { MemorialRecord } from './memorial/plan.ts'
 import type { Notes } from './field.ts'
 import type { Flower } from './templates.ts'
 import type { SilverId } from './silver.ts'
@@ -13,6 +14,7 @@ export type Bloom = {
   silver?: SilverId[]
   notes?: Notes
   memory?: 'pending' | 'watched'
+  memorial?: MemorialRecord
   mapVersion: number
   found: boolean
   greeted?: boolean

@@ -1,0 +1,141 @@
+두 정원의 세로 플레이  ·  2026-12-17 19:20 KST
+게임과 시험 코드  308caa15aadf792a3687274fb85e5882d210ed4c
+기준 브랜치  codex/memorial-garden  d75d5ac
+작업 브랜치  codex/mobile-portrait
+
+Debian 13  ·  Node.js 24.22.3  ·  npm 11.19.1  ·  Playwright 1.66.0
+Chromium 156.0.8078.79  ·  WebGL 2  ·  SwiftShader
+TypeScript 7.0.2  ·  Vite 8.4.3  ·  Three.js 0.187.0
+
+실행
+  npm ci
+  npm test
+  npm run build
+  CHROMIUM_PATH="$(command -v chromium)" FIELD_TRIP=1 EVIDENCE=test-results/trail npm run test:e2e
+
+정적 빌드를 /ulsan-bloom/에서 실행했다. 아래 실행 시간은 시험에 걸린 시간이다.
+Playwright의 가상 시계로 이동과 장면을 진행한 구간이 있다. 실제 플레이 속도는 측정하지 않았다.
+
+  단위 시험     40개 통과, 실패와 생략 없음
+  타입 검사     tsc --noEmit 통과
+  정적 빌드     새 폴더에서 잠금 파일로 다시 설치한 빌드와 33개 파일이 바이트 단위로 일치
+  브라우저 시험 41개 통과, 실패와 생략 없음
+  서비스 워커   5cb8b74fce7926e3
+  sw.js SHA-256  6b8698cbb55ad63de4d21a2b0d97eeb7c4cd08c05375d1522a757a0fce94d79a
+
+터치 화면과 사진
+  390×844에서 색칠부터 금화 네 개, 무작위 식재, 발견, 촬영과 다운로드, 포탈과 두 번째 지도까지 진행했다.
+  320×900에서 세로 사진 하단을 포함해 1386×4096으로 축소한 미리보기를 확인했다.
+  320×320에서는 화면 회전 뒤 안전 여백이 뒤늦게 갱신될 때 지도의 표시 높이와 그림 높이가 일치했다.
+  390×844에 상단 59px, 하단 34px의 모의 여백을 적용했다. 조작 영역 안쪽에 버튼을 두고 배경은 창을 채웠다.
+  일반 탭의 표시 높이 780px와 독립 창의 전체 높이 844px를 구분했다.
+  flower.jpg  1600×3691  785,547 bytes  Chromium에서 내려받은 원본
+  SHA-256  22d5180a3b836eb6ecaf49d461f5f8842d6e5729e7792d9c5e4b280fbaefdbb0
+
+별도 확인
+  동물 네 종을 기록한 저장 상태로 흔적 띠를 켰다. 320×568에서 세 버튼과 1600×3691 사진 하단을 확인했다.
+  고래 장면은 8초 지점에서 일시 정지했다. 회전 전과 세로로 돌아온 뒤의 파일 해시가 일치했다.
+  whales.jpg SHA-256  49c737e0ae76c76d04beb4822523749b68dfe56f8558a718ac5d1d6c0452ccf1
+  Linux Chromium에 독립 창으로 설치했다. 첫 실행 뒤 시험 서버를 중지하고 오프라인에서 색칠과 산책을 확인했다.
+  이전 버전 52d002ea8457ae80에서 새 버전 5cb8b74fce7926e3으로 갱신했다. 이전 캐시가 정리됐다.
+  서버를 중지한 뒤 재실행했을 때 꽃의 PNG 바이트, 도안과 채색, 퀘스트, 위치와 시선은 갱신 전과 같았다.
+  Linux WebKit 27.2에서 독립 창과 표시 높이 오류를 모의로 설정했다. 가로와 세로 복귀 후 3D 캔버스가
+  각각 852×393과 393×852를 유지했다. 일반 탭에서만 표시 높이 변경을 따라갔다.
+  Linux WebKit 27.2와 Firefox 162에서 색칠, 산책, 저장 위치 복원, 촬영, 포탈과 귀환을 확인했다.
+  WebKit 모의 iPhone 15 Pro  393×659 ↔ 734×343  DPR 3      JPG 1600×2909
+  Chromium 모의 Pixel 7      412×839 ↔ 863×360  DPR 2.625  JPG 1600×3486
+  두 프로필과 보조 브라우저에서는 발견 직전의 저장 위치를 불러왔다.
+
+미검증
+  실제 iOS Safari의 탭과 독립 창에서 보이던 빈 띠, Android 단말, 운영체제의 설치 및 파일 보관 동작,
+  모바일 GPU의 성능과 발열, 실제 스피커와 이어폰 음량은 실기기가 없어 확인하지 못했다.
+  실기기 확인 순서는 이 폴더의 README.md에 있다.
+
+단위 시험 기록
+
+  ✔ all five dancers keep their planted foot still and reach the five directions (130.449094ms)
+  ✔ all ten hems trail their hands, rise, fold and fall without stretching or sinking into the stage (3154.381186ms)
+  ✔ pauses, skipped frames, the curtain call and a replay do not change the same instant of silk (940.470168ms)
+  ✔ the gathered cuffs and the edges of the silk stay joined in close and distant shots (3609.342273ms)
+  ✔ observation requires two continuous seconds, no idle or invisible credit (1.152246ms)
+  ✔ a brief gap between swallows neither resets nor completes the entry (0.148674ms)
+  ✔ only the central glass panels work, facing either bank (0.403918ms)
+  ✔ the pavilion recognizes the river through the bays but not a column, the stairs or the back (0.903621ms)
+  ✔ flower lights need a discovered flower, the Sipri path and a high gaze (0.194233ms)
+  ✔ journal recovery keeps only valid viewpoints and never gates the original walk (2.806947ms)
+  ✔ the closest walk still fits a whole flower on a tall phone and retains the wide lens (1.910087ms)
+  ✔ a portrait movie fits the horizontal shot and places its subject above the article (2.873878ms)
+  ✔ lessons work in any order, count once and cannot award an early coin (56.158014ms)
+  ✔ a single draw at the fourth different stop, with a reachable site away from the final coin (41.554048ms)
+  ✔ unfinished saves cannot masquerade as planted flowers or skip lessons (0.224277ms)
+  ✔ bounded zoom keeps fractional wheel input and uses the same tenths as the readout (0.213932ms)
+  ✔ foreground grass returns when unzooming, turning, or lowering the camera under the bamboo (13.39812ms)
+  ✔ the river gate needs four distinct landmarks and a discovered flower (0.954417ms)
+  ✔ the first coin alone unlocks 8 exhibits and 5 independent colours, each exactly once (1.036761ms)
+  ✔ each colour can finish the optional performance before the main garden (4.225285ms)
+  ✔ the indicated paths from every coin are walkable across the stream and around the pool (2146.136691ms)
+  ✔ a saved second stage is validated independently from the river walk (0.429958ms)
+  ✔ every possible last gold gets its own story, then the ending, including after a reload (0.534605ms)
+  ✔ the rectangular stadium roof closes around the open pitch and clears the garden path (0.873716ms)
+  ✔ the stone keeps the drawing’s proportions and supports the overhang and detached pieces (145.338342ms)
+  ✔ the full face clears the river, captions and frame at the front view on wide and narrow screens (552.189307ms)
+  ✔ the eight separate silver coins have passable routes across the garden (2986.664771ms)
+  ✔ each motif can be last, sending only the finished album to the same Samho bank (8.129074ms)
+  ✔ restoring an older or damaged collection keeps the original flower and cannot forge completion (0.514385ms)
+  ✔ ten independent flower designs, each paintable with the original thirteen colors (3.162273ms)
+  ✔ ignore old pixels, unknown shapes, sparse arrays, extra colors and out-of-palette values (0.381845ms)
+  ✔ north-up projection and actual landmark ordering (1.143913ms)
+  ✔ walk centres have a dry surface or a bridge (15.313134ms)
+  ✔ all sites reachable from both districts, with a clear final approach (3828.417104ms)
+  ✔ forward crosses the creek using the bridge and stops at the river (42.427834ms)
+  ✔ saved positions must match this map, site and coordinates (0.788107ms)
+  ✔ every interpretive sign is reachable on foot from both banks and back to the flower (589.994378ms)
+  ✔ both bridges can be crossed, and the pavilion steps end at an open deck with rails (63.942199ms)
+  ✔ Taehwaru matches the annotated northeast bearing across open water, beyond the walk (0.505401ms)
+  ✔ the Taehwaru plaque is on the north rail and leaves the bridge and four destination signs clear (0.665933ms)
+
+브라우저 시험 기록
+
+   1  tests/field.spec.ts:76  four animals by the creek, paused observation, field plates, restoration and optional photo prints (1.4m)
+   2  tests/field.spec.ts:201  glass reflection, bridge direction, silent then audible chimes, and saved pavilion view (54.2s)
+   3  tests/field.spec.ts:278  trunk and direction sign hide the egret until the observer steps aside (53.3s)
+   4  tests/field.spec.ts:301  flower lights wake a stationary grove even with no nearby wildlife or coins (25.1s)
+   5  tests/field.spec.ts:345  pocket field book › touch sightline to Taehwaru keeps the visitor on the bridge in all three looks (27.0s)
+   6  tests/field.spec.ts:407  pocket field book › touch zoom, rotation, observation and resuming the same quest (15.2s)
+   7  tests/garden.spec.ts:98  gradient flower, 3D walk, map, discovery and downloaded JPEG (1.4m)
+   8  tests/garden.spec.ts:204  small landscape touch screen › touch coloring, simultaneous movement and view, rotation, map and restore (36.4s)
+   9  tests/garden.spec.ts:348  small landscape touch screen › walk with the pad, find the flower, rotate the preview and save a JPEG (39.6s)
+  10  tests/garden.spec.ts:427  a saved walk opens at home, offers a clean start, and all screens can change scenery (21.0s)
+  11  tests/garden.spec.ts:497  a browser rejecting Blob writes preserves the PNG bytes and can resume after collecting a silver coin (32.2s)
+  12  tests/garden.spec.ts:534  blocked browser storage warns and permits an in-memory walk (13.4s)
+  13  tests/garden.spec.ts:562  an obsolete map restores the original art without moving the saved flower (23.3s)
+  14  tests/garden.spec.ts:596  unavailable WebGL keeps the drawing and reports a recovery action (1.3s)
+  15  tests/garden.spec.ts:620  square screens keep the guide and editor usable and release a held petal without filling it (927ms)
+  16  tests/garden.spec.ts:654  missing entry point or garden assets have a readable error state (1.2s)
+  17  tests/garden.spec.ts:672  walk from the start through both quests, signs, hidden river visit and a random flower photo (4.0m)
+  18  tests/garden.spec.ts:1048  touch signs and routes › select a map pin, read the board, rotate and change the style on the terrace (35.7s)
+  19  tests/garden.spec.ts:1144  silent start, desktop and touch volume, with one audio bus and native range keys (2.9s)
+  20  tests/garden.spec.ts:1249  walk the silver trail, cross to Samho and return for the last coin, rain and preservation story (4.3m)
+  21  tests/garden.spec.ts:1374  silver on a small landscape screen › touch routes, a different final coin, interrupted film and preserved flower (39.4s)
+  22  tests/garden.spec.ts:1487  reject raw art, retain the quest and discoveries when replacing a legacy or invalid flower (37.7s)
+  23  tests/install.spec.ts:18  the desktop start screen keeps its primary game action (654ms)
+  24  tests/install.spec.ts:24  denied access to the service worker still allows online coloring (877ms)
+  25  tests/install.spec.ts:43  home screen and a short landscape viewport › native install is opt-in, can be dismissed and is not offered twice (1.0s)
+  26  tests/install.spec.ts:76  home screen and a short landscape viewport › Apple home screen guidance › manual steps survive rotation, disappear in the app and never block coloring (1.3s)
+  27  tests/install.spec.ts:101  home screen and a short landscape viewport › a scoped offline launch includes the editor, the lazy 3D scene and both notebooks (15.8s)
+  28  tests/memorial.spec.ts:28  flower gate, clean postcard, first planting, map and round trip preserve both walks (2.6m)
+  29  tests/memorial.spec.ts:91  the ninth gold plants the original flower without requiring the five colours (38.2s)
+  30  tests/memorial.spec.ts:167  the fifth colour opens a replayable island dance independently of industry (23.6s)
+  31  tests/memorial.spec.ts:287  second walk on a small touch screen › Munsu on touch, orientation changes, and returning to the unfinished story (22.8s)
+  32  tests/memorial.spec.ts:322  second walk on a small touch screen › touch portal, movement pad, map target and orientation changes (31.5s)
+  33  tests/portrait.spec.ts:10  home-screen viewport spans the window while the editor avoids cutouts and home indicator (3.6s)
+  34  tests/portrait.spec.ts:146  a portrait touch walk from a colored flower to a vertical JPEG and the second garden (1.2m)
+  35  tests/proposal.spec.ts:4  the proposal opens independently and stays out of the game download (1.2s)
+  36  tests/studio.spec.ts:36  coloring at 1280x720 › every region can be filled once on each of the ten templates (2.9s)
+  37  tests/studio.spec.ts:36  coloring at 568x320 › every region can be filled once on each of the ten templates (3.4s)
+  38  tests/studio.spec.ts:36  coloring at 390x320 › every region can be filled once on each of the ten templates (2.5s)
+  39  tests/studio.spec.ts:36  coloring at 390x844 › every region can be filled once on each of the ten templates (3.8s)
+  40  tests/studio.spec.ts:67  dragging never draws, and fill, erase, keyboard and history act on whole petals (2.6s)
+  41  tests/studio.spec.ts:132  compact editor › colors and actions stay usable across resizing and display cutouts (3.8s)
+
+41 passed (25.4m)

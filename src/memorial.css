@@ -1,0 +1,757 @@
+/* The shutter stays available independently of the portal. */
+#portal {
+  background: linear-gradient(125deg, #153c4e, #166960);
+  box-shadow:
+    0 4px 16px #08263555,
+    inset 0 0 0 1.5px #ffe7b8;
+  color: #fff5c7;
+  height: clamp(46px, 7.4vh, 68px);
+  gap: 0.52em;
+  padding: 0 1.23em;
+}
+#portal svg:last-child {
+  width: 1em;
+}
+#app:not(.memorial) .mem-only,
+#app.memorial
+  :is(
+    #silver,
+    #field-open,
+    #field-art,
+    #field-hint,
+    #read-place,
+    #riddle,
+    #arrival,
+    #reward,
+    #descend,
+    #discover,
+    #face,
+    .camera-actions
+  ),
+#app[data-feature] #garden > :not(#view, #mem-film),
+#app[data-feature] #utilities > :not(#sound, #mixer) {
+  display: none !important;
+}
+#mem-back {
+  position: absolute;
+  top: calc(var(--top) + var(--control) + var(--gap));
+  left: var(--left);
+  height: clamp(33px, 5vmin, 46px);
+  font-size: clamp(12px, 1.75vmin, 16px);
+  padding: 0 1em;
+}
+#mem-aim {
+  height: clamp(40px, 6.35vmin, 56px);
+  min-width: 9.5em;
+}
+#mem-aim svg {
+  fill: #f2bd57;
+  color: #765225;
+  transition: rotate 0.12s;
+}
+.touch #mem-aim kbd {
+  display: none;
+}
+.memorial #portrait {
+  padding: 0.08em;
+  background: transparent;
+}
+.memorial #mission .mission-text span {
+  color: #ffe8b4;
+  font-variant-numeric: tabular-nums;
+}
+#mem-film {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0c1f2e94, transparent 24%, transparent 72%, #051220c9);
+  color: #fffef4;
+  font-size: clamp(14px, 2.06vmin, 21px);
+}
+.mem-title {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  display: grid;
+  gap: 0.21em;
+  text-shadow: 0 2px 9px #0014108f;
+}
+.mem-title small {
+  font-weight: 630;
+  letter-spacing: 0.1em;
+  color: #fff2c0;
+}
+.mem-title b {
+  font-family: Yeon, GardenSans, serif;
+  font-size: clamp(25px, 5.12vmin, 55px);
+  font-weight: 400;
+}
+.mem-playback {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  display: flex;
+  gap: 0.52em;
+}
+.mem-playback button {
+  border-radius: 50px;
+  height: clamp(39px, 5.8vmin, 65px);
+  padding: 0 1.21em;
+  border: 1px solid #ffffed73;
+  color: #fffefa;
+  background: #112538ae;
+  font-size: 0.89em;
+}
+#mem-pause {
+  padding: 0;
+  aspect-ratio: 1;
+}
+#mem-time {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #ffd076;
+  transform-origin: left;
+}
+#mem-caption {
+  position: absolute;
+  bottom: calc(var(--bottom) + 0.55em);
+  text-align: center;
+  left: 50%;
+  translate: -50% 0;
+  text-shadow: 0 2px 6px #000c;
+  font-weight: 560;
+  width: max-content;
+  max-width: min(56vw, 30em);
+  text-wrap: balance;
+}
+#mem-atlas {
+  width: min(95vw, 159vh, 1290px, var(--safe-width));
+  height: min(91dvh, 75vw, 860px, var(--safe-height));
+  padding: clamp(12px, 2.6vmin, 26px);
+  --space: clamp(9px, 1.9vmin, 23px);
+}
+#mem-atlas[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space);
+  overflow: hidden;
+}
+#mem-tally {
+  font-size: clamp(12px, 1.92vmin, 17px);
+  color: #4a6753;
+  font-weight: 650;
+  margin-left: 1em;
+}
+.mem-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--space);
+}
+.mem-map {
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  background: #659ea5;
+}
+#mem-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#mem-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  translate: -50% 0;
+  background: #fffdf0ed;
+  white-space: nowrap;
+  padding: 0.39em 1.02em;
+  border-radius: 40px;
+  pointer-events: none;
+  font-size: clamp(10px, 1.63vmin, 15px);
+  font-weight: 610;
+}
+#mem-legend svg:first-child {
+  fill: #187c99;
+  color: #124859;
+}
+#mem-legend b {
+  border: 2px solid #d6a630;
+  width: 0.97em;
+  height: 0.97em;
+  border-radius: 50%;
+  margin-left: 0.54em;
+}
+#mem-legend svg:last-child {
+  margin-left: 0.54em;
+}
+.mem-shelf {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  padding: 0 0.4em 0.75em 0;
+}
+#mem-map-tip {
+  font-size: clamp(12px, 1.93vmin, 17px);
+  font-weight: 530;
+  color: #4b6358;
+}
+#mem-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 1vmin, 9px);
+  font-size: clamp(13px, 1.99vmin, 18px);
+}
+#mem-options h3 {
+  grid-column: span 2;
+  font-size: 0.9em;
+  margin: 0.82em 0 0.21em;
+  letter-spacing: 0.025em;
+  color: #486757;
+}
+#mem-options button {
+  background: #eef1e5;
+  border-radius: 14px;
+  gap: 0.5em;
+  justify-content: start;
+  white-space: normal;
+  text-align: left;
+  word-break: keep-all;
+  padding: 0.59em 0.64em;
+  font-size: 0.91em;
+  min-height: 3.93em;
+  border: 1px solid #d6dfcb;
+  color: var(--ink);
+  line-height: 1.33;
+  font-weight: 690;
+}
+#mem-options button.active {
+  background: #fff0c4;
+  border-color: #d3a241;
+  color: #5d3b05;
+}
+#mem-options button.done {
+  background: #dbebdc;
+  border-color: #cbddce;
+}
+#mem-options button.playback {
+  background: #165348;
+  color: white;
+  grid-column: span 2;
+  min-height: 3.12em;
+  justify-content: center;
+}
+#mem-options small {
+  font-size: 0.789em;
+  opacity: 0.83;
+  display: block;
+  font-weight: 540;
+  margin-top: 0.14em;
+}
+#mem-options img {
+  width: 2.19em;
+  flex-shrink: 0;
+}
+#mem-article {
+  width: min(35vw, 470px);
+  margin-right: var(--right);
+  padding: clamp(16px, 3vmin, 34px);
+  background: #fffcf5f7;
+}
+#mem-article[open] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.92vmin, 19px);
+}
+#mem-article::backdrop {
+  background: linear-gradient(90deg, #07242610, #061e24a3);
+  backdrop-filter: none;
+}
+#mem-article header {
+  font-size: clamp(12px, 1.89vmin, 17px);
+  gap: 0.66em;
+  color: #506953;
+}
+#mem-badge {
+  display: block;
+  width: 3.03em;
+  height: 3.03em;
+  object-fit: contain;
+}
+#mem-article header button {
+  flex-shrink: 0;
+}
+.mem-prose {
+  overflow: auto;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  padding-right: 0.32em;
+}
+#mem-headline {
+  font-size: clamp(19px, 3.09vmin, 31px);
+  word-break: keep-all;
+  text-wrap: balance;
+}
+#mem-body,
+#mem-after {
+  font-size: clamp(14px, 2.13vmin, 19px);
+  margin-top: 0.78em;
+  line-height: 1.68;
+  color: #324c41;
+}
+#mem-after {
+  padding: 0.8em 1em;
+  background: #ecf1df;
+  color: #406146;
+  border-radius: 12px;
+  font-weight: 530;
+  font-size: clamp(13px, 1.93vmin, 17px);
+}
+#mem-next {
+  width: 100%;
+  font-size: clamp(14px, 2.14vmin, 20px);
+  height: clamp(40px, 6.6vmin, 59px);
+}
+@media (max-aspect-ratio: 1.34) {
+  .mem-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  #mem-article {
+    margin: auto;
+    width: min(80vw, 490px);
+  }
+}
+@media (max-height: 590px), (max-width: 820px) {
+  #portal,
+  #frame,
+  #shoot {
+    font-size: clamp(12px, 2.3vmin, 15px);
+    padding: 0 0.96em;
+    height: 41px;
+    gap: 0.39em;
+  }
+  #portal svg:last-child,
+  #mem-aim kbd {
+    display: none;
+  }
+  #mem-caption {
+    left: var(--left);
+    translate: 0;
+    text-align: left;
+  }
+  #mem-atlas {
+    width: min(96vw, var(--safe-width));
+    height: min(96dvh, var(--safe-height));
+  }
+  #mem-atlas header h2 {
+    font-size: 18px;
+  }
+  #mem-tally {
+    margin-left: 0.12em;
+  }
+  #mem-article {
+    padding: 13px;
+    width: min(39vw, 387px);
+  }
+  #mem-article[open] {
+    gap: 8px;
+  }
+  #mem-article header {
+    gap: 0.41em;
+  }
+  #mem-article header b {
+    font-size: 12px;
+    word-break: keep-all;
+  }
+  #mem-article #mem-badge {
+    width: 2.31em;
+    height: 2.31em;
+  }
+  #mem-body,
+  #mem-after {
+    line-height: 1.48;
+    margin-top: 0.51em;
+  }
+  #mem-after {
+    padding: 0.57em 0.71em;
+  }
+  #mem-next {
+    height: 38px;
+  }
+  #mem-aim {
+    font-size: 12px;
+    min-width: auto;
+    height: 35px;
+  }
+  #mem-options button {
+    padding: 0.42em 0.54em;
+    border-radius: 10px;
+  }
+}
+@media (max-width: 670px) {
+  #frame svg,
+  #shoot svg,
+  #portal svg,
+  #mem-atlas header h2 svg {
+    display: none;
+  }
+  .camera-actions {
+    gap: 4px;
+  }
+  #frame,
+  #shoot,
+  #portal {
+    padding: 0 0.65em;
+    height: 36px;
+  }
+  #mem-atlas header h2 {
+    font-size: 16px;
+  }
+  #mem-options {
+    grid-template-columns: 1fr;
+  }
+  #mem-options :is(h3, button.playback) {
+    grid-column: span 1;
+  }
+  #mem-options button {
+    min-height: 3em;
+  }
+  #mem-article {
+    width: 41vw;
+  }
+  #mem-article header .round {
+    width: 32px;
+    height: 32px;
+  }
+  #mem-caption {
+    max-width: 53vw;
+  }
+}
+@media (max-width: 490px) {
+  .camera-actions {
+    bottom: calc(var(--bottom) + var(--mini) + 4px);
+  }
+  #garden:has(.camera-actions:not([hidden])) #tips {
+    --lift: calc(var(--mini) + 44px);
+    font-size: var(--type);
+  }
+  #mem-article {
+    width: 80vw;
+    margin: auto;
+  }
+  #mem-tally {
+    font-size: 10px;
+  }
+}
+
+/* Keep the recovered model visible beside its story on small tablets. */
+@media (orientation: landscape) and (max-aspect-ratio: 1.34) {
+  #mem-article.object-story {
+    width: min(42vw, 460px);
+    margin: auto var(--right) auto auto;
+  }
+}
+@media (orientation: landscape) and (max-width: 490px) {
+  #mem-article.object-story {
+    width: 45vw;
+    padding: 9px;
+    margin: auto var(--right) auto auto;
+  }
+  #mem-article.object-story #mem-badge { display: none; }
+  #mem-article.object-story :is(#mem-open-yard,#mem-open-venue,#mem-next) {
+    padding: 0 3px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  #mem-article.object-story #mem-headline { font-size: 16px; }
+}
+
+/* A quiet, full-height view of the same prop used in the performance. */
+#app[data-feature='mask'] #utilities {
+  display: none;
+}
+#mem-mask::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+#mem-mask {
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100dvw;
+  height: var(--viewport-height);
+  overflow: hidden;
+  color: #fffae9;
+  background: transparent;
+}
+@media (orientation: landscape) {
+  #mem-mask[open] {
+    display: grid;
+    grid-template-columns: 59% 41%;
+  }
+}
+.mem-display {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(ellipse at 50% 42%, transparent 53%, #784b1612 100%);
+  color: #583834;
+  padding: var(--edge) var(--edge) var(--bottom) var(--left);
+}
+#mem-model {
+  touch-action: none;
+  min-height: 0;
+  width: 100%;
+  flex: 1;
+  cursor: grab;
+}
+#mem-model:active {
+  cursor: grabbing;
+}
+.mem-display label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.72em;
+  font-size: clamp(11px, 1.92vmin, 18px);
+  font-weight: 590;
+}
+#mem-turn {
+  width: clamp(80px, 22vmin, 228px);
+  min-height: 32px;
+  touch-action: none;
+  accent-color: #9b432d;
+  cursor: ew-resize;
+}
+#mem-mask section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--edge) max(var(--right), 4.5vw) var(--bottom) 4.5vw;
+  background: linear-gradient(143deg, #184c43, #0e302e);
+}
+#mem-close-mask {
+  position: absolute;
+  right: var(--right);
+  top: var(--top);
+  color: #fff6e2;
+  background: #ffffff18;
+  border: 1px solid #f3edd443;
+}
+.mem-silks {
+  width: clamp(80px, 17vmin, 169px);
+  height: clamp(5px, 0.84vmin, 9px);
+  background: linear-gradient(
+    to right,
+    #608ef4 20%,
+    #e95442 20% 40%,
+    #f3b832 40% 60%,
+    #171523 60% 80%,
+    #fbf7e7 80%
+  );
+  margin-bottom: clamp(12px, 3.25vmin, 34px);
+}
+#mem-mask small {
+  font-size: clamp(12px, 2.07vmin, 23px);
+  font-weight: 630;
+  letter-spacing: 0.12em;
+  color: #ffdc99;
+}
+#mem-mask-title {
+  font-family: Yeon, GardenSans, serif;
+  font-size: clamp(36px, 11vmin, 121px);
+  font-weight: 400;
+  line-height: 1.27;
+  margin: 0.11em 0;
+}
+#mem-detail {
+  font-size: clamp(13px, 2.84vmin, 27px);
+  color: #f2f3e8;
+  min-height: 5.12em;
+  line-height: 1.68;
+  text-wrap: pretty;
+  word-break: keep-all;
+}
+#mem-mask nav {
+  margin-top: clamp(12px, 3.42vmin, 38px);
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 1.31vmin, 13px);
+}
+#mem-mask nav button {
+  padding: 0;
+  transition: transform 0.16s;
+  border: 1px solid #d9f6ea56;
+  border-radius: 28px;
+  font-size: clamp(13px, 2.31vmin, 23px);
+  height: clamp(37px, 7vmin, 64px);
+  background: #ffffff0a;
+}
+#mem-mask button[aria-pressed='true'] {
+  color: #153b30;
+  background: #ffedbc;
+  border-color: #ffedbc;
+}
+@media (max-aspect-ratio: 1.34) and (orientation: landscape) {
+  #mem-mask[open] {
+    grid-template-columns: 55% 45%;
+  }
+  #mem-mask section {
+    padding-left: 2.25vw;
+    padding-right: max(var(--right), 2.25vw);
+  }
+  #mem-detail {
+    font-size: clamp(12px, 2.2vmin, 20px);
+  }
+  .mem-display label span {
+    display: none;
+  }
+}
+@media (max-height: 350px) {
+  #mem-mask section {
+    padding-left: 2.85vw;
+    padding-right: max(var(--right), 2.85vw);
+  }
+  #mem-detail {
+    line-height: 1.52;
+  }
+}
+
+/* Munsu's five views share the game canvas under the open story. */
+#mem-article footer {
+  flex-direction: column;
+  gap: 0;
+}
+#mem-open-yard,
+#mem-open-venue {
+  height: clamp(36px, 5.8vmin, 50px);
+  font-size: clamp(13px, 1.99vmin, 18px);
+  width: 100%;
+  margin-bottom: clamp(5px, 1vmin, 10px);
+}
+#app[data-feature='venue'] :is(#utilities, #mem-article),
+#app[data-feature='venue'] #mem-article::backdrop {
+  display: none;
+}
+#mem-venue::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+#mem-venue {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  background: transparent;
+  overflow: hidden;
+}
+.venue-drag {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  background: linear-gradient(180deg, #09232378, transparent 20%, transparent 79%, #0b1d2a72);
+  outline-offset: -5px;
+}
+.venue-drag:active {
+  cursor: grabbing;
+}
+#mem-venue-title {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  pointer-events: none;
+  font-size: clamp(17px, 3.23vmin, 35px);
+  font-weight: 680;
+  line-height: 1.24;
+  letter-spacing: -0.05em;
+  color: white;
+  text-shadow: 0 1px 8px #14344b8c;
+}
+#mem-venue-title small {
+  display: block;
+  font-size: clamp(11px, 1.8vmin, 19px);
+  letter-spacing: 0.074em;
+  margin-bottom: 0.32em;
+  color: #fff3ce;
+}
+#mem-close-venue {
+  position: absolute;
+  right: var(--right);
+  top: var(--top);
+}
+#mem-venue nav {
+  position: absolute;
+  display: flex;
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  border-radius: 99px;
+  background: #0a302ed9;
+  box-shadow: 0 3px 18px #10272526;
+  border: 1px solid #ffffff47;
+}
+#mem-venue nav button {
+  border-radius: 99px;
+  color: #fff;
+  height: clamp(34px, 5.3vmin, 52px);
+  font-size: clamp(13px, 1.97vmin, 20px);
+  font-weight: 640;
+  padding: 0 1.27em;
+  white-space: nowrap;
+  transition: none;
+}
+#mem-venue button[aria-pressed='true'] {
+  color: #183c34;
+  background: #ffedb3;
+}
+.venue-hint {
+  position: absolute;
+  bottom: calc(var(--bottom) + 1em);
+  left: var(--left);
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 610;
+  font-size: clamp(12px, 1.88vmin, 18px);
+  text-shadow: 0 1px 4px #071419de;
+  pointer-events: none;
+}
+@media (max-width: 910px) {
+  .venue-hint {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  #mem-venue nav button {
+    padding: 0 0.99em;
+  }
+}
+@media (max-width: 385px) {
+  #mem-venue nav button {
+    padding: 0 0.75em;
+  }
+}

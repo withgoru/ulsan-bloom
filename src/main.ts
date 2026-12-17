@@ -1,3 +1,5 @@
+import { newRecord, restoreMemorial, unlocked } from './memorial/plan.ts'
+import type { MemorialWalk } from './memorial/index.ts'
 import { setupInstall } from './install.ts'
 import { restoreNotes, ribbonReady } from './field.ts'
 import { fieldbook, openBook } from './fieldbook.ts'
@@ -36,8 +38,9 @@ const placeCard = $<HTMLDialogElement>('place-card')
 const arrival = new Arrival($<HTMLCanvasElement>('arrival'))
 let lookoutPose: Pose | undefined
 let visit: Cinema | undefined
+let memorial: MemorialWalk | undefined
 const secret = new RiverSecret(() => playFilm('stars'))
-const cameraPose = () => lookoutPose ?? bloom!.pose
+const cameraPose = () => memorial?.pose ?? lookoutPose ?? bloom!.pose
 const mini = $<HTMLCanvasElement>('mini'),
   chart = $<HTMLCanvasElement>('chart')
 const actions = document.querySelector<HTMLElement>('.camera-actions')!
@@ -47,7 +50,6 @@ const field = new Fieldwork(sound, save)
 const guidance = new Guidance()
 let look = initialLook()
 const choices = Object.keys(looks) as Look[]
-const orientation = matchMedia('(max-aspect-ratio:1/1)')
 let screen: 'home' | 'editor' | 'garden' = 'home'
 let bloom: Bloom | undefined
 let keepJourney = false
@@ -66,10 +68,9 @@ let slowFrames = 0,
   settling = false
 let saveTimer = 0,
   changes = false
-const landscape = () => !orientation.matches
 const unblocked = () =>
-  landscape() &&
   !busy &&
+  !memorial?.blocked &&
   !secret.panel.open &&
   !placeCard.open &&
   !journal.open &&
@@ -83,7 +84,7 @@ const unblocked = () =>
 const walking = () =>
   unblocked() && screen === 'garden' && !lost && Boolean($('map').hidden && $('preview').hidden)
 const controls = new Controls(
-  () => !visit && walking(),
+  () => !visit && !memorial?.busy && walking(),
   cameraPose,
   selectObject,
   () => learn('look'),
@@ -93,6 +94,7 @@ let walked = 0
 function zoomed() {
   const z = controls.lens.value
   scene?.setZoom(z)
+  memorial?.invalidate()
   $('zoom-level').hidden = z === 1
   $('magnification').textContent = z.toFixed(1) + '×'
   rendered = undefined
@@ -118,6 +120,7 @@ app.addEventListener(
 
 function stop() {
   visit?.hold()
+  memorial?.hold()
   if (!secret.panel.open) secret.reset()
   closeLooks()
   closeMixer()
@@ -187,6 +190,7 @@ async function init() {
     if (bloom) {
       restoreSilver(bloom)
       restoreNotes(bloom)
+      restoreMemorial(bloom)
     }
     if (bloom && !validPose(bloom.pose)) bloom.pose = { ...start }
   } catch {
@@ -245,7 +249,7 @@ button('plant').onclick = async () => {
     button('plant').disabled = true
     const art = await drawing.finish()
     if (!art) return toast('한 면 이상 색칠해 주세요.')
-    if (!landscape() || screen !== 'editor') return
+    if (screen !== 'editor') return
     if (keepJourney && bloom) {
       if (
         !(await confirmDialog(
@@ -287,6 +291,7 @@ async function enter(next = bloom!, output?: Awaited<ReturnType<typeof artwork>>
     scene.setLook(look)
     const map = new GardenMap(next)
     scene.plant(next.site, art)
+    scene.portal.set(unlocked(next))
     maps = map
     const starting = next !== bloom
     next.art = renderedArt.art
@@ -308,10 +313,12 @@ async function enter(next = bloom!, output?: Awaited<ReturnType<typeof artwork>>
       void save()
       sound.chime()
     }
-    if (landscape()) {
-      scene.render(bloom.pose, performance.now())
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (bloom.memorial?.active && unlocked(bloom) && bloom.memory !== 'pending') {
+      await startMemorial()
+      return
     }
+    scene.render(bloom.pose, performance.now())
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     guidance.reset()
     if (bloom.memory === 'pending') playFilm('stone')
   } catch (e) {
@@ -328,7 +335,61 @@ async function enter(next = bloom!, output?: Awaited<ReturnType<typeof artwork>>
   }
 }
 
+async function startMemorial() {
+  if (!bloom || !scene || memorial || !unlocked(bloom)) return
+  const { MemorialWalk } = await import('./memorial/index.ts')
+  const record = bloom.memorial ?? newRecord()
+  arrival.end()
+  controls.lens.set(1)
+  zoomed()
+  memorial = new MemorialWalk(record, scene.renderer, image, look, {
+    controls,
+    sound,
+    guidance,
+    run,
+    stop,
+    save,
+    zoomed,
+    schedule: scheduleSave,
+    back: backToRiver,
+  })
+  bloom.memorial = record
+  void save()
+}
+async function portal() {
+  if (!walking() || visit || lookoutPose || memorial || !bloom || !unlocked(bloom) || !nearby()) return
+  loading(true)
+  try {
+    await startMemorial()
+    sound.arrival()
+  } catch (e) {
+    console.error(e)
+    toast('메모리얼가든을 열 수 없어요. 잠시 후 다시 시도해 주세요.')
+  } finally {
+    loading(false)
+  }
+}
+button('portal').onclick = portal
+function closeMemorial() {
+  memorial?.dispose()
+  memorial = undefined
+  guidance.reset()
+  controls.lens.set(1)
+  zoomed()
+}
+function backToRiver() {
+  if (!memorial || memorial.busy || !bloom?.memorial) return
+  stop()
+  bloom.memorial.active = false
+  closeMemorial()
+  scene!.resize()
+  syncJourney()
+  void save()
+  run()
+}
+
 button('return').onclick = () => {
+  if (memorial) closeMemorial()
   arrival.end()
   setLookout(false)
   void save()
@@ -364,7 +425,7 @@ function syncJourney() {
 }
 
 function learn(task: Lesson) {
-  if (!bloom || lookoutPose || !practice(bloom, task)) return
+  if (!bloom || memorial || lookoutPose || !practice(bloom, task)) return
   if (stage(bloom) === 'coins') {
     syncJourney()
     sound.chime()
@@ -417,6 +478,7 @@ function drawHud(step: ReturnType<GardenMap['paint']>) {
   $('discover').hidden = found || !near || !scene!.projection().visible
   $('face').hidden = found || !near || !$('discover').hidden
   actions.hidden = !found || !near
+  $('portal').hidden = !unlocked(bloom!)
   if (!found && !bloom!.greeted && !$('discover').hidden) {
     bloom!.greeted = true
     arrival.begin()
@@ -432,7 +494,9 @@ function drawHud(step: ReturnType<GardenMap['paint']>) {
   }
   $('mission-title').textContent = near
     ? found
-      ? '기념사진을 남겨보세요'
+      ? unlocked(bloom!)
+        ? '꽃 뒤의 포탈이 열렸어요'
+        : '기념사진을 남겨보세요'
       : $('discover').hidden
         ? '주위를 둘러보세요'
         : '내 꽃을 눌러보세요'
@@ -442,7 +506,10 @@ function drawHud(step: ReturnType<GardenMap['paint']>) {
 }
 function run() {
   if (!frameId && walking()) {
-    if (!lastFrame) visit?.resume()
+    if (!lastFrame) {
+      visit?.resume()
+      memorial?.resume()
+    }
     frameId = requestAnimationFrame(tick)
   }
 }
@@ -451,6 +518,11 @@ function tick(t: number) {
   if (!walking()) return
   const dt = lastFrame ? (t - lastFrame) / 1000 : 0
   lastFrame = t
+  if (memorial) {
+    memorial.tick(t, dt)
+    run()
+    return
+  }
   if (visit) {
     if (visit.tick(scene!, dt, slowFrames >= 2)) {
       finishFilm()
@@ -539,7 +611,16 @@ function tick(t: number) {
 }
 
 function selectObject(x: number, y: number) {
-  if (lookoutPose) return
+  if (lookoutPose || memorial) return
+  if (
+    bloom?.found &&
+    unlocked(bloom) &&
+    nearby() &&
+    scene!.portal.hit(scene!.camera, (2 * x) / view.clientWidth - 1, 1 - (2 * y) / view.clientHeight)
+  ) {
+    void portal()
+    return
+  }
   const sign = scene!.signAt(x, y)
   if (sign) {
     if (sign !== nearbyPlace(bloom!.pose)) return toast('안내판 가까이 다가가 보세요.')
@@ -555,6 +636,8 @@ function discover() {
   if (!walking() || !nearby() || !scene!.projection().visible) return
   arrival.end()
   bloom!.found = true
+  scene!.portal.set(unlocked(bloom!), true)
+  rendered = undefined
   sound.chime()
   void save()
   hud()
@@ -576,7 +659,8 @@ button('shoot').onclick = async () => {
   try {
     busy = true
     await document.fonts.ready
-    scene!.render(bloom.pose, performance.now())
+    scene!.render(bloom.pose, performance.now(), false, false, false, true)
+    rendered = undefined
     const t = scene!.projection()
     if (
       !t.visible ||
@@ -632,6 +716,7 @@ function faceHall() {
 }
 function readPlace() {
   if (!walking() || lookoutPose || visit) return
+  if (memorial) return memorial.aim()
   const { pose } = bloom!
   const place = nearbyPlace(pose)
   if (!place) return faceHall()
@@ -748,6 +833,7 @@ for (const [i, place] of places.entries()) {
 controls.setupMap(() => maps, paintMap, chooseRoute)
 button('open-map').onclick = () => {
   if (!walking()) return
+  if (memorial) return memorial.openMap()
   if (!visit) learn('map')
   stop()
   maps.reset()
@@ -773,13 +859,16 @@ function lookLabel() {
   button('choose-look').title = '배경 화풍 바꾸기 · ' + looks[look]
   for (const id of choices) button('look-' + id).setAttribute('aria-pressed', String(id === look))
 }
-const canChooseLook = () => !visit && (screen === 'garden' ? walking() : unblocked())
+const canChooseLook = () => !visit && !memorial?.busy && (screen === 'garden' ? walking() : unblocked())
 function changeLook(next: Look) {
   if (!canChooseLook()) return
   controls.stop()
   field.pause()
   look = next
-  if (screen === 'garden') scene!.setLook(look)
+  if (screen === 'garden') {
+    scene!.setLook(look)
+    memorial?.setLook(look)
+  }
   rendered = undefined
   lookLabel()
   try {
@@ -827,7 +916,7 @@ document.addEventListener(
   { capture: true },
 )
 function readBook() {
-  if (!walking() || visit || lookoutPose) return
+  if (!walking() || visit || lookoutPose || memorial) return
   stop()
   openBook(bloom!, (at) => scene!.panorama(at, bloom!.pose), field.latest)
 }
@@ -840,7 +929,7 @@ button('close-book').onclick = () => {
 fieldbook.onclose = run
 
 function readAlbum() {
-  if (!walking() || visit || lookoutPose) return
+  if (!walking() || visit || lookoutPose || memorial) return
   stop()
   openAlbum(bloom!, maps.silver, chooseRoute)
 }
@@ -867,6 +956,7 @@ button('revisit').onclick = () => {
 }
 button('mission').onclick = () => {
   if (!walking() || visit) return
+  if (memorial) return memorial.openMap()
   if (maps.silver && !lookoutPose) return readAlbum()
   stop()
   drawJournal(bloom!, touch(), (place) => {
@@ -916,6 +1006,7 @@ volume.oninput = () => {
   try {
     sound.setVolume(volume.valueAsNumber)
     visit?.resume()
+    memorial?.resume()
   } catch {
     volume.value = '0'
     toast('이 브라우저에서는 소리를 재생할 수 없어요.')
@@ -931,10 +1022,22 @@ $('utilities').addEventListener('focusout', (e) => {
   if (!(e.relatedTarget as Element | null)?.closest('#mixer,#sound')) closeMixer()
 })
 window.addEventListener('keydown', (e) => {
-  if (lookoutPose && !visit && landscape() && !document.hidden && !lost && (walking() || secret.panel.open)) {
+  if (lookoutPose && !visit && !document.hidden && !lost && (walking() || secret.panel.open)) {
     secret.key(e)
   }
   if (!unblocked()) return
+  if (memorial?.watching && walking()) {
+    if (e.code === 'Space' && !e.repeat && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault()
+      memorial.toggle()
+    } else if (e.code === 'Escape' && $('mixer').hidden) {
+      // Do not let this same Escape cancel the newly opened story dialog.
+      e.preventDefault()
+      memorial.skip()
+      return
+    }
+    if (e.code !== 'Escape') return
+  }
   if (visit && walking() && e.code === 'Space' && !e.repeat && !(e.target instanceof HTMLButtonElement)) {
     e.preventDefault()
     visit.toggle()
@@ -983,19 +1086,52 @@ window.addEventListener('keydown', (e) => {
     button($('map').hidden ? 'open-map' : 'close-map').click()
   }
 })
+// The mask and stadium viewers drag their own DOM elements. Release their
+// captures too, otherwise the old pointer can turn a newly resized model.
+const captures = new Map<number, Element>()
+app.addEventListener('gotpointercapture', (e) => captures.set(e.pointerId, e.target as Element))
+app.addEventListener('lostpointercapture', (e) => captures.delete(e.pointerId))
 function resize() {
+  for (const [id, target] of captures) {
+    if (target.hasPointerCapture(id)) target.releasePointerCapture(id)
+  }
+  captures.clear()
   stop()
-  app.inert = !landscape()
-  if (!landscape()) return
   if (screen === 'garden') {
     scene!.resize()
+    memorial?.resize()
     rendered = undefined
     if (!$('map').hidden) paintMap()
     run()
   }
 }
-window.addEventListener('resize', resize)
-orientation.addEventListener('change', resize)
+// Browser chrome and the home-screen window can settle on different frames.
+// Size the viewport first, then resize WebGL only when the actual app changes.
+function measureViewport() {
+  const viewport = window.visualViewport
+  if (viewport && viewport.scale !== 1) return
+  // While rotating, WebKit can briefly report the previous orientation.
+  const height = viewport && Math.abs(viewport.width - innerWidth) < 1 ? viewport.height : innerHeight
+  const style = document.documentElement.style
+  if (height > 0) style.setProperty('--measured-height', height + 'px')
+  if (innerHeight > 0) style.setProperty('--window-height', innerHeight + 'px')
+}
+window.addEventListener('resize', measureViewport)
+window.visualViewport?.addEventListener('resize', measureViewport)
+window.addEventListener('pageshow', measureViewport)
+measureViewport()
+// Insets sometimes settle after the window has finished rotating. A map's
+// CSS box can then change independently of the WebGL viewport.
+const layout = new ResizeObserver((entries) => {
+  if (entries.some(({ target }) => target === app)) return resize()
+  if (screen !== 'garden') return
+  for (const { target, contentRect } of entries) {
+    if (!contentRect.width || !contentRect.height) continue
+    if (target === chart) paintMap()
+    else memorial?.resize()
+  }
+})
+for (const element of [app, chart, $('mem-chart'), $('mem-model')]) layout.observe(element)
 window.addEventListener('blur', stop)
 window.addEventListener('focus', run)
 document.addEventListener('visibilitychange', () => {
@@ -1003,7 +1139,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stop()
     if (changes) void save()
-  } else run()
+  } else {
+    measureViewport()
+    run()
+  }
 })
 window.addEventListener('pagehide', () => {
   if (changes) void save()
@@ -1019,7 +1158,6 @@ view.addEventListener('webglcontextrestored', () => {
   $('toast').hidden = true
   resize()
 })
-resize()
 // Reaching this point means the entry script and its dependencies loaded.
 $('boot-error').remove()
 void init()

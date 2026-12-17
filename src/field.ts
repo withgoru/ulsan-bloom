@@ -90,7 +90,7 @@ export function restoreNotes(bloom: Bloom) {
       zoom < 1 ||
       zoom > 3 ||
       frame < 0 ||
-      aspect < 1 ||
+      aspect < 1 / 20 ||
       aspect > 20 ||
       (look !== 'plain' && look !== 'film' && look !== 'ink')
     )
