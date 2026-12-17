@@ -157,20 +157,26 @@ function courtHat(root: Group, cloth: ReturnType<typeof brocade>, far: boolean) 
           rim.pole(paddle(j / 42, edge), paddle((j + 1) / 42, edge), 2, 2, '#634438', 6)
     rim.ellipsoid(point(s * 123, 382, 4), 14, 32, 12, color('#784034'), 14, 8)
     rim.ellipsoid(point(s * 125, 399, 11), 5, 6, 5, color('#c69451'))
-    root.add(
-      surface(far ? 13 : 39, far ? 4 : 9, copper, (u, t) => {
-        const a = u * tau,
-          h = t * tau
-        const across = (14.7 + 3 * Math.cos(h)) * Math.cos(a)
-        const offset = 3 * Math.sin(h)
-        return point(
-          s * (127 + 0.66 * across + 0.75 * offset),
-          424 + (24 + 3 * Math.cos(h)) * Math.sin(a),
-          9 - 0.75 * across + 0.66 * offset,
-        )
-      }),
-    )
-    rim.ellipsoid(point(s * 128, 449, 9), 4.7, 4.7, 4.7, color('#daaf7b'))
+    const joint = new Group()
+    joint.name = 'earring'
+    joint.position.copy(point(s * 125, 399, 11))
+    const loop = surface(far ? 13 : 39, far ? 4 : 9, copper, (u, t) => {
+      const a = u * tau,
+        h = t * tau
+      const across = (14.7 + 3 * Math.cos(h)) * Math.cos(a)
+      const offset = 3 * Math.sin(h)
+      return point(
+        s * (127 + 0.66 * across + 0.75 * offset),
+        424 + (24 + 3 * Math.cos(h)) * Math.sin(a),
+        9 - 0.75 * across + 0.66 * offset,
+      )
+    })
+    loop.position.copy(joint.position).negate()
+    const bead = new Batch()
+    bead.ellipsoid(point(s * 128, 449, 9), 4.7, 4.7, 4.7, color('#daaf7b'))
+    loop.add(bead.build(lacquer))
+    joint.add(loop)
+    root.add(joint)
   }
   root.add(rim.build(lacquer))
 }

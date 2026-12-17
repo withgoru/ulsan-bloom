@@ -165,8 +165,19 @@ test('the fifth colour opens a replayable island dance independently of industry
   Object.assign(r.pose, position.white)
   await openWalk(page, r)
   await expect(page.locator('#mem-title')).toContainText('처용무')
-  await page.locator('#mem-pause').click()
+  const pause = page.locator('#mem-pause')
+  const timeline = () => page.locator('#mem-time').evaluate((el) => el.style.transform)
+  await pause.click()
+  await expect(pause).toHaveAccessibleName('재생')
+  const stopped = await timeline()
   await capture(page, 'mem-09-island')
+  await page.evaluate(
+    () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  )
+  expect(await timeline()).toBe(stopped)
+  await pause.click()
+  await expect(pause).toHaveAccessibleName('일시 정지')
+  await expect.poll(timeline).not.toBe(stopped)
   await page.locator('#mem-skip').click()
   await expect(page.locator('#mem-body')).toContainText('다섯 무용수')
   await page.locator('#mem-next').click()
@@ -213,7 +224,7 @@ async function walkRemaining(page: Page) {
       if (shot === 'dance') {
         for (let j = 0; j < 59; j++) {
           await page.clock.fastForward(350)
-          if (j === 5 || j === 15 || j === 29 || j === 50) await capture(page, 'mem-performance-' + j)
+          if ([5, 12, 15, 16, 17, 29, 36, 43, 50, 52].includes(j)) await capture(page, 'mem-performance-' + j)
         }
       } else await page.locator('#mem-skip').click()
       await expect(page.locator('#mem-article')).toBeVisible()

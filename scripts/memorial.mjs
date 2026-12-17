@@ -8,27 +8,35 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
 const out = process.env.EVIDENCE || 'test-results/memorial-export'
-const fps = 24
+const fullHD = process.argv.includes('--full-hd')
+const fps = fullHD ? 48 : 24
 const origin = 'http://127.0.0.1:5173'
 await mkdir(out, { recursive: true })
 
 async function record(page) {
   // Load a fresh page to release the model review's WebGL contexts.
   await page.goto(origin)
-  const { duration, audio } = await page.evaluate(async () =>
-    (await import('/scripts/cheoyongmu.js')).prepare(),
+  const { duration, audio } = await page.evaluate(
+    async (hd) => (await import('/scripts/cheoyongmu.js')).prepare(hd),
+    fullHD,
   )
   async function* frames() {
     for (let i = 0; i < duration * fps; i++) {
       const data = await page.evaluate((time) => window.danceFrame(time), i / fps)
       if (i % fps === 0) console.log(i / fps, '/', duration)
       const bytes = Buffer.from(data, 'base64')
-      if (i === 106) await writeFile(join(out, 'close.jpg'), bytes)
+      if (i === Math.round(fps * 4.42)) await writeFile(join(out, 'close.jpg'), bytes)
+      if (i === Math.round(fps * 6.04)) await writeFile(join(out, 'silk.jpg'), bytes)
       yield bytes
     }
   }
-  const filters =
-    'scale=in_range=full:out_range=tv,format=yuv420p,fade=in:0:7,fade=out:' + (duration * fps - 11) + ':11'
+  const fade = Math.round(fps * 0.45)
+  const filters = [
+    'scale=in_range=full:out_range=tv',
+    'format=yuv420p',
+    'fade=in:0:' + Math.round(fps * 0.29),
+    'fade=out:' + (duration * fps - fade) + ':' + fade,
+  ].join(',')
   const ffmpeg = spawn(
     'ffmpeg',
     [
@@ -58,7 +66,7 @@ async function record(page) {
       '-c:v',
       'libx264',
       '-crf',
-      '18',
+      fullHD ? '17' : '20',
       '-threads',
       '3',
       '-vf',
@@ -73,7 +81,7 @@ async function record(page) {
       '+faststart',
       '-metadata',
       'title=달빛 아래 처용무 · 나의 꽃을 찾아서',
-      join(out, 'cheoyongmu.mp4'),
+      join(out, fullHD ? 'cheoyongmu-1080p.mp4' : 'cheoyongmu.mp4'),
     ],
     { stdio: ['pipe', 'ignore', 'inherit', 'pipe'] },
   )
@@ -103,7 +111,7 @@ try {
     await active.locator('[data-venue=' + view + ']').click()
     await active.locator('canvas').screenshot({ path: join(out, view + '.jpg'), quality: 95 })
   }
-  if (process.argv.includes('--video')) await record(page)
+  if (fullHD || process.argv.includes('--video')) await record(page)
   console.log('Saved to', out)
 } finally {
   await browser.close()

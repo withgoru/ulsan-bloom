@@ -3,10 +3,10 @@ import { WebGLRenderer } from 'three'
 import { IslandPerformance, danceSeconds } from '../src/memorial/dance.ts'
 import { playBeat, step } from '../src/memorial/score.ts'
 
-export async function prepare() {
+export async function prepare(fullHD = false) {
   const stage = new IslandPerformance()
   const renderer = new WebGLRenderer({ antialias: true })
-  renderer.setSize(1280, 720, false)
+  renderer.setSize(fullHD ? 1920 : 1280, fullHD ? 1080 : 720, false)
   const rate = 48000
   const ctx = new OfflineAudioContext(1, rate * danceSeconds, rate)
   const bus = ctx.createGain()

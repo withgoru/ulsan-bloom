@@ -1,4 +1,4 @@
-import { DoubleSide, MeshStandardMaterial, type Group, type Vector3 } from 'three'
+import { DoubleSide, MeshStandardMaterial, Group, type Vector3 } from 'three'
 import { Batch, color, tau, v } from '../scene/mesh.ts'
 import { random } from '../world.ts'
 import { bell, point } from './sculpt.ts'
@@ -169,5 +169,12 @@ export function headdress(root: Group, far: boolean) {
     [8, 192, 97, 19, 9],
   ])
     leaf(spray, nodes[i], point(x, y, z), w, rand() * 1.2 - 0.6, far)
-  root.add(silk(spray, 0.72), silk(blooms, 0.63))
+  const pin = new Group()
+  pin.name = 'blossoms'
+  pin.position.copy(point(0, 208, 24))
+  for (const layer of [silk(spray, 0.72), silk(blooms, 0.63)]) {
+    layer.position.copy(pin.position).negate()
+    pin.add(layer)
+  }
+  root.add(pin)
 }
