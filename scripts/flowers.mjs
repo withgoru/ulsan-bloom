@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const out = 'docs/evidence'
+const out = process.env.EVIDENCE || 'docs/evidence'
 await mkdir(out + '/flowers', { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -89,7 +89,7 @@ try {
   await capture('64-compact')
   if (process.argv.includes('--sites')) {
     await page.setViewportSize({ width: 800, height: 450 })
-    const { data, checks } = await page.evaluate(async () => {
+    const { data, doors, checks } = await page.evaluate(async () => {
       const { Garden } = await import('/src/scene/index.ts')
       const { start, sites, distance, bearing } = await import('/src/world.ts')
       const { trailTo, passable, canWalk } = await import('/src/walk.ts')
@@ -108,6 +108,15 @@ try {
       const output = sheet((width + gap) * cols + gap, (height + gap) * Math.ceil(sites.length / cols) + gap)
       output.fillStyle = '#faf8eb'
       output.fillRect(0, 0, output.canvas.width, output.canvas.height)
+      const label = 44
+      const portals = sheet(
+        output.canvas.width,
+        output.canvas.height + label * Math.ceil(sites.length / cols),
+      )
+      portals.fillStyle = '#fbf9ef'
+      portals.fillRect(0, 0, portals.canvas.width, portals.canvas.height)
+      portals.fillStyle = '#123b36'
+      portals.font = '600 21px GardenSans, sans-serif'
       const checks = []
       for (const [i, site] of sites.entries()) {
         // Set a separate test camera on the walking path. The user's saved
@@ -116,10 +125,35 @@ try {
         const t = templates[i % templates.length]
         const flower = await artwork({ ...blank(t), fills: t.areas.map((area) => area.example) })
         scene.plant(site, flower.image)
-        scene.render({ ...at, yaw: bearing(at, site), pitch: Math.atan2(-0.52, distance(at, site)) }, 1350)
+        const pose = { ...at, yaw: bearing(at, site), pitch: Math.atan2(-0.52, distance(at, site)) }
+        scene.render(pose, 1350)
         const { x, y, radius, visible } = scene.projection()
+        const left = gap + (i % cols) * (width + gap)
+        const row = Math.floor(i / cols)
+        const top = gap + row * (height + gap)
+        output.drawImage(view, left, top, width, height)
+        // Hold pose and time fixed. Compare the actual shutter render with
+        // the unvisited scene, and hit-test just above the flower's petals.
+        const before = view.toDataURL()
+        scene.portal.set(true)
+        scene.render(pose, 1350)
+        const open = view.toDataURL() !== before
+        const hit = () =>
+          scene.portal.hit(
+            scene.camera,
+            (2 * x) / view.clientWidth - 1,
+            1 - (2 * (y - 1.17 * radius)) / view.clientHeight,
+          )
+        const inside = hit() && !scene.portal.hit(scene.camera, -0.98, -0.98)
+        portals.drawImage(view, left, top + row * label, width, height)
+        const caption = String(i + 1).padStart(2, '0') + '    ' + site.name + '  ·  ' + t.name
+        portals.fillText(caption, left + 12, top + row * label + height + 28)
+        scene.render(pose, 1350, false, false, false, true)
         checks.push({
           site: site.name,
+          open,
+          inside,
+          clean: !hit() && before === view.toDataURL(),
           flower: t.name,
           reachable: canWalk(at) && passable(at, site) && distance(at, site) < 4.6,
           framed:
@@ -129,20 +163,16 @@ try {
             y > radius &&
             y + radius < view.clientHeight,
         })
-        output.drawImage(
-          view,
-          gap + (i % cols) * (width + gap),
-          gap + Math.floor(i / cols) * (height + gap),
-          width,
-          height,
-        )
       }
       scene.dispose()
-      return { data: output.canvas.toDataURL('image/jpeg', 0.93).split(',')[1], checks }
+      const jpeg = (c) => c.canvas.toDataURL('image/jpeg', 0.93).split(',')[1]
+      return { data: jpeg(output), doors: jpeg(portals), checks }
     })
     console.table(checks)
     assert.equal(checks.length, 12)
-    assert(checks.every((c) => c.reachable && c.framed))
+    assert(checks.every((c) => c.reachable && c.framed && c.open && c.inside && c.clean))
+    await mkdir(out + '/memorial', { recursive: true })
+    await writeFile(out + '/memorial/portals.jpg', Buffer.from(doors, 'base64'))
     await writeFile(out + '/sites.jpg', Buffer.from(data, 'base64'))
   }
   assert.deepEqual(errors, [])

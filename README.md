@@ -4,13 +4,15 @@
 
 **내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
-[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
+[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [메모리얼가든](#꽃-뒤의-메모리얼가든) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
 
 | [전체 지도](docs/evidence/trail-map.jpg) | [십리대밭교에서 본 태화루](docs/evidence/hall-film.jpg) | [십리대숲에서 저장한 JPG](docs/evidence/trail-print.jpg) |
 | --- | --- | --- |
 | ![두 지구의 산책로와 명소를 표시한 지도](docs/evidence/trail-map.jpg) | ![북쪽 난간 너머 강물에 비친 태화루](docs/evidence/hall-film.jpg) | ![대숲의 코스모스와 관찰 기록 네 개가 담긴 기념사진](docs/evidence/trail-print.jpg) |
 
 2028 울산국제정원박람회 사전 홍보를 위해 만든 가상정원입니다. PC와 모바일 브라우저에서 가로 화면으로 즐길 수 있습니다. 로그인이나 앱 설치, 위치·카메라 권한은 필요 없습니다.
+
+> **메모리얼가든 체험판**은 `codex/memorial-garden` 브랜치에 있습니다. 위 공개 주소는 `main`의 배포본입니다. 새 정원은 아래 [로컬 실행 방법](#내-컴퓨터에서-실행하기)을 따르세요.
 
 ## 실행
 
@@ -44,6 +46,7 @@
 ```sh
 git clone https://github.com/withgoru/ulsan-bloom.git
 cd ulsan-bloom
+git switch codex/memorial-garden
 npm ci
 npm run dev
 ```
@@ -120,6 +123,21 @@ npm run dev
 세로 또는 정사각형 화면에서는 일시정지합니다. 가로로 돌아오면 그림이나 산책을 이어갑니다. 처음 보는 안내는 산책 중 [4초간 두 배 크기](docs/evidence/22-practice.jpg)로 표시한 다음 [작은 크기](docs/evidence/38-guide.jpg)로 남습니다. 지도를 보거나 화면을 돌린 시간은 제외합니다.
 
 오른쪽 위 스피커를 누르면 [음량 슬라이더](docs/evidence/39-volume.jpg)가 열립니다. 처음 열거나 새로고침하면 **0%**입니다. 100%까지 드래그하거나 화살표 키로 조절할 수 있고, Home 키로 소리를 끌 수 있습니다. 바람, 새소리, 수집 알림, 만회정의 종소리와 특별 장면의 음악·빗소리에 함께 적용됩니다.
+
+## 꽃 뒤의 메모리얼가든
+
+태화강의 금화 네 개를 모아 **내 꽃 발견**을 누르면 [꽃 뒤에 포탈](docs/evidence/memorial/portal.jpg)이 열립니다. 사진은 언제든 찍을 수 있고, [저장한 JPG](docs/evidence/memorial/flower.jpg)에는 포탈이 보이지 않습니다.
+
+1. **메모리얼가든**을 눌러 [삼산·여천매립장](docs/evidence/memorial/arrival.jpg)에 도착하면 앞에 있는 금화까지 걸어가세요. 산책로와 물빛극장이 열리면서 [다른 코인 13개](docs/evidence/memorial/map.jpg)가 나타납니다.
+2. 미니맵이나 **M**으로 지도를 열고 목적지를 고르세요. **방향 맞추기** 또는 **E**로 길을 바라보고 걷습니다. 조선·자동차·석유화학과 다섯 가지 미래 주제의 모형이 하나씩 솟아납니다. 첫 금화를 포함해 아홉 개를 모으면 [내 꽃이 다시 핍니다](docs/evidence/memorial/blossom.jpg).
+3. 문수축구경기장 이야기에서 **경기장 둘러보기**를 누르세요. 조감·정면·W석·S9·야경에서 드래그하거나 좌우 방향키로 돌릴 수 있습니다. 모은 금화의 이야기는 지도에서 다시 엽니다.
+4. 별도로 오방색 다섯 개를 모으면 [섬에서 펼쳐지는 처용무](docs/evidence/memorial/cheoyongmu.mp4)를 볼 수 있습니다. 지도에서 공연을 다시 보거나 [처용탈](docs/evidence/memorial/angles.jpg)을 확대해 돌려 보세요. **태화강으로**를 누르면 첫 정원으로 돌아갑니다.
+
+| [W석 승강기 타워와 로비](docs/evidence/memorial/west.jpg) | [S9 콘크리트 골조](docs/evidence/memorial/south.jpg) | [빅 크라운 야경](docs/evidence/memorial/night.jpg) |
+| --- | --- | --- |
+| ![유리 로비 양쪽의 타워](docs/evidence/memorial/west.jpg) | ![남측 경사보와 외부 계단](docs/evidence/memorial/south.jpg) | ![경기장 지붕의 주황빛 조명과 파란 관중석](docs/evidence/memorial/night.jpg) |
+
+[정원 조성 과정과 이야기의 출처](docs/MEMORIAL.md) · [문수구장과 처용탈을 바로 돌려 보기](http://localhost:5173/docs/evidence/memorial/) (개발 서버 실행 중)
 
 ## 관찰 수첩과 숨은 풍경
 
@@ -216,6 +234,10 @@ npm run preview -- --base /ulsan-bloom/
 
 ## 검증 결과
 
+### 명세 1.14 메모리얼가든
+
+Debian 13에서 [단위 시험 34개와 장거리 경로를 포함한 브라우저 시험 38개](docs/evidence/memorial/checks.txt)가 모두 통과했습니다. 새 폴더에서 잠금 파일로 다시 빌드한 33개 파일이 모두 일치했습니다. Chromium 156에서는 [두 번째 지도](docs/evidence/memorial/complete.jpg)의 14곳을 걸어서 찾고, [568×320 터치 화면](docs/evidence/memorial/mobile-west.jpg)에서 경기장 감상과 가로 복귀를 확인했습니다. Linux Firefox 162와 WebKit 27.2에서도 저장된 산책을 이용해 경기장과 처용탈, 공연, 태화강 복귀를 확인했습니다. [검증 방법과 실기기 확인 범위](docs/MEMORIAL.md#검증-방법)를 참고하세요.
+
 ### 명세 1.12 로컬 검증
 
 Debian 13에서 Node.js 24.22.3과 npm 11.19.1을 사용했습니다. 단위 시험 27개와 타입 검사, 정적 빌드가 통과했습니다. 별도 폴더에서 잠금 파일로 의존성을 다시 설치해 만든 파일 28개가 원래 빌드와 모두 일치했습니다.
@@ -286,7 +308,13 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/trail 
 - Linux의 Playwright [Firefox·WebKit에서 내려받은 사진과 산책 화면](docs/evidence/index.html#browsers)도 확인했습니다. 두 브라우저에서 동작 줄이기를 켜고 수첩 일곱 장면과 흔적 띠 JPG를 확인했습니다. 위치별 시험은 각 장소에서 이어갔습니다. 이전 삼호지구 시험에서는 은화 일곱 개를 모은 상태와 꽃 위치를 각각 준비했습니다. 실제 스마트폰과 Safari는 미검증입니다.
 - [검증 기록과 한계](PROGRESS.md) · [화면과 사진 모음](docs/evidence/index.html) · [제품 명세](SPEC.md) · [개발 지침](AGENTS.md)
 
-### 도안과 화풍 비교, 동물과 암각화 자료 재생성
+아래 명령은 정적 빌드 후 [두 번째 정원의 다섯 시험](tests/memorial.spec.ts)만 실행합니다. 첫 정원의 금화 네 개와 꽃 앞 위치를 준비한 뒤 발견부터 확인합니다. `FIELD_TRIP=1`을 주면 두 번째 정원의 14곳을 모두 걷습니다.
+
+```sh
+FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memorial npm run test:e2e -- tests/memorial.spec.ts
+```
+
+### 화면과 영상 재생성
 
 검증용 페이지는 저장소의 `docs/evidence/`에 있습니다. 게임 빌드에는 비교용 사진과 브라우저 시험 코드를 포함하지 않습니다. 개발 서버를 `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`로 실행한 뒤 다른 터미널에서 다음 명령을 실행합니다.
 
@@ -301,20 +329,26 @@ node scripts/field.mjs
 node scripts/wildlife.mjs --video
 node scripts/wildlife.mjs --stone --video
 node scripts/wildlife.mjs --hall --video
+node scripts/memorial.mjs --video
 ```
 
 Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 동영상에는 FFmpeg의 libx264가 필요합니다.
 
-- `flowers.mjs`는 도안 10종의 빈 면·단색·그라데이션 비교와 색칠 화면 4장을 만듭니다. `--sites`를 붙이면 12곳의 보행 경로에서 꽃에 접근할 수 있는지와 화면 안에 꽃이 들어오는지 검사하고 [비교 사진](docs/evidence/sites.jpg)을 저장합니다.
+- `flowers.mjs`는 도안 10종의 빈 면·단색·그라데이션 비교와 색칠 화면 4장을 만듭니다. `--sites`를 붙이면 12곳의 보행 경로에서 꽃에 접근할 수 있는지와 화면 안에 꽃이 들어오는지 검사하고 [비교 사진](docs/evidence/sites.jpg)을 저장합니다. [같은 12곳에 문을 열어](docs/evidence/memorial/portals.jpg) 클릭 범위와 촬영할 때 포탈이 사라지는지도 검사합니다.
 - `studio.mjs`는 브라우저에서 튤립을 선택하고 색칠한 다음 되돌리기와 다시 실행을 누릅니다. 녹화할 때만 마우스 표시와 클릭 위치를 추가합니다.
 - `compare.mjs`는 색칠 화면에서 완성한 꽃을 사용해 1440×810 화풍 비교 이미지 18장을 만듭니다. 특정 장소만 갱신하려면 `node scripts/compare.mjs arch bamboo`처럼 장소 ID를 넘깁니다. `--covers`는 첫 화면 배경 세 장을 만듭니다. `--landscape`는 강변 필름에서 백로상과 식생 10개 시점을 저장합니다. [전후 비교](docs/evidence/index.html#landscape)의 이전 사진은 5440a70에서 같은 시점으로 찍었습니다.
 - `field.mjs`는 색칠한 꽃을 들고 출발해 백로를 발견한 뒤, [세 장소의 숨은 장면](docs/evidence/index.html#field-movie)을 1280×720, 초당 12장으로 기록합니다. 장소별 출발 위치와 대숲의 꽃 자리를 지정하고 마우스로 시선을 바꿉니다. 각 장면에서 수첩 개수가 늘어나는지 검사합니다.
 - `wildlife.mjs`는 정해진 시각마다 실제 3D 장면을 다시 그려 초당 24장으로 합칩니다. 다리 위에서 난간까지 이동해 1배에서 3배로 당기는 [태화루 영상](docs/evidence/hall.mp4)은 16초입니다. 조작 화면을 뺀 장면이며, 이동 중 카메라가 보행 가능한지 매 프레임 검사합니다. 정지 화면만 만들려면 `--video`를 생략하세요. 암각화 영상은 장면 23초에 설명 7초를 덧붙였습니다. 게임에서는 보존 설명을 직접 닫을 때까지 읽을 수 있습니다.
+- [`memorial.mjs`](scripts/memorial.mjs)는 [검토 화면](docs/evidence/memorial/index.html)에서 문수구장의 다섯 시점을 저장합니다. `--video`를 더하면 게임의 섬 공연과 합성 음향을 초당 24장, 1280×720, 20초 분량의 MP4로 내보냅니다. FFmpeg에 AAC 인코더가 필요합니다. 기본 출력 경로는 `test-results/memorial-export`이고 `EVIDENCE`로 바꿀 수 있습니다.
 
 ## 코드와 자산
 
 | 파일 | 역할 |
 | --- | --- |
+| `src/scene/portal.ts`, `src/memorial/index.ts`, `plan.ts`, `map.ts` | 꽃 뒤 포탈, 두 번째 정원 이동·수집·복원과 경로 |
+| `src/memorial/world.ts`, `industry.ts`, `future.ts`, `stories.ts` | 매립지와 정원, 코인별 모형, 울산 산업과 미래 이야기 |
+| `src/memorial/stadium.ts`, `grandstand.ts`, `westStand.ts`, `venue.ts` | 문수구장, 콘크리트 골조와 W석 로비, 다섯 시점 |
+| `src/memorial/mask.ts`, `study.ts`, `dance.ts`, `score.ts` | 처용탈 입체 모형, 섬 공연과 합성 음악 |
 | `src/scene/taehwaru.ts`, `src/scene/horizon.ts` | 태화루, 강변 절벽과 차량교, 강 건너 시가지 |
 | `src/world.ts`, `src/walk.ts` | 가상 좌표와 지형, 지점, 보행 경계, 산책 경로 |
 | `src/places.ts`, `src/elevations.ts` | 네 관람시설과 태화루 안내판의 설명·좌표와 도판 |
