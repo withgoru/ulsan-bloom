@@ -21,13 +21,16 @@ export function setupInstall(touch: boolean, stop: () => void) {
   const add = button('install-app')
   const appWindow = matchMedia('(display-mode: standalone), (display-mode: fullscreen)')
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (touch && navigator.platform === 'MacIntel')
-  const standalone = () => appWindow.matches || ('standalone' in navigator && navigator.standalone)
+  const standalone = () => appWindow.matches || ('standalone' in navigator && navigator.standalone === true)
   let prompt: InstallPrompt | undefined
   let installed = false
 
   function refresh() {
-    document.documentElement.classList.toggle('standalone', Boolean(standalone()))
-    open.hidden = !touch || installed || Boolean(standalone())
+    const inApp = standalone()
+    const classes = document.documentElement.classList
+    classes.toggle('standalone', inApp)
+    classes.toggle('ios-standalone', inApp && (apple || 'standalone' in navigator))
+    open.hidden = !touch || installed || inApp
     if (open.hidden && dialog.open) dialog.close()
     add.hidden = !prompt
     $('install-browser').textContent = prompt
