@@ -82,8 +82,10 @@ test.describe('home screen and a short landscape viewport', () => {
       await expect(page.locator('#install-note')).toBeInViewport({ ratio: 1 })
       await capture(page, 'mobile-safari')
       await page.setViewportSize({ width: 390, height: 844 })
-      await expect(page.locator('#rotate')).toBeVisible()
-      await expect(page.locator('#install')).toBeHidden()
+      await expect(page.locator('#install')).toBeVisible()
+      await expect(page.locator('#install-note')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('#install-steps')).toContainText('세로')
+      await capture(page, 'portrait-install')
       await page.setViewportSize({ width: 844, height: 280 })
       await page.tap('#close-install')
       await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
@@ -111,6 +113,7 @@ test.describe('home screen and a short landscape viewport', () => {
         start: new URL(data.start_url, href).href,
         scope: new URL(data.scope, href).href,
         display: data.display,
+        orientation: data.orientation,
         icons: await Promise.all(
           data.icons.map(async (icon: { src: string }) => {
             const image = new Image()
@@ -121,7 +124,12 @@ test.describe('home screen and a short landscape viewport', () => {
         ),
       }
     })
-    expect(manifest).toMatchObject({ start: baseURL, scope: baseURL, display: 'standalone' })
+    expect(manifest).toMatchObject({
+      start: baseURL,
+      scope: baseURL,
+      display: 'standalone',
+      orientation: 'any',
+    })
     expect(manifest.icons).toEqual(expect.arrayContaining([192, 512]))
     await expect
       .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL))
@@ -164,9 +172,40 @@ test.describe('home screen and a short landscape viewport', () => {
       }
       await page.tap(close)
     }
+    await page.setViewportSize({ width: 390, height: 844 })
+    const tall = { left: 0, right: 0, top: 59, bottom: 34 }
+    await device.send('Emulation.setSafeAreaInsetsOverride', { insets: tall })
+    await expect(page.locator('#view')).toHaveCSS('height', '844px')
+    await expectReachable(
+      page.locator('#mission,#open-map,#return,#field-open,#silver,#pad,#utilities button:visible'),
+      tall,
+    )
+    await capture(page, 'portrait-offline')
+    // Safe-area updates can arrive after rotation, without changing the
+    // app's size a second time. The bitmap must follow the chart's grid cell.
+    await page.tap('#open-map')
+    await page.setViewportSize({ width: 320, height: 320 })
+    const chart = page.locator('#chart')
+    await expect(page.locator('#app')).toHaveCSS('height', '320px')
+    const bitmapError = () =>
+      chart.evaluate((el) => {
+        const canvas = el as HTMLCanvasElement
+        return [canvas.width - canvas.clientWidth, canvas.height - canvas.clientHeight]
+      })
+    await expect.poll(bitmapError).toEqual([0, 0])
+    const before = await chart.evaluate((el) => el.clientHeight)
+    const clear = { left: 0, right: 0, top: 0, bottom: 0 }
+    await device.send('Emulation.setSafeAreaInsetsOverride', { insets: clear })
+    await expect.poll(() => chart.evaluate((el) => el.clientHeight)).toBeGreaterThan(before)
+    await expect.poll(bitmapError).toEqual([0, 0])
+    await capture(page, 'portrait-map-square')
+    await page.tap('#close-map')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await device.send('Emulation.setSafeAreaInsetsOverride', { insets: tall })
     await page.reload()
     await expect(page.locator('#begin')).toHaveText('산책 이어가기')
     await expect(page.locator('#open-install')).toBeVisible()
+    await expectReachable(page.locator('#begin,#redraw,#open-install,#replay'), tall)
     await context.setOffline(false)
     expect(failures).toEqual([])
   })

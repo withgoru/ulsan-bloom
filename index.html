@@ -11,6 +11,9 @@
     <link rel="icon" href="./bloom.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icons/flower-180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="나의 꽃을 찾아서" />
     <link rel="preload" href="./film.webp" as="image" />
     <link rel="stylesheet" href="./src/style.css" />
@@ -20,6 +23,7 @@
     <link rel="stylesheet" href="./src/field.css" />
     <link rel="stylesheet" href="./src/mobile.css" />
     <link rel="stylesheet" href="./src/memorial.css" />
+    <link rel="stylesheet" href="./src/portrait.css" />
     <title>나의 꽃을 찾아서 · 태화강국가정원</title>
   </head>
   <body>
@@ -70,16 +74,16 @@
           <ol id="install-steps">
             <li id="install-browser"></li>
             <li id="install-action"></li>
-            <li><span>홈 화면에서 <b>나의 꽃을 찾아서</b> 아이콘을 열고 기기를 눕혀 주세요.</span></li>
+            <li><span>홈 화면에서 <b>나의 꽃을 찾아서</b> 아이콘을 열고 가로나 세로로 즐기세요.</span></li>
           </ol>
           <p id="install-note">앱과 브라우저의 기록은 다를 수 있어요. 기존 산책은 처음 시작한 곳에서 이어가세요.</p>
           <button id="install-app" class="primary" hidden><i data-i="download"></i>홈 화면에 추가</button>
         </dialog>
       </section>
       <section id="editor" class="page" aria-labelledby="editor-title" hidden>
-        <button class="glass back" id="back">
+        <button class="glass back" id="back" aria-label="처음으로">
           <i data-i="left"></i>
-          처음으로
+          <span>처음으로</span>
         </button>
         <div class="studio">
           <header>
@@ -144,7 +148,7 @@
                   aria-label="한 면 지우기"
                   title="한 면 지우기"
                 >
-                  <i data-i="erase"></i>지우개
+                  <i data-i="erase"></i><span>지우개</span>
                 </button>
               </div>
               <button class="tool" id="fill-empty"><i data-i="paint"></i>빈 곳 채우기</button>
@@ -727,11 +731,6 @@
       </div>
       <div id="toast" role="status" hidden></div>
     </main>
-    <aside id="rotate" aria-label="가로 화면 안내">
-      <i data-i="rotate"></i>
-      <strong>화면을 눕혀주세요</strong>
-      <p>가로 화면에서 산책을 이어갈 수 있어요.</p>
-    </aside>
     <p id="boot-error" role="alert" hidden>체험을 불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.</p>
     <noscript>정원을 이용하려면 브라우저에서 자바스크립트를 켜주세요.</noscript>
     <script>

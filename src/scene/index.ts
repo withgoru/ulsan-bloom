@@ -1,3 +1,4 @@
+import { walkFov } from './framing.ts'
 import { sightline } from './sightline.ts'
 import { Fireflies } from './fireflies.ts'
 import { sheet } from '../canvas.ts'
@@ -162,7 +163,7 @@ export class Garden {
     try {
       this.setLook(record.look)
       this.camera.aspect = record.aspect
-      this.camera.fov = Math.max(49, Math.min(72, 108 / record.aspect))
+      this.camera.fov = walkFov(record.aspect)
       this.camera.zoom = record.zoom
       this.camera.updateProjectionMatrix()
       this.chime.age = 1.06
@@ -244,7 +245,7 @@ export class Garden {
     this.draft = false
     this.renderer.setSize(this.width, this.height, false)
     this.camera.aspect = width / height
-    this.camera.fov = Math.max(49, Math.min(72, 108 / this.camera.aspect))
+    this.camera.fov = walkFov(this.camera.aspect)
     this.camera.updateProjectionMatrix()
     this.reflection.reset()
     this.light.refresh()

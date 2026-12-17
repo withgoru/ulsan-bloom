@@ -34,7 +34,7 @@
 }
 #mem-back {
   position: absolute;
-  top: calc(var(--edge) + var(--control) + var(--gap));
+  top: calc(var(--top) + var(--control) + var(--gap));
   left: var(--left);
   height: clamp(33px, 5vmin, 46px);
   font-size: clamp(12px, 1.75vmin, 16px);
@@ -69,7 +69,7 @@
 }
 .mem-title {
   position: absolute;
-  top: var(--edge);
+  top: var(--top);
   left: var(--left);
   display: grid;
   gap: 0.21em;
@@ -468,7 +468,7 @@
   max-width: none;
   max-height: none;
   width: 100dvw;
-  height: 100dvh;
+  height: var(--viewport-height);
   overflow: hidden;
   color: #fffae9;
   background: transparent;
@@ -526,7 +526,7 @@
 #mem-close-mask {
   position: absolute;
   right: var(--right);
-  top: var(--edge);
+  top: var(--top);
   color: #fff6e2;
   background: #ffffff18;
   border: 1px solid #f3edd443;
@@ -657,7 +657,7 @@
 }
 #mem-venue-title {
   position: absolute;
-  top: var(--edge);
+  top: var(--top);
   left: var(--left);
   pointer-events: none;
   font-size: clamp(17px, 3.23vmin, 35px);
@@ -677,7 +677,7 @@
 #mem-close-venue {
   position: absolute;
   right: var(--right);
-  top: var(--edge);
+  top: var(--top);
 }
 #mem-venue nav {
   position: absolute;

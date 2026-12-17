@@ -1,3 +1,4 @@
+import { fitShot } from './framing.ts'
 import {
   BufferAttribute,
   BufferGeometry,
@@ -33,7 +34,7 @@ export function stoneView(camera: PerspectiveCamera, focus: Vector3, t: number, 
   const lens = 11.85 + 2.74 * wide - 4.06 * close + sink * 1.65
   camera.position.set(sweep, y + 0.35 - 0.35 * rise + 0.87 * sink, lens)
   focus.set(-1.22 * close, y, 0)
-  camera.fov = (36.85 + wide * 1.47 + sink * 1.5) * Math.max(1, 1.66 / camera.aspect)
+  fitShot(camera, focus, 36.85 + wide * 1.47 + sink * 1.5, 1.66)
   return { rise, sink, offset: 0.48 - 7.94 * (1 - rise + sink) }
 }
 

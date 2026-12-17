@@ -26,6 +26,7 @@ export function setupInstall(touch: boolean, stop: () => void) {
   let installed = false
 
   function refresh() {
+    document.documentElement.classList.toggle('standalone', Boolean(standalone()))
     open.hidden = !touch || installed || Boolean(standalone())
     if (open.hidden && dialog.open) dialog.close()
     add.hidden = !prompt

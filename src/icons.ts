@@ -31,7 +31,6 @@ import {
   Check,
   Plus,
   Redo2,
-  RotateCcwSquare,
   Route,
   Smartphone,
   Sprout,
@@ -84,7 +83,6 @@ const icons = {
   sprout: Sprout,
   direction: Navigation2,
   download: Download,
-  rotate: RotateCcwSquare,
 }
 
 export function icon(key: keyof typeof icons) {

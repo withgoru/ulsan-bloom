@@ -353,7 +353,7 @@ test.describe('pocket field book', () => {
     const read = page.locator('#read-place')
     await expect(read).toContainText('태화루 안내판')
     await capture(page, 'hall-touch-turn')
-    // The explanation, illustration and rotation prompt are local.
+    // The explanation and illustration remain available across rotations offline.
     await page.context().setOffline(true)
     await page.touchscreen.tap(284, 160)
     const card = page.locator('#place-card')
@@ -362,12 +362,13 @@ test.describe('pocket field book', () => {
     await expect(page.locator('#hall-more nav a').last()).toBeInViewport()
     expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
     await capture(page, 'hall-touch-card')
-    // An open top-layer dialog must yield to the orientation screen.
+    // The open dialog must remain readable on both portrait and square screens.
     for (const height of [568, 320]) {
       await page.setViewportSize({ width: 320, height })
       await advance(page, 1, 800)
-      await expect(page.locator('#rotate')).toBeVisible()
-      await expect(card).toBeHidden()
+      await expect(card).toBeVisible()
+      await expect(page.locator('#close-place')).toBeInViewport({ ratio: 1 })
+      expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
       await expect(card).toHaveJSProperty('open', true)
       if (height === 568) await capture(page, 'hall-touch-portrait')
     }
@@ -427,7 +428,8 @@ test.describe('pocket field book', () => {
     await capture(page, 'field-touch-watch')
     await page.setViewportSize({ width: 320, height: 568 })
     await advance(page, 2, 4800)
-    await expect(page.locator('#rotate')).toBeVisible()
+    await expect(page.locator('#zoom-level')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#field-open')).toBeInViewport({ ratio: 1 })
     await page.setViewportSize({ width: 568, height: 320 })
     await advance(page, 5)
     await expect(page.locator('#field-count')).toHaveText('0 / 7')

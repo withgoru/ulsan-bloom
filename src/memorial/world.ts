@@ -1,3 +1,4 @@
+import { aboveArticle, fitShot, walkFov } from '../scene/framing.ts'
 import {
   BackSide,
   DoubleSide,
@@ -236,13 +237,16 @@ export class MemorialWorld {
       if (id === 'base' || t < 0.55) {
         const u = id === 'base' ? t : t / 0.55
         camera.position.set(61 + 21 * u, 48 + u * 6, 114 - 7 * u)
-        camera.lookAt(54, 0, 45)
-        camera.fov = Math.max(47, 79 / aspect)
+        const focus = v(54, 0, 45)
+        fitShot(camera, focus, 47, aspect < 1 ? 1.29 : 1.68)
+        camera.lookAt(focus)
       } else {
         const u = (t - 0.55) / 0.45
         camera.position.set(flowerBed.x + 1.41 - u, 2.18 - 0.61 * u, flowerBed.z + 3.92 - 1.08 * u)
-        camera.lookAt(flowerBed.x, 1.17, flowerBed.z)
-        camera.fov = 39
+        const focus = v(flowerBed.x, 1.17, flowerBed.z)
+        // Leave the full corolla above the story on phones and square screens.
+        fitShot(camera, focus, aspect <= 1 ? 56 : 39, 0.5)
+        camera.lookAt(focus)
       }
       return
     }
@@ -251,8 +255,9 @@ export class MemorialWorld {
     const a = this.buildings.get(id)!.rotation.y + offset + 0.46 * (1 - t)
     const radius = (1.15 - 0.15 * t) * r
     camera.position.set(at.x + Math.sin(a) * radius, h + (1 - t) * 1.2, at.z + Math.cos(a) * radius)
-    camera.fov = id === 'wind' ? 59 : 47
-    camera.lookAt(at.x, y, at.z)
+    const focus = v(at.x, y, at.z)
+    fitShot(camera, focus, id === 'wind' ? 59 : 47, id === 'munsu' ? 1.29 : 1.1)
+    camera.lookAt(focus)
   }
   render(
     record: MemorialRecord,
@@ -287,7 +292,7 @@ export class MemorialWorld {
     if (shot) this.compose(shot, camera.aspect)
     else {
       const { pose } = record
-      camera.fov = clamp(108 / camera.aspect, 49, 72)
+      camera.fov = walkFov(camera.aspect)
       camera.position.set(pose.x, eyeHeight + arrivalHeight(pose), pose.z)
       camera.rotation.set(pose.pitch, -pose.yaw, 0, 'YXZ')
       this.tracks.update(record, goal(record), path, seconds)
@@ -297,7 +302,8 @@ export class MemorialWorld {
     fog.near = aerial ? 62 : 13
     fog.far = aerial ? 195 : this.look === 'plain' ? 98 : 130
     camera.updateProjectionMatrix()
-    if (shot?.reading && camera.aspect >= 1.34) {
+    if (shot?.reading && camera.aspect <= 1) aboveArticle(camera)
+    else if (shot?.reading && camera.aspect >= 1.34) {
       camera.projectionMatrix.elements[8] = 0.27
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     }

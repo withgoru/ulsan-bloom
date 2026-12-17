@@ -85,6 +85,15 @@ test('journal recovery keeps only valid viewpoints and never gates the original 
   }
   restoreNotes(garden)
   assert.deepEqual(garden.notes, { egret: record })
+  const portrait = { ...record, aspect: 390 / 844 }
+  garden.notes = {
+    egret: record,
+    duck: portrait,
+    swallow: { ...record, aspect: 0 },
+    salmon: { ...record, aspect: 0.001 },
+  }
+  restoreNotes(garden)
+  assert.deepEqual(garden.notes, { egret: record, duck: portrait })
   assert.equal(ribbonReady(garden.notes), false)
   assert.equal(ribbonReady({ ...garden.notes, duck: record, swallow: record, salmon: record }), true)
 })

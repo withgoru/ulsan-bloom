@@ -1,3 +1,4 @@
+import { aboveArticle } from '../scene/framing.ts'
 import {
   CanvasTexture,
   Mesh,
@@ -105,7 +106,8 @@ export class IslandPerformance {
       c.fov = fit(12.77 + 0.84 * u, 4.37 + 1.22 * u, r - 0.42)
     }
     c.updateProjectionMatrix()
-    if (reading && c.aspect >= 1.34) {
+    if (reading && c.aspect <= 1) aboveArticle(c)
+    else if (reading && c.aspect >= 1.34) {
       c.projectionMatrix.elements[0] *= 0.72
       c.projectionMatrix.elements[5] *= 0.72
       c.projectionMatrix.elements[8] = 0.375

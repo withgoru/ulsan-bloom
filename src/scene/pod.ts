@@ -1,3 +1,4 @@
+import { fitShot } from './framing.ts'
 import { CatmullRomCurve3, type Mesh, type PerspectiveCamera, type Scene, type Vector3 } from 'three'
 import { clamp, random } from '../world.ts'
 import { v } from './mesh.ts'
@@ -100,7 +101,7 @@ export class Pod {
     const close = calm ? 0 : ease(7.35, 11.9, t) * (1 - ease(11.98, 12, t))
     focus.set(x - 0.36 + close * 2.24, Math.max(0.94, y - 0.36 + close * 0.45), z)
     const angle = calm ? 40 : t < 12 ? 46 - 8 * ease(0, 6.8, t) + 2 * close : 42 - 3.2 * ease(12, 18, t)
-    camera.fov = angle * Math.max(1, 1.72 / camera.aspect)
+    fitShot(camera, focus, angle, 1.72)
     const light = this.stars
     for (const [lx, ly, lz] of this.lights)
       light.add(lx, ly, lz, 0.63, 0.76, Math.abs(lz) > 31 ? amber : cyan)

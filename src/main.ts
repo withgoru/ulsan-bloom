@@ -50,7 +50,6 @@ const field = new Fieldwork(sound, save)
 const guidance = new Guidance()
 let look = initialLook()
 const choices = Object.keys(looks) as Look[]
-const orientation = matchMedia('(max-aspect-ratio:1/1)')
 let screen: 'home' | 'editor' | 'garden' = 'home'
 let bloom: Bloom | undefined
 let keepJourney = false
@@ -69,9 +68,7 @@ let slowFrames = 0,
   settling = false
 let saveTimer = 0,
   changes = false
-const landscape = () => !orientation.matches
 const unblocked = () =>
-  landscape() &&
   !busy &&
   !memorial?.blocked &&
   !secret.panel.open &&
@@ -252,7 +249,7 @@ button('plant').onclick = async () => {
     button('plant').disabled = true
     const art = await drawing.finish()
     if (!art) return toast('한 면 이상 색칠해 주세요.')
-    if (!landscape() || screen !== 'editor') return
+    if (screen !== 'editor') return
     if (keepJourney && bloom) {
       if (
         !(await confirmDialog(
@@ -320,10 +317,8 @@ async function enter(next = bloom!, output?: Awaited<ReturnType<typeof artwork>>
       await startMemorial()
       return
     }
-    if (landscape()) {
-      scene.render(bloom.pose, performance.now())
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-    }
+    scene.render(bloom.pose, performance.now())
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     guidance.reset()
     if (bloom.memory === 'pending') playFilm('stone')
   } catch (e) {
@@ -1027,7 +1022,7 @@ $('utilities').addEventListener('focusout', (e) => {
   if (!(e.relatedTarget as Element | null)?.closest('#mixer,#sound')) closeMixer()
 })
 window.addEventListener('keydown', (e) => {
-  if (lookoutPose && !visit && landscape() && !document.hidden && !lost && (walking() || secret.panel.open)) {
+  if (lookoutPose && !visit && !document.hidden && !lost && (walking() || secret.panel.open)) {
     secret.key(e)
   }
   if (!unblocked()) return
@@ -1091,10 +1086,17 @@ window.addEventListener('keydown', (e) => {
     button($('map').hidden ? 'open-map' : 'close-map').click()
   }
 })
+// The mask and stadium viewers drag their own DOM elements. Release their
+// captures too, otherwise the old pointer can turn a newly resized model.
+const captures = new Map<number, Element>()
+app.addEventListener('gotpointercapture', (e) => captures.set(e.pointerId, e.target as Element))
+app.addEventListener('lostpointercapture', (e) => captures.delete(e.pointerId))
 function resize() {
+  for (const [id, target] of captures) {
+    if (target.hasPointerCapture(id)) target.releasePointerCapture(id)
+  }
+  captures.clear()
   stop()
-  app.inert = !landscape()
-  if (!landscape()) return
   if (screen === 'garden') {
     scene!.resize()
     memorial?.resize()
@@ -1103,8 +1105,33 @@ function resize() {
     run()
   }
 }
-window.addEventListener('resize', resize)
-orientation.addEventListener('change', resize)
+// Browser chrome and the home-screen window can settle on different frames.
+// Size the viewport first, then resize WebGL only when the actual app changes.
+function measureViewport() {
+  const viewport = window.visualViewport
+  if (viewport && viewport.scale !== 1) return
+  // While rotating, WebKit can briefly report the previous orientation.
+  const height = viewport && Math.abs(viewport.width - innerWidth) < 1 ? viewport.height : innerHeight
+  const style = document.documentElement.style
+  if (height > 0) style.setProperty('--measured-height', height + 'px')
+  if (innerHeight > 0) style.setProperty('--window-height', innerHeight + 'px')
+}
+window.addEventListener('resize', measureViewport)
+window.visualViewport?.addEventListener('resize', measureViewport)
+window.addEventListener('pageshow', measureViewport)
+measureViewport()
+// Insets sometimes settle after the window has finished rotating. A map's
+// CSS box can then change independently of the WebGL viewport.
+const layout = new ResizeObserver((entries) => {
+  if (entries.some(({ target }) => target === app)) return resize()
+  if (screen !== 'garden') return
+  for (const { target, contentRect } of entries) {
+    if (!contentRect.width || !contentRect.height) continue
+    if (target === chart) paintMap()
+    else memorial?.resize()
+  }
+})
+for (const element of [app, chart, $('mem-chart'), $('mem-model')]) layout.observe(element)
 window.addEventListener('blur', stop)
 window.addEventListener('focus', run)
 document.addEventListener('visibilitychange', () => {
@@ -1112,7 +1139,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stop()
     if (changes) void save()
-  } else run()
+  } else {
+    measureViewport()
+    run()
+  }
 })
 window.addEventListener('pagehide', () => {
   if (changes) void save()
@@ -1128,7 +1158,6 @@ view.addEventListener('webglcontextrestored', () => {
   $('toast').hidden = true
   resize()
 })
-resize()
 // Reaching this point means the entry script and its dependencies loaded.
 $('boot-error').remove()
 void init()
