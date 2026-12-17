@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3 } from 'three'
+import { MeshStandardMaterial, Vector3 } from 'three'
+import { sleeve } from '../src/memorial/costume.ts'
+import { silkPanel } from '../src/memorial/drape.ts'
 import { Hansam, silkLength, spans } from '../src/memorial/hansam.ts'
 import { formation, pose } from '../src/memorial/steps.ts'
 
@@ -98,4 +100,45 @@ test('pauses, skipped frames, the curtain call and a replay do not change the sa
   assert.deepEqual(sample(at), expected)
   film.settle(pose(2, 20))
   assert.deepEqual(sample(at), expected)
+})
+
+test('the gathered cuffs and the edges of the silk stay joined in close and distant shots', () => {
+  const material = new MeshStandardMaterial()
+  const levels = [true, false].map((fine) => ({
+    cloth: silkPanel(material, 0, fine),
+    cuff: sleeve(material, fine),
+  }))
+  for (let i = 0; i < 5; i++) {
+    const silk = new Hansam(i)
+    for (const time of [0, 4.42, 5.76, 6.04, 10.6, 15.45, 18.4, 20]) {
+      const p = pose(i, time)
+      const trail = pose(i, Math.max(0, time - 0.153))
+      silk.sample(time, p)
+      for (const [j, arm] of p.arms.entries()) {
+        for (const { cloth, cuff } of levels) {
+          cuff.update(arm, trail.arms[j], time)
+          cloth.update(silk.cloth[j].display, time)
+          const a = cuff.mesh.geometry
+          const b = cloth.mesh.geometry
+          const around = a.parameters.widthSegments
+          const across = b.parameters.widthSegments
+          // The last sleeve ring closes flat. Its opposing sides grip the
+          // two ends of the first row of the silk.
+          const seam = a.attributes.position.count - around - 1
+          const point = (n: number) => new Vector3().fromBufferAttribute(b.attributes.position, n)
+          for (const [from, to] of [
+            [seam, 0],
+            [seam + around / 2, across],
+          ]) {
+            const edge = new Vector3().fromBufferAttribute(a.attributes.position, from)
+            assert.ok(edge.distanceTo(point(to)) < 1e-6)
+          }
+          assert.ok(point(across / 2).distanceTo(arm.hand) < 1e-6)
+          for (let k = 0; k < b.attributes.position.count; k++) {
+            assert.ok(b.attributes.position.getY(k) > 0)
+          }
+        }
+      }
+    }
+  }
 })
