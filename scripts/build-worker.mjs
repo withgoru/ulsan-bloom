@@ -12,7 +12,8 @@ const files = []
 for (const path of await readdir(dist, { recursive: true, withFileTypes: true })) {
   if (!path.isFile()) continue
   const name = relative(dist, join(path.parentPath, path.name)).split(sep).join('/')
-  if (name !== 'sw.js') files.push(name)
+  // The standalone proposal embeds its own photos and fonts. Only readers need it.
+  if (name !== 'sw.js' && !name.startsWith('proposal/')) files.push(name)
 }
 for (const name of files.sort()) hash.update(name).update(await readFile(join(dist, name)))
 const revision = hash.digest('hex').slice(0, 16)

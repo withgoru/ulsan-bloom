@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  appType: 'mpa',
   base: './',
   build: {
     rolldownOptions: {
+      input: ['index.html', 'proposal/index.html'],
       output: {
         codeSplitting: {
           groups: [
