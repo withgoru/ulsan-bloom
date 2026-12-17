@@ -1,10 +1,10 @@
 # 진행 기록 — 태화강국가정원 꽃 찾기 체험
 
 - 최초 작성: 2026-12-15 (Asia/Seoul)
-- 현재 단계 — **메모리얼가든의 산업 전시와 조선소 둘러보기를 구현했다.** [단위 44개와 브라우저 42개 시험](docs/evidence/yard/checks.txt)이 통과했다. 실기기 검증과 공개 배포는 남아 있다. 이전 단계의 [처용무 영상](docs/evidence/memorial/cheoyongmu.mp4)은 메모리얼가든에 유지했다.
+- 현재 단계 — **명세 1.17은 메모리얼가든과 [처용무](docs/evidence/memorial/cheoyongmu.mp4), 두 정원의 세로 화면, 조선소 둘러보기를 포함한다.** [단위 44개와 브라우저 42개 시험](docs/evidence/yard/checks.txt)을 통과했다. 모바일 실기기 검증은 남아 있다.
 - 제품 기준: [SPEC.md](SPEC.md)
 - 작업 지침: [AGENTS.md](AGENTS.md)
-- 저장소와 브랜치 — withgoru/ulsan-bloom · `codex/memorial-shipyard` (공개 배포는 `main`)
+- 저장소와 공개 배포 브랜치 — withgoru/ulsan-bloom · `main`
 - 공개 배포 — [GitHub Pages](https://withgoru.github.io/ulsan-bloom/) · [커밋별 실행 결과](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)
 - [실행 방법](README.md) · [조선소 전시](docs/evidence/yard/README.md) · [세로 플레이](docs/evidence/portrait/README.md) · [태화루와 안내판](docs/evidence/index.html#hall-sign) · [산책과 JPG](docs/evidence/index.html#trail) · [관찰 수첩](docs/evidence/index.html#ideas) · [네 장면 영상](docs/evidence/index.html#field-movie) · [식생과 백로상 비교](docs/evidence/index.html#landscape) · [도안과 색칠 영상](docs/evidence/index.html#flowers) · [두 번의 산책](docs/evidence/index.html#walks) · [암면 비교](docs/evidence/index.html#rock) · [화풍 3종·장소 6곳 비교](docs/evidence/looks/index.html) · [산책 화면·JPG·12개 식재 지점](docs/evidence/index.html) · [관람시설 자료](docs/LANDMARKS.md) · [대숲 위치 근거](docs/GEOGRAPHY.md)
 
@@ -875,3 +875,9 @@
 - 게임 코드 `ce19571`에서 [단위 시험 44개, Chromium 브라우저 시험 42개](docs/evidence/yard/checks.txt)를 모두 통과했다. 20:22~20:50 KST에 하위 경로로 장거리 시험을 진행했다. 세로 터치 산책은 네 금화와 버드나무길의 꽃, 1600×3691 JPG, 포탈과 두 번째 지도까지 이어졌다. 메모리얼가든은 금화 아홉 개와 오방색 다섯 개, 공연 및 완성 지도를 확인했다.
 - 실제 iOS·Android 단말, 홈 화면의 여백, 실제 스피커와 모바일 GPU는 미검증이다. 개인 미리보기만 갱신했고 `main`과 공개 배포에는 변경이 없다.
 - 검증 자료까지 포함한 새 작업 폴더에서 잠금 파일로 설치하고 다시 빌드했다. 배포 파일 33개가 일치했다. 처음 연 개발 서버에서 조선소의 여섯 진입 경로와 조작을 재확인하고 게임 캡처와 비교했다. 문서 내부의 링크 1,263개와 개인 전시 페이지의 로컬 경로 26개를 검사했다. 별도 시험 서버들은 종료했다.
+
+### 2026-12-17 22:45 KST — 명세 1.17 병합 전 확인
+
+- 원격 `main`의 `97947a3`에서 이어진 메모리얼가든, 세로 화면, 조선소 전시의 아홉 커밋을 함께 확인했다. README에 꽃 뒤의 포탈에서 조선 금화까지 가는 방법을 적었다.
+- `1853af7`을 새 폴더에 풀어 잠금 파일로 설치했다. 단위 시험 44개, 타입 검사와 빌드가 통과했다. 정적 파일 33개는 [브라우저 시험을 마친 빌드](docs/evidence/yard/checks.txt)와 바이트 단위로 같았다. 서비스 워커 버전은 `0d1e69738c261ada`다.
+- `main` 병합 후의 테스트와 게시 상태는 [GitHub Pages 배포 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml?query=branch%3Amain)에서 확인할 수 있다.
