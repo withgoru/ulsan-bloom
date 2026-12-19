@@ -1,4 +1,4 @@
-# 말뫼의 눈물, 울산의 바다
+# 울산의 조선소와 포니
 
 [![흰 화물창과 높은 선미 선교를 갖춘 LNG 운반선을 선수 방향에서 본 게임 화면](ship-sea.jpg)](ship-sea.jpg)
 
@@ -43,13 +43,28 @@
 - [GTT의 Mark III 설명](https://www.gtt.fr/activities/gtt-energy/technologies-expertise/membranes/markiii)을 참고해 [빈 화물창 단면](../../../src/memorial/yard/hold.ts)의 주름진 금속막, 단열재와 보조막을 구분했다. 층을 눈으로 구별할 수 있도록 두께를 키웠다. 사진 속 배의 내부 설계나 정확한 선종 세부 사양은 확인하지 못했다.
 - 두 항구와 크레인, 선체의 비율은 전시에 맞춰 조정했다. 역사 속 크레인과 현재의 LNG선 기술을 한 전시에서 다룬다. 그 크레인이 사진 속 배를 건조했는지는 확인하지 않았다. 선체와 크레인의 글자는 참고 자료를 보고 모형에 그렸다. 참고 사진 원본은 저장소나 게임에 포함하지 않았다. 표장에 대한 별도 사용 허가나 해당 기업의 참여·후원은 확인하지 않았다.
 
+## 포니와 선박의 두 표식
+
+**자동차 → 포니 둘러보기**에서 [정면](pony-front.jpg)과 [그릴](pony-grille.jpg)을 번갈아 보면 전조등 사이의 배지와 번호판의 글씨가 다르다. 개발 서버에서는 [포니](http://localhost:5173/docs/evidence/yard/#pony)나 [그릴](http://localhost:5173/docs/evidence/yard/#grille)을 바로 연다.
+
+| 변경 전 · `f208626` | 변경 후 |
+| --- | --- |
+| [![이전 자동차 안내](previous-car.jpg)](previous-car.jpg) | [![주홍색 포니와 둘러보기 버튼](current-car.jpg)](current-car.jpg) |
+| [![두 조각으로 보이던 선체 표장](previous-hull.jpg)](previous-hull.jpg) | [![세 면으로 접힌 심벌과 전용 글씨](current-hull.jpg)](current-hull.jpg) |
+
+두 쌍 모두 1280×760 게임 화면이다. 시작할 때 자동차 금화 안내를 띄운 저장 기록으로 불러왔다. 배는 지도에서 조선을 열고 선체를 옆으로 돌려 2배로 확대했다.
+
+- 사용자 제공 포니 정면 사진에서 주홍색 도장, 원형 전조등 네 개와 네모난 테두리, 격자 그릴, 옛 HD 표식, 두 색 방향지시등과 소문자 pony 번호판을 참고했다. [정면만 보기](pony-alone.jpg) · [사선](pony-angle.jpg) · [옆면](pony-profile.jpg) · [뒷면](pony-rear.jpg) · [세로 정면](pony-phone.jpg) · [세로 그릴](pony-phone-grille.jpg)
+- 사용자가 제공한 HD HYUNDAI 그림의 비율, 녹색 세 면, H와 A의 비스듬한 획을 [선체에 직접 그렸다](../../../src/memorial/yard/hull.ts). 글자색은 먼저 받은 검은 선체 사진에 맞춰 흰색으로 정했다. [좌현](ship-port.jpg)과 [우현](ship-starboard.jpg)에서 각각 정방향이다.
+- 사진 원본은 저장소에 넣지 않았다. 실내와 보이지 않는 부분의 치수는 게임에 맞게 추정했다.
+
 ## 정원에서 바뀐 장면들
 
 [물빛극장](theatre.jpg)은 첫 금화를 모은 뒤 보행 가능한 위치에서 바라봤다. 아래 여섯 장은 각각의 금화를 모은 상태에서 지도에서 다시 연 장면이다.
 
 | [자동차](car.jpg) | [석유화학](petro.jpg) | [AI 데이터센터](data.jpg) |
 | --- | --- | --- |
-| ![원형 전조등 네 개와 크롬 범퍼, 펜더 거울](car.jpg) | ![분별탑과 작업대, 탱크 사이의 배관](petro.jpg) | ![서버와 옥상 냉각 설비](data.jpg) |
+| ![원형 전조등 네 개와 크롬 범퍼, 운전석 거울](car.jpg) | ![분별탑과 작업대, 탱크 사이의 배관](petro.jpg) | ![서버와 옥상 냉각 설비](data.jpg) |
 | [이차전지](battery.jpg) | [수소산업](hydrogen.jpg) | [부유식 해상풍력](wind.jpg) |
 | ![전극과 분리막이 보이는 원통형 전지](battery.jpg) | ![두 칸을 이은 수소전기트램](hydrogen.jpg) | ![해상 작업대와 비틀린 날개의 풍력발전기](wind.jpg) |
 
@@ -64,7 +79,7 @@ npm ci
 npm test
 npm run build
 npx playwright install chromium
-EVIDENCE=test-results/shipyard npm run test:e2e -- tests/memorial.spec.ts -g 'inspect the LNG ship'
+EVIDENCE=test-results/shipyard npm run test:e2e -- tests/memorial.spec.ts -g 'inspect the LNG ship|inspect the Pony'
 FIELD_TRIP=1 EVIDENCE=test-results/trail npm run test:e2e
 ```
 

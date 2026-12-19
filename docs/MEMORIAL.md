@@ -4,7 +4,7 @@
 
 [실행 방법](../README.md#내-컴퓨터에서-실행하기) · [문수축구경기장](#문수축구경기장) · [처용탈과 섬 공연](#처용탈과-섬-공연) · [영상 파일](evidence/memorial/cheoyongmu.mp4) · [검증 방법](#검증-방법)
 
-> **모형만 바로 보려면** 이 브랜치에서 `npm run dev`를 실행한 뒤 [조선소와 LNG선](http://localhost:5173/docs/evidence/yard/#lng) 또는 [문수구장과 처용무](http://localhost:5173/docs/evidence/memorial/)를 연다. 게임의 모형과 조명을 그대로 사용하며 산책 기록을 읽거나 변경하지 않는다. 개발 서버가 다른 포트에서 열리면 포트만 바꾼다.
+> **모형만 바로 보려면** 이 브랜치에서 `npm run dev`를 실행한 뒤 [조선소와 LNG선](http://localhost:5173/docs/evidence/yard/#lng), [포니](http://localhost:5173/docs/evidence/yard/#pony) 또는 [문수구장과 처용무](http://localhost:5173/docs/evidence/memorial/)를 연다. 게임의 모형과 조명을 그대로 사용하며 산책 기록을 읽거나 변경하지 않는다. 개발 서버가 다른 포트에서 열리면 포트만 바꾼다.
 
 ## 꽃을 찾은 뒤
 
@@ -32,7 +32,7 @@ PC에서는 W로 걷고 드래그로 둘러본다. 터치에서는 왼손으로 
 | --- | --- |
 | [정원의 기초](evidence/memorial/basis.jpg) | 매립지에 산책로와 [물빛극장](evidence/yard/theatre.jpg)이 생기고 꽃밭을 가꿀 길이 열린다. |
 | [조선](evidence/yard/ship.jpg) | 골리앗 크레인이 말뫼에서 울산으로 온 과정을 따라가고 LNG선의 갑판 아래를 살펴본다. |
-| [자동차](evidence/yard/car.jpg) | 초기 국산차를 연상시키는 차체를 따라 부품 공장과 수출 부두의 연결을 살펴본다. |
+| [자동차](evidence/yard/car.jpg) | 부품 공장과 수출 부두의 이야기를 읽고 [포니의 전조등과 그릴](evidence/yard/pony-grille.jpg), [패스트백의 지붕선](evidence/yard/pony-profile.jpg)을 다섯 시점에서 살펴본다. |
 | [석유화학](evidence/yard/petro.jpg) | 공장을 잇는 배관의 원료가 옷과 생활용품으로 바뀌는 과정을 읽는다. |
 | [AI 데이터센터](evidence/yard/data.jpg) | 연산 장비를 식히는 데 액화천연가스 기화 과정의 냉기를 쓰는 구상을 소개한다. |
 | [문수축구경기장](evidence/memorial/stadium-story.jpg) | 2001년 완공된 경기장을 통해 앞으로도 시민들이 함께 모일 공간을 생각한다. |

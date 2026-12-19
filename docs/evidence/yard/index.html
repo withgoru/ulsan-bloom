@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>말뫼의 눈물, 울산의 바다 · 나의 꽃을 찾아서</title>
+    <title>울산의 조선소와 포니 · 나의 꽃을 찾아서</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./review.css">
   </head>
@@ -11,15 +11,18 @@
     <div class="page">
       <header class="top">
         <a href="../index.html#shipyard" class="brand">나의 꽃을 찾아서 <span>메모리얼가든</span></a>
-        <nav aria-label="전시 안내"><a href="#harbours">두 항구</a><a href="#cargo">LNG선</a><a href="#garden">정원에서</a></nav>
+        <nav aria-label="전시 안내"><a href="#harbours">두 항구</a><a href="#cargo">LNG선</a><a href="#motor">포니</a><a href="#garden">정원에서</a></nav>
       </header>
       <main>
         <section class="intro">
           <div>
-            <small>조선 금화 전시</small>
-            <h1>말뫼의 눈물, 울산의 바다</h1>
+            <small>메모리얼가든 · 조선과 자동차</small>
+            <h1>울산의 조선소와 포니</h1>
           </div>
-          <button type="button" data-stop="lng" class="enter" hidden>조선소 둘러보기 <span aria-hidden="true">↗</span></button>
+          <div class="visits">
+            <button type="button" data-stop="lng" class="enter" hidden>조선소 둘러보기 <span aria-hidden="true">↗</span></button>
+            <button type="button" data-stop="pony" class="enter" hidden>포니 둘러보기 <span aria-hidden="true">↗</span></button>
+          </div>
         </section>
         <p id="runtime" role="status">게임 화면을 누르면 원본 크기로 열립니다.</p>
         <figure class="hero">
@@ -78,16 +81,33 @@
           </div>
         </section>
 
+        <section id="motor">
+          <small>03　울산의 자동차</small>
+          <h2>네 개의 전조등 사이에 숨은 두 글자</h2>
+          <p class="lead">포니의 격자 그릴 가운데에는 H와 D가 새겨져 있습니다. 운반선 옆면에는 녹색 심벌과 흰 글자가 보입니다. 두 시기의 표식을 가까이서 살펴보세요.</p>
+          <div class="pair">
+            <figure>
+              <a href="pony-front.jpg"><img loading="lazy" src="pony-front.jpg" width="1280" height="760" alt="주홍색 포니의 네 전조등, 은색 테두리, HD 배지와 pony 번호판"></a>
+              <h3>포니의 앞모습</h3>
+              <button type="button" class="open" data-stop="grille" hidden>그릴에서 시작하기 ↗</button>
+            </figure>
+            <figure>
+              <a href="ship-port.jpg"><img loading="lazy" src="ship-port.jpg" width="1440" height="900" alt="LNG 운반선 왼쪽의 녹색 세 면과 HD HYUNDAI 글자"></a>
+              <h3>LNG 운반선의 두 옆면</h3>
+              <p><a href="ship-starboard.jpg">반대편 선체 크게 보기 ↗</a></p>
+            </figure>
+          </div>
+        </section>
         <section id="garden">
-          <small>03　메모리얼가든</small>
+          <small>04　메모리얼가든</small>
           <h2>정원에서 만나는 울산의 일터</h2>
-          <p class="lead">게임에서 첫 금화를 모은 뒤 지도의 <strong>조선</strong> 금화를 찾아가세요. 이미 모았다면 지도에서 같은 금화를 누르고 <strong>조선소 둘러보기</strong>를 선택하세요.</p>
+          <p class="lead">첫 금화를 모은 뒤 지도의 <strong>조선</strong>이나 <strong>자동차</strong> 금화를 찾아가세요. 모은 금화를 지도에서 다시 누르면 <strong>조선소 둘러보기</strong>와 <strong>포니 둘러보기</strong>를 언제든 열 수 있습니다.</p>
           <div class="pair compare">
             <figure><a href="before.jpg"><img loading="lazy" src="before.jpg" width="1152" height="648" alt="이전 전시의 작은 컨테이너선과 크레인"></a><figcaption>변경 전 · 컨테이너선</figcaption></figure>
             <figure><a href="ship.jpg"><img loading="lazy" src="ship.jpg" width="1152" height="648" alt="조선소 바닥, 운반차와 강판을 배치한 LNG 운반선 전시"></a><figcaption>변경 후 · LNG선과 골리앗 크레인</figcaption></figure>
           </div>
           <div class="more">
-            <a href="car.jpg"><img loading="lazy" src="car.jpg" width="1152" height="648" alt="주황색 패스트백과 둥근 전조등"><strong>자동차</strong>초기 국산차의 차체와 실내</a>
+            <a href="pony-angle.jpg"><img loading="lazy" src="pony-angle.jpg" width="1280" height="760" alt="주홍색 패스트백의 사선 구도"><strong>자동차</strong>포니의 차체와 실내</a>
             <a href="petro.jpg"><img loading="lazy" src="petro.jpg" width="1152" height="648" alt="분별탑과 원통형 저장 탱크"><strong>석유화학</strong>분별탑 사이를 잇는 배관</a>
             <a href="data.jpg"><img loading="lazy" src="data.jpg" width="1152" height="648" alt="드러난 서버 열과 옥상의 냉각 팬"><strong>AI 데이터센터</strong>서버와 냉각 설비</a>
             <a href="battery.jpg"><img loading="lazy" src="battery.jpg" width="1152" height="648" alt="일부를 잘라 속을 드러낸 원통형 전지"><strong>이차전지</strong>둥글게 감긴 전극과 분리막</a>

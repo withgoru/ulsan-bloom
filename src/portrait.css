@@ -695,6 +695,7 @@
   }
   #mem-next,
   #mem-open-yard,
+  #mem-open-car,
   #mem-open-venue {
     height: var(--control);
     margin: 0;

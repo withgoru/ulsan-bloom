@@ -154,9 +154,20 @@ npm run dev
 
 - **말뫼 → 울산**을 따라가며 스웨덴에서 건너온 크레인을 살펴보세요. **블록 올리기**를 누르면 두 후크가 선체의 일부를 함께 들어 올립니다. [8초 영상](docs/evidence/yard/hoist.mp4)에서 동작을 확인할 수 있습니다.
 - **LNG선 → 갑판 → 단면 보기**로 들어가면 영하 162°C의 액체를 담는 금속막과 단열층이 보입니다. **선교**에서는 레이더와 구명정을 찾아보세요.
+- 운반선을 옆으로 돌려 [좌현](docs/evidence/yard/ship-port.jpg)과 [우현](docs/evidence/yard/ship-starboard.jpg)의 세 가지 녹색과 흰색 HD HYUNDAI 글자를 살펴보세요.
 - 드래그나 방향키로 돌리고 휠, 두 손가락 또는 ＋·－로 최대 3배까지 확대합니다. **배율 숫자**나 **0**으로 구도를 초기화하세요. **장면만 보기**를 누르면 안내가 사라지고 화면을 한 번 누르면 다시 나타납니다.
 
 개발 서버가 실행 중이면 [조선소 모형 바로 보기](http://localhost:5173/docs/evidence/yard/#lng)에서 저장 기록과 별개로 체험할 수 있습니다. [전시 변경 전후와 자료](docs/evidence/yard/README.md) · [다른 산업 모형](docs/MEMORIAL.md#아홉-개의-금화)
+
+### 포니 둘러보기
+
+**자동차** 금화를 모은 뒤 안내에서 **포니 둘러보기**를 누르세요. 정면에서 **그릴**로 다가가면 네 전조등 사이에 작은 HD 배지가 보입니다. 옆으로 돌려 뒷유리까지 이어지는 지붕선과 운전석 거울도 찾아보세요. 모은 금화는 지도에서 다시 열 수 있습니다.
+
+| [정면](docs/evidence/yard/pony-front.jpg) | [그릴과 배지](docs/evidence/yard/pony-grille.jpg) | [차체와 실내](docs/evidence/yard/pony-angle.jpg) |
+| --- | --- | --- |
+| ![주홍색 포니의 정면](docs/evidence/yard/pony-front.jpg) | ![격자 그릴과 pony 번호판](docs/evidence/yard/pony-grille.jpg) | ![운전석 쪽에서 본 포니](docs/evidence/yard/pony-angle.jpg) |
+
+개발 서버에서 [포니 바로 보기](http://localhost:5173/docs/evidence/yard/#pony) · [그릴 확대](http://localhost:5173/docs/evidence/yard/#grille) · [변경 전후 비교](docs/evidence/yard/README.md#포니와-선박의-두-표식)
 
 ## 관찰 수첩과 숨은 풍경
 

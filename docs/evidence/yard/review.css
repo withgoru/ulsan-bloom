@@ -43,7 +43,9 @@ h1 { font-size: clamp(31px, 5vw, 71px); }
 .page img, .page video { width: 100%; height: auto; display: block; border-radius: 12px; }
 .page figcaption { font-size: 15px; margin-top: 12px; line-height: 1.46; color: #526472; }
 .page button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; font-weight: 670; border-radius: 60px; }
-.page .enter { gap: 24px; padding: 12px 24px; color: white; background: #133e5a; font-size: 18px; }
+.visits { display: flex; flex-wrap: wrap; gap: 10px; }
+.page .enter[data-stop="pony"] { background: #9f3822; }
+.page .enter { gap: 18px; padding: 12px 24px; color: white; background: #133e5a; font-size: 18px; }
 .page .enter span { font-size: 1.3em; font-weight: 400; }
 .open { margin-top: 14px; padding: 10px 17px; border: 1px solid #8da5b4; color: #163c54; }
 .page button:hover { color: white; background: #09616e; }
@@ -72,7 +74,7 @@ h1 { font-size: clamp(31px, 5vw, 71px); }
   .page { width: 90%; }
   .top nav { font-size: 14px; gap: 23px; }
   .intro { gap: 18px; }
-  .page .enter { padding: 10px 19px; font-size: 16px; }
+  .page .enter { padding: 10px 14px; gap: 8px; font-size: 16px; }
   .page h3 { margin-top: 15px; }
   .pair, .bridge { grid-template-columns: 1fr; }
   .bridge { gap: 0; }
@@ -83,8 +85,8 @@ h1 { font-size: clamp(31px, 5vw, 71px); }
 @media (max-width: 380px) {
   .more { grid-template-columns: 1fr; }
 }
-html:has(#mem-yard[open]) { overflow: hidden; }
+html:has(.inspection[open]) { overflow: hidden; }
 #model { position: fixed; inset: 0; width: 100%; height: var(--viewport-height); z-index: 2; }
-#mem-yard { user-select: none; touch-action: none; }
-#mem-yard button { display: inline-flex; align-items: center; justify-content: center; gap: .48em; white-space: nowrap; }
-#mem-yard svg { width: 1.32em; height: 1.32em; flex: none; stroke-width: 1.95; }
+.inspection { user-select: none; touch-action: none; }
+.inspection button { display: inline-flex; align-items: center; justify-content: center; gap: .48em; white-space: nowrap; }
+.inspection svg { width: 1.32em; height: 1.32em; flex: none; stroke-width: 1.95; }

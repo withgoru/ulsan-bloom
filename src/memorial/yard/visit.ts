@@ -9,6 +9,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three'
+import { inspect } from '../inspect.ts'
 import { clamp } from '../../world.ts'
 import { frameView, views, type Stop } from './framing.ts'
 import { moveLift } from './goliath.ts'
@@ -71,7 +72,6 @@ export class YardVisit {
   private timer = 0
   private frame = 0
   private shadow = true
-  private clean = false
   private lift = 0
   private raised = false
   private last = 0
@@ -151,7 +151,7 @@ export class YardVisit {
   private orbit() {
     const c = this.camera
     frameView(c, this.at, this.yaw, this.tilt, this.zoom)
-    if (!this.clean) {
+    if (!this.panel!.classList.contains('clear-view')) {
       const box = this.panel!
       const bottom = box.querySelector('footer')!.getBoundingClientRect().top
       const top = box.querySelector('header')!.getBoundingClientRect().bottom
@@ -229,17 +229,10 @@ export class YardVisit {
     this.panel = panel
     this.abort = new AbortController()
     const { signal } = this.abort
-    const drag = panel.querySelector<HTMLElement>('.yard-drag')!
-    const hidden = (value: boolean) => {
-      this.clean = value
-      panel.classList.toggle('clear-view', value)
-      if (value) drag.focus()
-      else panel.querySelector<HTMLButtonElement>('#yard-clean')!.focus()
-      this.request()
-    }
     const click = (id: string, fn: () => void) =>
       panel.querySelector<HTMLButtonElement>('#yard-' + id)!.addEventListener('click', fn, { signal })
     const zoom = (k: number) => {
+      this.draggingUntil = performance.now() + 175
       this.zoom = clamp(k, 1, 3)
       this.request()
     }
@@ -251,10 +244,13 @@ export class YardVisit {
       this.tilt = clamp(this.tilt + dy, -views[this.at][2] + 0.046, port ? 0.39 : 0.704)
       this.request()
     }
-    click('plus', () => zoom(this.zoom + 0.2))
-    click('minus', () => zoom(this.zoom - 0.2))
-    click('fit', () => this.select(this.at))
-    click('clean', () => hidden(true))
+    inspect(panel, signal, {
+      turn,
+      reset: () => this.select(this.at),
+      zoom,
+      scale: () => this.zoom,
+      redraw: () => this.request(),
+    })
     click('cut', () => this.select(this.at === 'deck' ? 'section' : 'deck'))
     click('lift', () => {
       if (this.at !== 'ulsan') return
@@ -268,80 +264,6 @@ export class YardVisit {
       .forEach((btn) =>
         btn.addEventListener('click', () => this.select(btn.dataset.yard as Stop), { signal }),
       )
-    const fingers = new Map<number, { x: number; y: number }>()
-    const gap = () => {
-      const [a, b] = Array.from(fingers.values())
-      return Math.hypot(b.x - a.x, b.y - a.y)
-    }
-    let moving = false
-    drag.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (e.button !== 0 || fingers.size >= 2) return
-        drag.setPointerCapture(e.pointerId)
-        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-        moving = fingers.size > 1
-      },
-      { signal },
-    )
-    drag.addEventListener(
-      'pointermove',
-      (e) => {
-        const p = fingers.get(e.pointerId)
-        if (!p || !drag.hasPointerCapture(e.pointerId)) return
-        const dx = p.x - e.clientX,
-          dy = e.clientY - p.y
-        if (!moving && Math.abs(dx) + Math.abs(dy) < 3) return
-        moving = true
-        const before = fingers.size === 2 ? gap() : 0
-        p.x = e.clientX
-        p.y = e.clientY
-        if (before > 0) {
-          this.draggingUntil = performance.now() + 175
-          zoom((this.zoom * gap()) / before)
-        } else turn((dx * 4.04) / drag.clientWidth, (dy * 1.67) / drag.clientHeight)
-      },
-      { signal },
-    )
-    drag.addEventListener(
-      'pointerup',
-      (e) => {
-        if (this.clean && !moving && fingers.has(e.pointerId)) hidden(false)
-      },
-      { signal },
-    )
-    drag.addEventListener('lostpointercapture', (e) => fingers.delete(e.pointerId), { signal })
-    drag.addEventListener(
-      'wheel',
-      (e) => {
-        e.preventDefault()
-        this.draggingUntil = performance.now() + 175
-        zoom(this.zoom - Math.sign(e.deltaY) * 0.2)
-      },
-      { passive: false, signal },
-    )
-    panel.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.altKey || e.ctrlKey || e.metaKey) return
-        if (this.clean && ['Escape', 'Enter', ' '].includes(e.key)) {
-          e.preventDefault()
-          hidden(false)
-          return
-        }
-        if (e.key === '0') this.select(this.at)
-        if (e.key === '+' || e.key === '=') zoom(this.zoom + 0.2)
-        if (e.key === '-') zoom(this.zoom - 0.2)
-        if (e.key.startsWith('Arrow')) {
-          e.preventDefault()
-          turn(
-            e.key === 'ArrowLeft' ? -0.105 : e.key === 'ArrowRight' ? 0.105 : 0,
-            e.key === 'ArrowUp' ? 0.084 : e.key === 'ArrowDown' ? -0.084 : 0,
-          )
-        }
-      },
-      { signal },
-    )
     document.addEventListener(
       'visibilitychange',
       () => {
@@ -357,7 +279,6 @@ export class YardVisit {
     this.cancel()
     this.abort?.abort()
     this.panel?.classList.remove('clear-view')
-    this.clean = false
     this.panel = undefined
   }
   dispose() {

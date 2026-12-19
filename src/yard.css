@@ -1,15 +1,15 @@
-/* The shipyard borrows the FPV canvas. The underlying story remains open
+/* The shipyard and car borrow the FPV canvas. The underlying story remains open
    so closing the inspection returns to the same coin and scroll position. */
-#app[data-feature='yard'] :is(#utilities, #mem-article),
-#app[data-feature='yard'] #mem-article::backdrop,
-#mem-yard.clear-view :is(header, footer) {
+#app:is([data-feature='yard'], [data-feature='pony']) :is(#utilities, #mem-article),
+#app:is([data-feature='yard'], [data-feature='pony']) #mem-article::backdrop,
+.inspection.clear-view :is(header, footer) {
   display: none;
 }
-#mem-yard::backdrop {
+.inspection::backdrop {
   background: transparent;
   backdrop-filter: none;
 }
-#mem-yard {
+.inspection {
   --dial: clamp(40px, 5.78vmin, 54px);
   position: fixed;
   inset: 0;
@@ -24,32 +24,32 @@
   overflow: hidden;
   background: transparent;
 }
-.yard-drag {
+.model-drag {
   position: absolute;
   inset: 0;
   outline: none;
   touch-action: none;
   cursor: grab;
 }
-.yard-drag:active {
+.model-drag:active {
   cursor: grabbing;
 }
-#mem-yard header,
-#mem-yard footer {
+.inspection header,
+.inspection footer {
   position: absolute;
   right: 0;
   left: 0;
   display: flex;
   pointer-events: none;
 }
-#mem-yard header {
+.inspection header {
   top: 0;
   padding: var(--top) var(--right) 0 var(--left);
   align-items: start;
   justify-content: space-between;
   text-shadow: 0 1px 9px #ffffffc7;
 }
-#mem-yard header::before {
+.inspection header::before {
   content: '';
   position: absolute;
   inset: 0 0 -5vmin;
@@ -61,7 +61,7 @@
     transparent
   );
 }
-#yard-date {
+.inspection header small {
   display: block;
   font-size: clamp(12px, 1.85vmin, 18px);
   color: #405264;
@@ -69,7 +69,7 @@
   font-weight: 580;
   letter-spacing: 0.06em;
 }
-#yard-title {
+.inspection h2 {
   font-weight: 720;
   font-size: clamp(20px, 4.2vmin, 43px);
   line-height: 1.19;
@@ -77,7 +77,7 @@
 }
 .yard-tools,
 .yard-lens,
-#mem-yard nav {
+.inspection nav {
   display: flex;
   align-items: center;
   pointer-events: auto;
@@ -98,26 +98,26 @@
   font-size: clamp(14px, 2.23vmin, 22px);
   border-radius: 60px;
 }
-#yard-fit {
+.yard-lens button:has(output) {
   min-width: 3.2em;
   font-variant-numeric: tabular-nums;
   font-weight: 690;
 }
-#mem-yard footer {
+.inspection footer {
   bottom: 0;
   flex-direction: column;
   padding: 0 var(--right) var(--bottom) var(--left);
   color: white;
   align-items: center;
 }
-#mem-yard footer::before {
+.inspection footer::before {
   content: '';
   position: absolute;
   inset: -8.5vmin 0 0;
   background: linear-gradient(transparent, #0b243abe 34%, #061d33ed);
   z-index: -1;
 }
-#yard-story {
+.inspection footer p {
   font-weight: 520;
   font-size: clamp(14px, 2.32vmin, 22px);
   line-height: 1.58;
@@ -128,14 +128,14 @@
   margin-bottom: 0.9em;
   text-shadow: 0 1px 6px #05192d;
 }
-#mem-yard nav {
+.inspection nav {
   width: min(100%, 38em);
   padding: 4px;
   border: 1px solid #ffffff52;
   border-radius: 64px;
   background: #07192ec4;
 }
-#mem-yard nav button {
+.inspection nav button {
   height: var(--dial);
   border-radius: 48px;
   min-width: 0;
@@ -145,12 +145,12 @@
   color: white;
   background: transparent;
 }
-#mem-yard nav button[aria-pressed='true'] {
+.inspection nav button[aria-pressed='true'] {
   background: #ffdf90;
   color: #112b3e;
 }
 @media (hover: hover) {
-  #mem-yard nav button:hover:not([aria-pressed='true']) {
+  .inspection nav button:hover:not([aria-pressed='true']) {
     background: #ffffff24;
   }
   .yard-tools button:hover {
@@ -158,10 +158,10 @@
   }
 }
 @media (orientation: portrait) and (max-width: 639px) {
-  #yard-story {
+  .inspection footer p {
     font-size: clamp(14px, 4.08vw, 18px);
   }
-  #mem-yard header {
+  .inspection header {
     flex-direction: column-reverse;
     gap: 18px;
   }
@@ -172,31 +172,31 @@
     position: absolute;
     left: var(--left);
   }
-  #yard-title {
+  .inspection h2 {
     font-size: clamp(22px, 6.1vw, 30px);
   }
 }
 @media (max-height: 540px) {
-  #mem-yard {
+  .inspection {
     --dial: 36px;
   }
-  #mem-yard header {
+  .inspection header {
     gap: 7px;
   }
-  #yard-date {
+  .inspection header small {
     display: none;
   }
-  #yard-title {
+  .inspection h2 {
     font-size: 18px;
     line-height: 34px;
   }
-  #yard-story {
+  .inspection footer p {
     font-size: clamp(12px, 3.3vmin, 15px);
     line-height: 1.37;
     margin-bottom: 6px;
     max-width: min(94%, 56em);
   }
-  #mem-yard nav {
+  .inspection nav {
     padding: 2px;
     width: min(100%, 404px);
   }
@@ -208,7 +208,7 @@
   }
 }
 @media (max-height: 431px) and (max-width: 470px) {
-  #mem-yard header {
+  .inspection header {
     flex-direction: column-reverse;
   }
   .yard-lens {
@@ -218,11 +218,11 @@
   .yard-tools {
     align-self: end;
   }
-  #yard-title {
+  .inspection h2 {
     font-size: 15px;
     line-height: 18px;
   }
-  #yard-story {
+  .inspection footer p {
     font-size: 12px;
   }
 }
@@ -252,12 +252,12 @@
   }
 }
 @media (orientation: portrait) and (max-width: 639px) {
-  #mem-yard header::before {
+  .inspection header::before {
     background: linear-gradient(#f7fbffab, #f7fbffcb 62%, transparent);
   }
 }
 @media (orientation: portrait) and (max-width: 639px) and (min-height: 541px) and (max-height: 680px) {
-  #mem-yard header {
+  .inspection header {
     gap: 10px;
   }
   .yard-action {
@@ -267,7 +267,7 @@
     padding: 0 0.65em;
     font-size: 12px;
   }
-  #mem-yard:has(.yard-action:not([hidden])) #yard-title {
+  .inspection:has(.yard-action:not([hidden])) h2 {
     font-size: clamp(17px, 5vw, 21px);
   }
 }
@@ -276,13 +276,13 @@
     font-size: 12px;
     padding: 0 0.83em;
   }
-  #mem-yard:has(.yard-action:not([hidden])) #yard-title {
+  .inspection:has(.yard-action:not([hidden])) h2 {
     display: none;
   }
   .yard-action {
     top: var(--top);
   }
-  #mem-yard:has(.yard-action:not([hidden])) header::before {
+  .inspection:has(.yard-action:not([hidden])) header::before {
     display: none;
   }
 }

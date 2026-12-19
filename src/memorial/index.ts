@@ -44,6 +44,7 @@ type Host = {
   zoomed: () => void
 }
 const yard = $<HTMLDialogElement>('mem-yard')
+const pony = $<HTMLDialogElement>('mem-pony')
 const venue = $<HTMLDialogElement>('mem-venue')
 const study = $<HTMLDialogElement>('mem-mask')
 const atlas = $<HTMLDialogElement>('mem-atlas')
@@ -117,32 +118,30 @@ export class MemorialWalk {
     button('mem-skip').onclick = () => this.skip()
     article.onclose = () => this.end()
     atlas.onclose = () => host.run()
-    button('mem-open-yard').onclick = () => {
-      if (this.shot?.id !== 'ship' || !article.open) return
-      $('app').dataset.feature = 'yard'
-      yard.showModal()
-      this.world.yard.mount(yard)
+    const inspection = (
+      dialog: HTMLDialogElement,
+      open: string,
+      close: string,
+      id: 'ship' | 'car' | 'munsu',
+      view: 'yard' | 'pony' | 'venue',
+    ) => {
+      button(open).onclick = () => {
+        if (this.shot?.id !== id || !article.open) return
+        $('app').dataset.feature = view
+        dialog.showModal()
+        this.world[view].mount(dialog)
+      }
+      button(close).onclick = () => dialog.close()
+      dialog.onclose = () => {
+        this.world[view].unmount()
+        $('app').dataset.feature = id
+        this.paint(performance.now(), false)
+        button(open).focus()
+      }
     }
-    button('yard-close').onclick = () => yard.close()
-    yard.onclose = () => {
-      this.world.yard.unmount()
-      $('app').dataset.feature = 'ship'
-      this.paint(performance.now(), false)
-      button('mem-open-yard').focus()
-    }
-    button('mem-open-venue').onclick = () => {
-      if (this.shot?.id !== 'munsu' || !article.open) return
-      $('app').dataset.feature = 'venue'
-      venue.showModal()
-      this.world.venue.mount(venue)
-    }
-    button('mem-close-venue').onclick = () => venue.close()
-    venue.onclose = () => {
-      this.world.venue.unmount()
-      $('app').dataset.feature = 'munsu'
-      this.paint(performance.now(), false)
-      button('mem-open-venue').focus()
-    }
+    inspection(yard, 'mem-open-yard', 'yard-close', 'ship', 'yard')
+    inspection(pony, 'mem-open-car', 'pony-close', 'car', 'pony')
+    inspection(venue, 'mem-open-venue', 'mem-close-venue', 'munsu', 'venue')
     button('mem-close-mask').onclick = () => study.close()
     study.onclose = () => {
       this.world.study.unmount()
@@ -172,6 +171,7 @@ export class MemorialWalk {
   resize() {
     this.invalidate()
     if (yard.open) return this.world.yard.draw()
+    if (pony.open) return this.world.pony.draw()
     if (venue.open) return this.world.venue.draw()
     if (study.open) this.world.study.draw()
     if (atlas.open) this.map.paint(this.path)
@@ -342,6 +342,7 @@ export class MemorialWalk {
     )
     article.classList.toggle('object-story', id !== 'base' && !dance && !finish)
     button('mem-open-yard').hidden = id !== 'ship'
+    button('mem-open-car').hidden = id !== 'car'
     button('mem-open-venue').hidden = id !== 'munsu'
     article.showModal()
     article.querySelector('.mem-prose')!.scrollTop = 0
@@ -450,6 +451,7 @@ export class MemorialWalk {
     for (const id of ['mem-aim', 'mem-back', 'mem-hide', 'mem-next', 'mem-dismiss', 'mem-pause', 'mem-skip'])
       button(id).onclick = null
     button('mem-open-yard').onclick = button('yard-close').onclick = yard.onclose = null
+    button('mem-open-car').onclick = button('pony-close').onclick = pony.onclose = null
     button('mem-open-venue').onclick = button('mem-close-venue').onclick = venue.onclose = null
     button('mem-close-mask').onclick = null
     study.onclose = article.onclose = atlas.onclose = atlas.onkeydown = null

@@ -73,7 +73,8 @@ function hdHyundai(c: Pen) {
   c.fill(new Path2D('M0 75L21.65 37.5 43.3 75Z'))
   c.fillStyle = '#f6f9ff'
   const h = 'M0 0H10.8V19H25.7L30.8 28V0H41.6V49H30.8V28H10.8V49H0Z'
-  const d = 'M0 0H18.6C34.3 0 41.8 9.1 41.8 24.5S33.7 49 18.6 49H0ZM10.8 8.6V40.4H18C27.5 40.4 31 34.7 31 24.5S27 8.6 18 8.6Z'
+  const d =
+    'M0 0H18.6C34.3 0 41.8 9.1 41.8 24.5S33.7 49 18.6 49H0ZM10.8 8.6V40.4H18C27.5 40.4 31 34.7 31 24.5S27 8.6 18 8.6Z'
   const letter = (x: number, path: string) => {
     c.save()
     c.translate(x, 13)

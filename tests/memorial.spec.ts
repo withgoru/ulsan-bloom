@@ -518,3 +518,125 @@ test.describe('shipyard visit', () => {
     expect(failures).toEqual([])
   })
 })
+
+test.describe('Pony in the industrial garden', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  test('inspect the Pony on pickup, rotate the screen and revisit it from the map', async ({ page }) => {
+    const failures = errors(page)
+    const r = newRecord()
+    r.earned = ['base', 'ship']
+    Object.assign(r.pose, position.car)
+    await openWalk(page, r)
+    const article = page.locator('#mem-article')
+    const show = article.locator('#mem-open-car')
+    const panel = page.locator('#mem-pony')
+    const view = (id: string) => panel.locator('[data-pony="' + id + '"]')
+    const scale = panel.locator('#pony-fit')
+    const safe = { left: 0, top: 0, right: 0, bottom: 0 }
+    await expect(show).toBeVisible({ timeout: 40000 })
+    await expect(article.locator('#mem-open-yard')).toBeHidden()
+    await expectReachable(article.locator('button:visible'), safe)
+    await expect.poll(async () => (await record(page)).memorial?.pending).toBe('car')
+    const before = await record(page)
+    await show.tap()
+    await expect(view('front')).toHaveAttribute('aria-pressed', 'true')
+    await expectReachable(panel.locator('button:visible'), safe)
+    await capture(page, 'pony-phone')
+    await view('grille').tap()
+    await expect(panel.locator('#pony-story')).toContainText('H와 D')
+    await capture(page, 'pony-phone-grille')
+    await panel.locator('#pony-plus').tap()
+    await expect(scale).toHaveText('1.2×')
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(panel).toHaveCSS('width', '844px')
+    await expect(scale).toHaveText('1.2×')
+    await expect(view('grille')).toHaveAttribute('aria-pressed', 'true')
+    await expectReachable(panel.locator('button:visible'), safe)
+    await page.keyboard.press('0')
+    await expect(scale).toHaveText('1.0×')
+    await page.setViewportSize({ width: 1280, height: 760 })
+    await expect(panel).toHaveCSS('width', '1280px')
+    for (const id of ['grille', 'angle', 'profile', 'rear', 'front']) {
+      await view(id).tap()
+      await expect(view(id)).toHaveAttribute('aria-pressed', 'true')
+      await capture(page, 'pony-' + id)
+    }
+    await panel.locator('#pony-clean').tap()
+    await expect(panel.locator('header')).toBeHidden()
+    await capture(page, 'pony-alone')
+    const first = await page.screenshot()
+    // Compare the rendered face to the important regions in the 685 × 479
+    // photograph. Align on the vehicle width and tyre contacts, not the UI.
+    const regions = await page.evaluate(async (bytes) => {
+      const bitmap = new Image()
+      bitmap.src = 'data:image/png;base64,' + bytes
+      await bitmap.decode()
+      const c = document.createElement('canvas').getContext('2d')!
+      c.canvas.width = 685
+      c.canvas.height = 479
+      c.drawImage(bitmap, 351 - 640 / 1.81, 429 - 724 / 1.81, 1280 / 1.81, 760 / 1.81)
+      function sample(x: number, y: number, w: number, h: number) {
+        const data = c.getImageData(x, y, w, h).data
+        let pale = 0,
+          red = 0,
+          dark = 0
+        for (let i = 0; i < data.length; i += 4) {
+          const [r, g, b] = [data[i], data[i + 1], data[i + 2]]
+          if (r > 144 && g > 144 && b > 118) pale++
+          if (r > 145 && r > g * 1.75 && g < 136) red++
+          if (r < 80 && g < 80 && b < 80) dark++
+        }
+        return { pale, red, dark }
+      }
+      return {
+        lamps: [168, 221, 484, 536].map((x) => sample(x - 20, 235, 40, 40)),
+        badge: sample(337, 245, 30, 23),
+        grille: sample(258, 244, 62, 25),
+        plate: sample(314, 289, 74, 29),
+      }
+    }, first.toString('base64'))
+    for (const lamp of regions.lamps) {
+      expect(lamp.pale).toBeGreaterThan(260)
+      expect(lamp.dark).toBeGreaterThan(30)
+    }
+    expect(regions.badge.pale).toBeGreaterThan(85)
+    expect(regions.grille.dark).toBeGreaterThan(1000)
+    expect(regions.plate.red).toBeGreaterThan(330)
+    expect(regions.plate.pale).toBeGreaterThan(400)
+    await page.mouse.move(580, 336)
+    await page.mouse.down()
+    await page.mouse.move(385, 386, { steps: 3 })
+    await page.mouse.up()
+    await expect.poll(async () => !(await page.screenshot()).equals(first)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(panel.locator('header')).toBeVisible()
+    await page.mouse.wheel(0, -75)
+    await expect(scale).toHaveText('1.2×')
+    await page.keyboard.press('Escape')
+    await expect(show).toBeFocused()
+    await capture(page, 'pony-story')
+    const after = await record(page)
+    expect(after.memorial).toEqual(before.memorial)
+    expect(after.hash).toBe(before.hash)
+    await article.locator('#mem-next').tap()
+    await expect(page.locator('#site')).toContainText('금화 3/9')
+    for (const id of ['ship', 'car']) {
+      await page.locator('#open-map').tap()
+      await page.locator('[data-coin="' + id + '"]').tap()
+      if (id === 'ship') {
+        await expect(show).toBeHidden()
+        await article.locator('#mem-open-yard').tap()
+        await expect(page.locator('#yard-fit')).toHaveText('1.0×')
+        await page.locator('#yard-close').tap()
+      } else {
+        await show.tap()
+        await expect(scale).toHaveText('1.0×')
+        await expect(view('front')).toHaveAttribute('aria-pressed', 'true')
+        await panel.locator('#pony-close').tap()
+      }
+      await article.locator('#mem-next').tap()
+    }
+    expect((await record(page)).memorial?.earned).toEqual(['base', 'ship', 'car'])
+    expect(failures).toEqual([])
+  })
+})

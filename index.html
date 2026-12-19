@@ -453,12 +453,13 @@
         </div>
         <footer>
           <button id="mem-open-yard" class="secondary" hidden><i data-i="camera"></i>조선소 둘러보기</button>
+          <button id="mem-open-car" class="secondary" hidden><i data-i="camera"></i>포니 둘러보기</button>
           <button id="mem-open-venue" class="secondary" hidden><i data-i="camera"></i>경기장 둘러보기</button>
           <button id="mem-next" class="primary"></button>
         </footer>
       </dialog>
-      <dialog id="mem-yard" aria-labelledby="yard-title">
-        <div class="yard-drag" role="img" tabindex="0" aria-label="조선소 입체 모형. 드래그나 방향키로 돌리고, 두 손가락이나 휠로 확대하세요."></div>
+      <dialog class="inspection" id="mem-yard" aria-labelledby="yard-title">
+        <div class="yard-drag model-drag" role="img" tabindex="0" aria-label="조선소 입체 모형. 드래그나 방향키로 돌리고, 두 손가락이나 휠로 확대하세요."></div>
         <header>
           <div>
             <small id="yard-date"></small>
@@ -484,6 +485,34 @@
             <button data-yard="lng">LNG선</button>
             <button data-yard="deck">갑판</button>
             <button data-yard="bridge">선교</button>
+          </nav>
+        </footer>
+      </dialog>
+      <dialog class="inspection" id="mem-pony" aria-labelledby="pony-title">
+        <div class="model-drag" role="img" tabindex="0" aria-label="포니 입체 모형. 드래그나 방향키로 돌리고, 두 손가락이나 휠로 확대하세요."></div>
+        <header>
+          <div>
+            <small>울산 · 자동차</small>
+            <h2 id="pony-title">현대 포니</h2>
+          </div>
+          <div class="yard-tools">
+            <div class="yard-lens">
+              <button id="pony-minus" aria-label="축소"><i data-i="minus"></i></button>
+              <button id="pony-fit" aria-label="시점과 배율 초기화"><output>1.0×</output></button>
+              <button id="pony-plus" aria-label="확대"><i data-i="plus"></i></button>
+            </div>
+            <button id="pony-clean" aria-label="장면만 보기. 화면을 누르면 안내가 다시 보입니다." title="장면만 보기"><i data-i="expand"></i></button>
+            <button id="pony-close" aria-label="포니 둘러보기 닫기"><i data-i="x"></i></button>
+          </div>
+        </header>
+        <footer>
+          <p id="pony-story" aria-live="polite"></p>
+          <nav aria-label="포니 시점">
+            <button data-pony="front">정면</button>
+            <button data-pony="grille">그릴</button>
+            <button data-pony="angle">사선</button>
+            <button data-pony="profile">옆면</button>
+            <button data-pony="rear">뒷면</button>
           </nav>
         </footer>
       </dialog>
