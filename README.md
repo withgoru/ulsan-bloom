@@ -171,11 +171,12 @@ npm run dev
 
 ### 울산공단 야경
 
-[![공단의 철골과 분별탑에 켜진 작업등, 곡관 너머로 퍼지는 수증기와 야경 재생 막대](docs/evidence/yard/works-landscape.jpg)](src/memorial/flight/ulsan-night.mp4)
+[![푸른 산 아래 공단의 분별탑과 작업등, 점멸하는 붉은 불빛과 굴뚝에서 피어오르는 수증기](docs/evidence/yard/works-skyline.jpg)](src/memorial/flight/ulsan-night.mp4)
 
-**석유화학** 금화를 모으면 분별탑과 탱크가 솟아오릅니다. [금화 안내](docs/evidence/yard/works-story.jpg)에서 **공단 야경 보기**를 누르세요. 공단 위에서 출발해 철골과 배관 곁을 지나 울산항으로 날아갑니다. 울산공단의 야경 사진 두 장을 참고해 만든 20초짜리 3D 영상입니다.
+[**석유화학 금화**](docs/evidence/yard/works-coin.jpg)를 모으면 분별탑과 탱크가 솟아오릅니다. [금화 안내](docs/evidence/yard/works-story.jpg)에서 **공단 야경 보기**를 누르세요. 공단 위에서 출발해 철골과 배관 곁을 지나 울산항으로 날아갑니다. 울산공단의 야경 사진 두 장을 참고해 만든 20초짜리 3D 영상입니다.
 
-- **공단 전경 · 철골과 배관 · 울산항** 중 한 곳을 누르면 그 장면으로 이동합니다. 화면을 누르면 조작부가 숨거나 나타납니다. [세로 화면](docs/evidence/yard/works-phone.jpg)에서는 [화면 채우기](docs/evidence/yard/works-fill.jpg)도 써 보세요.
+- 브라우저가 자동 재생을 차단하면 재생 막대 왼쪽의 **▶**를 누르세요. PC에서는 영상을 연 직후 스페이스바로 멈추고 다시 재생할 수 있습니다.
+- **공단 전경 · 철골과 배관 · 울산항** 중 한 곳을 누르면 그 장면으로 이동합니다. 화면을 누르면 조작부가 숨거나 나타납니다. [세로 화면](docs/evidence/yard/works-phone.jpg)에서는 [화면 채우기](docs/evidence/yard/works-fill.jpg)를 누르거나 휴대폰을 돌려 [가로](docs/evidence/yard/works-landscape.jpg)로 볼 수 있습니다.
 - 닫으면 읽던 안내로 돌아갑니다. 지도에서 이미 모은 석유화학 금화를 누르면 다시 볼 수 있습니다. 영상을 건너뛰어도 정원은 완성할 수 있습니다.
 
 [MP4 영상](src/memorial/flight/ulsan-night.mp4) · 1920×1080, 30fps, 무음 · [개발 서버에서 바로 보기](http://localhost:5173/docs/evidence/yard/#night) · [제작 과정](scripts/refinery/README.md) · [관람 화면과 검증](docs/evidence/yard/README.md#울산공단-야경)
@@ -277,6 +278,12 @@ npm run preview -- --base /ulsan-bloom/
 3. [Actions 실행 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)에서 커밋과 `build` · `deploy` 결과를 확인합니다. 수동으로 다시 배포하려면 **Run workflow**에서 `main`을 선택하세요.
 
 ## 검증 결과
+
+### 명세 1.19 석유화학 금화와 울산공단 야경
+
+게임 코드 `a148116`에서 [단위 시험 46개와 Chromium 브라우저 시험 45개](docs/evidence/yard/flight-checks.txt)가 통과했습니다. 별도 폴더에 새로 설치해 빌드한 파일 37개가 모두 기존 빌드와 일치했습니다. 첫 정원의 꽃과 JPG 저장, 메모리얼가든의 코인 14개, 석유화학 금화를 두 번째와 아홉 번째로 얻었을 때의 관람과 복귀를 확인했습니다.
+
+[설치 앱을 업데이트한 뒤](docs/evidence/yard/README.md#설치한-앱에서-연결을-끊고-확인하기) 영상이 없을 때의 사진 보기와 저장 후 오프라인 재생을 확인했습니다. Linux용 WebKit과 Firefox에서도 재생 중 화면 회전, 지도 재관람과 오프라인 구간 이동을 확인했습니다. iPhone과 Android 실기기의 재생 성능, iOS Safari와 홈 화면 앱의 여백은 미검증입니다.
 
 ### 명세 1.18 포니와 LNG선 표식
 

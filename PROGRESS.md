@@ -1,7 +1,7 @@
 # 진행 기록 — 태화강국가정원 꽃 찾기 체험
 
 - 최초 작성: 2026-12-15 (Asia/Seoul)
-- 현재 단계 — [메모리얼가든의 LNG선 표장과 포니](#18-메모리얼가든의-lng선-표장과-포니), [석유화학 금화의 울산공단 야경](#19-석유화학-금화의-울산공단-야경)을 구현하고 두 정원 전체 경로를 검증 중이다. [iPhone 하단 여백](docs/evidence/portrait/iphone-bottom.jpg)의 실기기 재확인은 남아 있다.
+- 현재 단계 — [메모리얼가든의 LNG선 표장과 포니](#18-메모리얼가든의-lng선-표장과-포니), [석유화학 금화의 울산공단 야경](#19-석유화학-금화의-울산공단-야경)을 구현했다. 두 정원을 포함한 [단위 시험 46건과 브라우저 시험 45건](docs/evidence/yard/flight-checks.txt)이 통과했다. [iPhone 하단 여백](docs/evidence/portrait/iphone-bottom.jpg)과 영상 재생의 실기기 확인은 남아 있다.
 - 제품 기준: [SPEC.md](SPEC.md)
 - 작업 지침: [AGENTS.md](AGENTS.md)
 - 저장소와 공개 배포 브랜치 — withgoru/ulsan-bloom · `main`
@@ -171,6 +171,8 @@
 | 후속 10 | 한삼과 다섯 사람의 디딤, 옷자락과 장식의 움직임 | DONE | [게임 화면](docs/evidence/memorial/toss.jpg) · [동작 시험](tests/dance.test.ts) · [전후 비교](docs/evidence/memorial/comparison.jpg) · [검증 기록](docs/evidence/memorial/checks.txt) |
 | 후속 11 | 두 정원의 세로 플레이와 홈 화면 높이 보정 | DONE | [세로 화면](src/portrait.css) · [검증 사진](docs/evidence/portrait/README.md) · [시험 결과](docs/evidence/portrait/checks.txt) |
 | 후속 12 | LNG 운반선과 말뫼의 눈물, 메모리얼가든 전시물 보강 | DONE | [조선 모형](src/memorial/yard/carrier.ts) · [산업 전시](docs/evidence/yard/README.md) · [검증 기록](docs/evidence/yard/checks.txt) |
+| 후속 13 | LNG선 두 옆면의 HD HYUNDAI 표장과 포니 다섯 시점 | DONE | [변경 전후](docs/evidence/yard/README.md#포니와-선박의-두-표식) · [포니 시점 시험](tests/pony.test.ts) |
+| 후속 14 | 석유화학 금화와 드론 시점의 울산공단 야경 | DONE | [20초 영상](src/memorial/flight/ulsan-night.mp4) · [게임 속 세 구간](docs/evidence/yard/README.md#울산공단-야경) · [설치와 재관람](docs/evidence/yard/README.md#설치한-앱에서-연결을-끊고-확인하기) |
 | 단말 확인 | iOS 홈 화면 여백과 Android 터치 실측 | BLOCKED | 실기기 없음 · [확인 순서](docs/evidence/portrait/README.md#실기기에서-확인할-것) |
 | 배포 | 명세 1.11 main 병합, GitHub Actions 빌드와 Pages 게시 | DONE | [배포 워크플로](.github/workflows/pages.yml) · [최초 배포 기록](https://github.com/withgoru/ulsan-bloom/actions/runs/49737859823) · [공개 주소](https://withgoru.github.io/ulsan-bloom/) |
 
@@ -969,3 +971,21 @@
 - 첫 시험에서 파일이 도착하기 전에 전송을 중단하면 오프라인에서 영상을 재생할 수 없었다. 다음에는 저장된 응답의 실제 본문 크기 12,387,504바이트를 확인한 뒤 서버를 종료했다. 새로 연 앱에서 기존 꽃의 해시와 금화 기록이 유지됐고, 야경과 두 구간 이동, 지도의 석유화학·포니·조선소 재관람을 확인했다.
 - WebKit 27.2와 Firefox 162에서 위치를 복원해 세로·가로를 포함한 아홉 크기로 재생·일시 정지·회전과 지도 재관람을 확인했다. 별도 미리보기의 파일 서버가 구간 요청을 무시해 WebKit에서 영상이 시작되지 않았다. 구간 전송을 지원하는 서버로 바꾼 뒤 WebKit과 Chromium 모두 6.5초의 배관 장면으로 이동했다.
 - 재생을 열자마자 스페이스바를 누르면 멈추도록 첫 포커스를 영상 창에 두었다. 정상 재생과 오프라인 복귀를 확인한 다음 범위를 벗어난 구간에 HTTP 416이 오는 것까지 검증했다. 단위 시험 46개와 빌드가 통과했다.
+
+### 2026-12-19 10:01 KST — 배포 파일 대조와 실제 설치 앱의 두 가지 오프라인 상태
+
+- 게임 코드 `a148116`을 새 디렉터리에 풀고 잠금 파일로 설치했다. 단위 시험 46건과 타입 검사, 정적 빌드가 통과했다. 빌드 파일 37개가 기존 결과와 일치했고, 워커 버전은 `a3bb0af3aa8d9cf7`이다.
+- Linux Chromium의 독립 창에 설치한 이전 버전을 업데이트한 뒤 서버를 두 번 중지했다. [첫 실행 때는 장면 사진](docs/evidence/yard/works-first-offline.jpg)을 표시했고, 연결 후 **다시 불러오기**를 눌러 전송 중에 재생했다. [공단 전경](docs/evidence/yard/works-skyline.jpg)과 [철골 곁](docs/evidence/yard/works-truss.jpg), [울산항](docs/evidence/yard/works-coast.jpg)을 캡처했다.
+- 파일 전체를 저장한 뒤에는 [오프라인 재실행](docs/evidence/yard/README.md#설치한-앱에서-연결을-끊고-확인하기)으로 세로·가로 구간 이동과 지도를 통한 재관람에 성공했다. 기존 꽃과 금화 기록도 유지됐다.
+- 최종 빌드의 영상을 Linux용 [WebKit](docs/evidence/yard/works-webkit.jpg)과 [Firefox](docs/evidence/yard/works-firefox.jpg)에서 각각 아홉 화면 크기로 열었다. 일시 정지한 시점, 조작 영역, 지도 복귀와 다시 열기를 확인했다.
+
+### 2026-12-19 10:05 KST — WebKit과 Firefox의 영상 저장과 수동 재생
+
+- 별도 서버에서 일반 HTTP 캐시를 끄고 WebKit 27.2와 Firefox 162에서 서비스 워커를 켰다. 두 엔진 모두 야경을 열기 전에는 영상을 요청하지 않았고, 영상을 연 뒤 저장된 데이터의 SHA-256은 원본과 일치했다. 서버를 중지하고 다시 불러와 6.5초와 13.5초 장면을 재생했다. 첫 2바이트, 중간 15바이트와 마지막 20바이트 요청은 각각 HTTP 206으로 응답했고 범위를 넘는 요청에는 416을 반환했다.
+- Firefox에서 자동 재생을 차단하고 전시 링크와 버튼으로 각각 열었다. 첫 시험은 다시 열면 자동으로 재생될 것으로 예상해 실패했다. 이 설정에서는 사용자가 직접 **▶**를 눌러야 한다. 두 경로 모두 직접 재생과 복귀를 확인하고 실행 안내에 반영했다.
+
+### 2026-12-19 10:20 KST — 두 정원 전체 경로와 금화 획득 뒤 연속 재생
+
+- `FIELD_TRIP=1`로 `/ulsan-bloom/`에서 전체 Chromium 시험 45개가 모두 통과했다. 꽃 색칠과 지도, JPG 저장, 은화 여덟 개와 삼호지구 연출, 포탈, 메모리얼가든 금화 아홉 개와 오방색 다섯 개, 포니와 조선소, 처용무, 첫 정원으로 돌아가는 경로를 확인했다. 석유화학 금화를 두 번째와 마지막으로 모았을 때 각각 다운로드 실패 복구와 정원 완성을 확인했다.
+- 별도 전시 페이지를 낮은 CPU 우선순위로 실행해 여러 검사를 동시에 돌리며 화면을 캡처했을 때 Chromium이 600프레임 중 255프레임을 건너뛰었다. 원본은 600장 모두 디코딩됐다. 다른 시험 종료 뒤 [석유화학 금화 4m 앞](docs/evidence/yard/works-coin.jpg)에서 걸어가 금화를 주웠다. 일반 속도로 분별탑이 솟아오른 뒤 가로와 오프라인 세로에서 각각 20초 전체를 재생하고 [산책에 복귀](docs/evidence/yard/works-walk.jpg)했다.
+- 단독 실행한 Linux Chromium의 소프트웨어 렌더링 환경에서 재생 중 건너뛴 프레임은 1280×720 가로에서 2장, 390×844 세로에서 13장이었다. [실행 기록](docs/evidence/yard/flight-checks.txt)에 측정 조건과 미검증 사항을 정리했다. 이번 변경은 작업 브랜치에 있으며 공개 배포는 진행하지 않았다.
