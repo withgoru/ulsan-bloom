@@ -94,6 +94,9 @@ export class Daylight {
       const mesh = object as Mesh
       const mat = mesh.material
       if (mesh === sky || !(mat instanceof MeshBasicMaterial) || seen.has(mat)) return
+      // A locally lit exhibit still casts a shadow. Its polished surfaces
+      // must not pick up the foliage, wood grain or coarse terrain shadows.
+      if (mat.userData.localLighting) return
       seen.add(mat)
       const compile = mat.onBeforeCompile
       const key = mat.customProgramCacheKey()

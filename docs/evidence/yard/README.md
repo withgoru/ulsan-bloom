@@ -1,4 +1,4 @@
-# 말뫼의 눈물, 울산의 바다
+# 울산의 세 산업
 
 [![흰 화물창과 높은 선미 선교를 갖춘 LNG 운반선을 선수 방향에서 본 게임 화면](ship-sea.jpg)](ship-sea.jpg)
 
@@ -8,6 +8,7 @@
 
 - **게임에서** 첫 정원의 내 꽃을 발견한 뒤 포탈에 들어간다. 입구의 금화를 모으고 지도에서 **조선**을 고른다. 조선 금화에 다가가면 열리는 [안내](ship-card-portrait.jpg)에서 **조선소 둘러보기**를 누른다. 모은 뒤에는 [지도에서 재관람](ship-card-tablet.jpg)할 수 있다.
 - **모형만** 살펴보려면 저장소에서 `npm ci`와 `npm run dev`를 실행한다. [전시 전체](http://localhost:5173/docs/evidence/yard/) 또는 [LNG선](http://localhost:5173/docs/evidence/yard/#lng)을 연다. 터미널에 표시된 포트가 다르면 그 번호를 쓴다. 이 개발용 페이지는 게임의 모형과 조작을 불러오며 플레이어의 저장소를 열지 않는다. 게임 배포 파일에는 개발용 전시 페이지가 들어가지 않는다.
+- **야경만** 보려면 [개발 서버에서 영상 열기](http://localhost:5173/docs/evidence/yard/#night) 또는 [MP4 파일](../../../src/memorial/flight/ulsan-night.mp4)을 사용한다. [세 장면의 조작과 검증](#울산공단-야경)은 아래에 정리했다.
 - 화면을 밀거나 방향키로 돌린다. 두 손가락·휠·＋·－로 1~3배 확대할 수 있다. 배율 숫자나 **0**으로 시점을 초기화한다. 우측 상단의 **장면만 보기**를 누르면 안내가 숨고, 다시 화면을 누르거나 Esc를 누르면 나타난다. **닫기**나 Esc로 원래 안내에 복귀한다.
 
 | [이전 조선 금화](before.jpg) | [새 조선 금화](ship.jpg) |
@@ -43,13 +44,65 @@
 - [GTT의 Mark III 설명](https://www.gtt.fr/activities/gtt-energy/technologies-expertise/membranes/markiii)을 참고해 [빈 화물창 단면](../../../src/memorial/yard/hold.ts)의 주름진 금속막, 단열재와 보조막을 구분했다. 층을 눈으로 구별할 수 있도록 두께를 키웠다. 사진 속 배의 내부 설계나 정확한 선종 세부 사양은 확인하지 못했다.
 - 두 항구와 크레인, 선체의 비율은 전시에 맞춰 조정했다. 역사 속 크레인과 현재의 LNG선 기술을 한 전시에서 다룬다. 그 크레인이 사진 속 배를 건조했는지는 확인하지 않았다. 선체와 크레인의 글자는 참고 자료를 보고 모형에 그렸다. 참고 사진 원본은 저장소나 게임에 포함하지 않았다. 표장에 대한 별도 사용 허가나 해당 기업의 참여·후원은 확인하지 않았다.
 
+## 포니와 선박의 두 표식
+
+**자동차 → 포니 둘러보기**에서 [정면](pony-front.jpg)과 [그릴](pony-grille.jpg)을 번갈아 보면 전조등 사이의 배지와 번호판의 글씨가 다르다. 개발 서버에서는 [포니](http://localhost:5173/docs/evidence/yard/#pony)나 [그릴](http://localhost:5173/docs/evidence/yard/#grille)을 바로 연다.
+
+| 변경 전 · `f208626` | 변경 후 |
+| --- | --- |
+| [![이전 자동차 안내](previous-car.jpg)](previous-car.jpg) | [![주홍색 포니와 둘러보기 버튼](current-car.jpg)](current-car.jpg) |
+| [![두 조각으로 보이던 선체 표장](previous-hull.jpg)](previous-hull.jpg) | [![세 면으로 접힌 심벌과 전용 글씨](current-hull.jpg)](current-hull.jpg) |
+
+두 쌍 모두 1280×760 게임 화면이다. 시작할 때 자동차 금화 안내를 띄운 저장 기록으로 불러왔다. 배는 지도에서 조선을 열고 선체를 옆으로 돌려 2배로 확대했다.
+
+- 사용자 제공 포니 정면 사진에서 주홍색 도장, 원형 전조등 네 개와 네모난 테두리, 격자 그릴, 옛 HD 표식, 두 색 방향지시등과 소문자 pony 번호판을 참고했다. [정면만 보기](pony-alone.jpg) · [사선](pony-angle.jpg) · [옆면](pony-profile.jpg) · [뒷면](pony-rear.jpg) · [세로 정면](pony-phone.jpg) · [세로 그릴](pony-phone-grille.jpg)
+- 사용자가 제공한 HD HYUNDAI 그림의 비율, 녹색 세 면, H와 A의 비스듬한 획을 [선체에 직접 그렸다](../../../src/memorial/yard/hull.ts). 글자색은 먼저 받은 검은 선체 사진에 맞춰 흰색으로 정했다. [좌현](ship-port.jpg)과 [우현](ship-starboard.jpg)에서 각각 정방향이다.
+- 사진 원본은 저장소에 넣지 않았다. 실내와 보이지 않는 부분의 치수는 게임에 맞게 추정했다.
+
+## 울산공단 야경
+
+[![철골과 배관을 지나는 두 번째 장면에서 일시 정지한 가로 화면](works-landscape.jpg)](../../../src/memorial/flight/ulsan-night.mp4)
+
+**[20초 영상 보기](../../../src/memorial/flight/ulsan-night.mp4)** · 1920×1080, 초당 30장, H.264, 약 12.4MB, 무음. 남구청이 소개하는 [울남9경의 울산공단 야경](https://www.ulsannamgu.go.kr/tour/board/tourSights2/432259/view.do)을 주제로 삼았다. 안내의 명칭과 전망 지점은 남구청 페이지의 검색 발췌에서 확인했다. [3D 장면 제작 과정과 재현 명령](../../../scripts/refinery/README.md)에 카메라의 움직임과 가상으로 구성한 범위를 기록했다.
+
+| [공단 전경 · 0초부터](works-skyline.jpg) | [철골과 배관 · 6.5초부터](works-truss.jpg) | [울산항 · 13.5초부터](works-coast.jpg) |
+| --- | --- | --- |
+| ![산 아래로 이어지는 작업등과 붉은 항공 장애등](works-skyline.jpg) | ![곡관과 작업 계단 뒤편에서 피어오르는 수증기](works-truss.jpg) | ![부두의 탱크와 울산항 수면에 반사되는 불빛](works-coast.jpg) |
+
+위 세 장면은 설치한 게임에서 **장면만 보기**를 켜고 재생 중 1280×720으로 캡처했다. 아래는 같은 영상의 세로 조작 화면이다.
+
+| [아홉 번째 금화](works-story.jpg) | [공단 전경](works-phone.jpg) | [화면 채우기](works-fill.jpg) |
+| --- | --- | --- |
+| ![석유화학 안내와 공단 야경 보기, 완성된 정원 보기 버튼](works-story.jpg) | ![푸른 저녁 공단과 구간 선택 버튼 세 개](works-phone.jpg) | ![세로 화면을 채우는 분별탑과 철골의 작업등](works-fill.jpg) |
+
+- 메모리얼가든 지도의 **석유화학** 금화를 찾아간다. **공단 야경 보기**에서 0초의 공단 전경, 6.5초의 철골과 배관, 13.5초의 [울산항](works-harbour.jpg)을 선택한다. 조작부는 화면을 누르거나 **장면만 보기**로 숨긴다. 다시 누르거나 Esc를 누르면 돌아온다.
+- 닫으면 같은 금화의 안내로 돌아간다. 이 금화가 아홉 번째라면 **완성된 정원 보기**로 이어진다. 모은 금화는 지도로 다시 연다.
+- 영상은 처음 볼 때 전송하면서 같은 출처에 저장한다. 전송이 끝나고 현재 버전의 저장본이 있으면 인터넷 연결 없이도 다시 볼 수 있다. 영상 파일을 받지 못하면 [장면 사진](works-unavailable.jpg)과 재시도 버튼이 나타난다. 사진은 게임에 포함된다.
+
+### 금화 앞에서 시작해 산책으로 돌아가기
+
+| [석유화학 금화 4m 앞](works-coin.jpg) | [20초 재생을 마친 뒤](works-last.jpg) |
+| --- | --- |
+| ![다리 옆 산책로에서 바라본 분별탑 문양 금화](works-coin.jpg) | ![마지막 울산항 장면과 다시 재생 버튼](works-last.jpg) |
+
+먼저 입구와 조선, 자동차 금화를 모은 상태를 준비했다. 앞으로 걸어 석유화학 금화를 획득하고 분별탑이 솟아오른 뒤 야경을 재생했다. 관람을 마치고 연결을 끊었다. 세로로 돌려 지도에서 다시 열고 [영상이 끝날 때까지](works-end.jpg) 본 뒤 [금화 4/9 상태로 산책에 복귀](works-walk.jpg)했다. 두 번 재생하는 동안 영상 전송은 한 번이었다. [브라우저별 실행 기록과 프레임 측정](flight-checks.txt)에 시험 조건과 결과를 남겼다.
+
+### 설치한 앱에서 연결을 끊고 확인하기
+
+1. Linux Chromium에서 기존 버전 `f208626`을 설치하고 코스모스를 보라·노랑으로 색칠했다. 석유화학 금화를 네 번째로 모아 안내를 읽는 상태로 진행 기록을 준비했다.
+2. `a148116`으로 업데이트한 뒤 영상 요청이 0건인 상태로 서버를 껐다. 앱을 다시 열어 [사진으로 철골과 배관 보기](works-first-offline.jpg)가 가능했고, 닫아도 금화와 꽃이 그대로였다.
+3. 서버를 다시 켜고 **다시 불러오기**를 눌렀다. 첫 파일을 전송하는 동안 재생했고, 20초가 지난 뒤 저장된 응답의 크기 12,387,504바이트를 확인했다.
+4. 서버를 다시 끄고 앱을 닫았다가 열었다. [읽던 안내](works-resumed.jpg)에서 영상을 재생하고 세로에서 6.5초, [가로에서 13.5초](works-offline-wide.jpg)로 이동했다. 지도에서 석유화학과 자동차, 조선 금화를 다시 열고 꽃 원본의 SHA-256과 금화 목록이 유지되는지 확인했다.
+
+별도로 Linux용 WebKit과 Firefox에서 일반 HTTP 캐시를 끄고 게임의 서비스 워커를 활성화했다. 저장된 영상의 SHA-256이 원본과 일치했다. 서버를 중지한 상태에서 페이지를 새로 읽어 영상과 두 구간을 재생했다. Firefox에서 자동 재생을 차단하면 재생 버튼을 한 번 더 눌러야 했다.
+
 ## 정원에서 바뀐 장면들
 
 [물빛극장](theatre.jpg)은 첫 금화를 모은 뒤 보행 가능한 위치에서 바라봤다. 아래 여섯 장은 각각의 금화를 모은 상태에서 지도에서 다시 연 장면이다.
 
 | [자동차](car.jpg) | [석유화학](petro.jpg) | [AI 데이터센터](data.jpg) |
 | --- | --- | --- |
-| ![원형 전조등 네 개와 크롬 범퍼, 펜더 거울](car.jpg) | ![분별탑과 작업대, 탱크 사이의 배관](petro.jpg) | ![서버와 옥상 냉각 설비](data.jpg) |
+| ![원형 전조등 네 개와 크롬 범퍼, 운전석 거울](car.jpg) | ![분별탑과 작업대, 탱크 사이의 배관](petro.jpg) | ![서버와 옥상 냉각 설비](data.jpg) |
 | [이차전지](battery.jpg) | [수소산업](hydrogen.jpg) | [부유식 해상풍력](wind.jpg) |
 | ![전극과 분리막이 보이는 원통형 전지](battery.jpg) | ![두 칸을 이은 수소전기트램](hydrogen.jpg) | ![해상 작업대와 비틀린 날개의 풍력발전기](wind.jpg) |
 
@@ -57,20 +110,24 @@
 
 ## 검증과 재현
 
-[실행 기록과 버전](checks.txt) · [제품 기준 R39·A43](../../../SPEC.md) · [형상과 인양 시험](../../../tests/yard.test.ts) · [터치와 저장 복귀 시험](../../../tests/memorial.spec.ts)
+[세 산업과 두 정원의 최종 실행 기록](flight-checks.txt) · [이전 조선소 실행 기록](checks.txt) · [제품 기준 R39~R41, A43~A45](../../../SPEC.md) · [형상과 인양 시험](../../../tests/yard.test.ts) · [터치와 저장 복귀 시험](../../../tests/memorial.spec.ts)
 
 ```sh
 npm ci
 npm test
 npm run build
 npx playwright install chromium
-EVIDENCE=test-results/shipyard npm run test:e2e -- tests/memorial.spec.ts -g 'inspect the LNG ship'
+EVIDENCE=test-results/shipyard npm run test:e2e -- tests/memorial.spec.ts -g 'inspect the LNG ship|inspect the Pony'
+EVIDENCE=test-results/flight npm run test:e2e -- tests/memorial.spec.ts -g 'petrochemical coin|missed download'
 FIELD_TRIP=1 EVIDENCE=test-results/trail npm run test:e2e
 ```
 
 시스템 Chromium을 쓰는 Linux에서는 브라우저 설치 명령을 생략하고 시험 명령 앞에 `CHROMIUM_PATH="$(command -v chromium)"`을 추가한다. `EVIDENCE`는 화면을 저장할 경로다.
 
 - 사용자 사진의 1280×712 구도에서 선수 상단, 구상선수, 선미와 수평선 기준점의 투영 오차를 각 축 13px 미만으로 검사한다. 이 값은 네 기준점에만 적용한다. 선체 전체의 치수 일치율을 나타내지 않는다.
+- [포니 시점 시험](../../../tests/pony.test.ts)에서 네 가지 화면 비율의 차체와 세로 그릴 확대 구도를 검사한다. 브라우저 시험은 자동차 금화 위치에서 시작한다. 수집 후 [정면](pony-alone.jpg)의 네 전조등과 배지·격자·번호판의 색을 영역별로 확인한다. 1.2배 확대, 회전, 드래그, [안내 복귀](pony-story.jpg)와 지도 재관람 전후의 꽃 데이터와 수집 기록을 비교한다.
+- 야경 시험은 석유화학 금화 위치에서 시작한다. 금화 여덟 개가 있는 상태로 마지막 금화를 얻고 390×844에서 재생한다. 장면 버튼 세 개를 눌러 실제 영상 프레임을 비교하고 844×390으로 돌려 재생 위치와 버튼을 확인한다. 정원을 완성하고 네트워크를 끊은 뒤 지도에서 같은 영상을 다시 재생한다. 두 번째 금화로 모으는 경우에는 568×320에서 첫 요청을 차단하고 사진 세 장과 연결 복구 후 이어 보기를 확인한다.
+- Linux용 [WebKit 27.2의 320×568 세로 화면](works-webkit.jpg)과 [Firefox 162의 568×320 가로 화면](works-firefox.jpg)은 안전 영역을 모사했다. 두 엔진에서 재생을 멈추고 두 번째 장면을 선택한 뒤 화면 크기를 바꿨다. 각 아홉 크기에서 재생 위치와 조작부의 경계, 버튼 중심을 누를 수 있는지 확인했다. 이후 울산항 구간을 재생하고 지도를 통해 다시 열었다.
 - 조선소 터치 시험은 첫 금화를 모은 상태로 조선 금화 위치에서 시작한다. 실제 수집 판정 후 [세로 화면](ship-portrait.jpg)에서 두 손가락으로 2배 확대하고 가로로 돌려 배율 유지와 초기화를 확인한다. 안내를 숨기고 드래그한 뒤 다시 표시한다. [320×568 인양](ship-lift-phone.jpg), 단면, 선교와 재입장 후 꽃 해시와 산책 기록을 확인한다. 별도의 장거리 시험은 포탈에서 시작해 두 번째 정원의 코인 14개를 직접 걸어 모은다.
 - 보조 시험은 조선 안내를 읽고 있는 기록을 준비해 Linux [WebKit 27.2](webkit.jpg)와 [Firefox 162](firefox.jpg)에서 980×560, 390×844, 844×390으로 회전·확대·단면·인양과 지도를 통한 재입장을 확인했다. Chromium에서 두 정원의 첫 시작부터 확인한 경로와 구분한다.
 - Linux Chromium의 별도 프로필에 이전 버전을 설치하고 꽃과 읽던 조선 금화를 저장했다. 새 빌드를 받은 뒤 서버를 중단하고 홈 화면 앱으로 다시 실행했다. [기존 조선 안내](resumed.jpg)와 꽃의 바이트가 유지되고 [오프라인 단면](offline.jpg), 크레인과 지도를 다시 열 수 있었다. 이때는 게임 배포 파일만 사용했다.

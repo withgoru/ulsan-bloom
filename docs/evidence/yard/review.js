@@ -3,18 +3,29 @@
 const message = document.querySelector('#runtime')
 const stops = [...document.querySelectorAll('[data-stop]')]
 let model
+let visit = 0
 const hint = '드래그로 회전하고 두 손가락이나 휠로 확대하세요. 산책 기록은 바뀌지 않습니다.'
 
 async function enter(stop) {
-  message.textContent = '입체 모형을 준비하고 있습니다.'
+  const id = ++visit
+  message.textContent = '전시를 준비하고 있습니다.'
   try {
-    model ??= import('./model.js').then(({ createViewer }) => createViewer())
-    const open = await model
-    open(stop)
+    if (stop === 'night') {
+      const { watch } = await import('./night.js')
+      if (id !== visit) return
+      document.querySelector('.inspection[open]')?.close()
+      watch()
+    } else {
+      model ??= import('./model.js').then(({ createViewer }) => createViewer())
+      const open = await model
+      if (id !== visit) return
+      document.querySelector('#mem-flight[open]')?.close()
+      open(stop)
+    }
     message.textContent = hint
   } catch (error) {
-    message.textContent = '입체 모형을 열 수 없습니다. 아래 게임 화면을 눌러 크게 보세요.'
-    console.warn('Shipyard preview unavailable', error)
+    message.textContent = '전시를 열 수 없습니다. 아래 게임 화면과 영상 링크를 이용하세요.'
+    console.warn('Exhibit preview unavailable', error)
   }
 }
 

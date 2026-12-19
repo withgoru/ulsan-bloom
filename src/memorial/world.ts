@@ -48,6 +48,7 @@ import {
 } from './plan.ts'
 import { amphitheatre, refinery } from './industry.ts'
 import { sedan } from './motor.ts'
+import { PonyVisit } from './pony/visit.ts'
 import { YardVisit } from './yard/visit.ts'
 import { shipyard } from './yard/drydock.ts'
 import { bigCrown } from './stadium.ts'
@@ -68,7 +69,7 @@ const dimensions: Record<Gold, [number, number, number, number]> = {
   // camera radius, camera height, aim height, angle offset
   base: [14, 7.1, 1, 0.16],
   ship: [11.6, 5.33, 2.207, -0.779],
-  car: [9.08, 2.94, 1.223, 0.79],
+  car: [9.28, 2.774, 1.285, 0.935],
   petro: [14.2, 6.41, 4.28, 0.29],
   data: [12, 6.27, 2.35, -0.44],
   munsu: [12.6, 10.6, 0.72, Math.PI - 0.71],
@@ -127,6 +128,10 @@ export class MemorialWorld {
   private docking?: YardVisit
   get yard() {
     return (this.docking ??= new YardVisit(this.renderer, this.buildings.get('ship')!))
+  }
+  private showroom?: PonyVisit
+  get pony() {
+    return (this.showroom ??= new PonyVisit(this.renderer, this.buildings.get('car')!))
   }
   private exhibition?: Venue
   get venue() {
@@ -385,6 +390,7 @@ export class MemorialWorld {
     this.reflection.dispose()
     this.light.dispose()
     this.docking?.dispose()
+    this.showroom?.dispose()
     this.exhibition?.dispose()
     this.portrait?.unmount()
     if (this.performance) release(this.performance.scene)

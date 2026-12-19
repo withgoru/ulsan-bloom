@@ -4,7 +4,7 @@
 
 **내가 색칠한 꽃을 찾아 태화강국가정원을 걷는 1인칭 웹 게임입니다.** 네 명소에서 금화를 모으면 정원 열두 곳 중 무작위로 한 곳에 내 꽃이 핍니다. 지도를 따라 꽃을 찾고, 직접 고른 구도에 꽃 원본과 가상정원 좌표를 담아 JPG로 간직하세요.
 
-[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [메모리얼가든](#꽃-뒤의-메모리얼가든) · [조선소 둘러보기](#조선소-둘러보기) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
+[실행](#실행) · [홈 화면에 추가](#휴대폰에서-넓게-플레이하기) · [조작과 퀘스트](#체험-방법) · [메모리얼가든](#꽃-뒤의-메모리얼가든) · [조선소](#조선소-둘러보기) · [포니](#포니-둘러보기) · [공단 야경](#울산공단-야경) · [태화루 안내판](#십리대밭교에서-태화루-보기) · [관찰 수첩](#관찰-수첩과-숨은-풍경) · [빌드와 배포](#정적-빌드와-배포) · [검증 결과](#검증-결과)
 
 | [전체 지도](docs/evidence/trail-map.jpg) | [십리대밭교에서 본 태화루](docs/evidence/hall-film.jpg) | [십리대숲에서 저장한 JPG](docs/evidence/trail-print.jpg) |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 2028 울산국제정원박람회 사전 홍보를 위해 만든 가상정원입니다. PC와 모바일 브라우저에서 가로·세로로 즐길 수 있습니다. 로그인이나 앱 설치, 위치·카메라 권한은 필요 없습니다.
 
-> **[메모리얼가든](#꽃-뒤의-메모리얼가든)**은 내 꽃을 발견하면 꽃 뒤에 열리는 포탈로 들어갑니다. 입구의 첫 금화를 모은 뒤 지도에서 **조선**을 선택해 금화까지 걸어가면 [LNG 운반선과 골리앗 크레인](#조선소-둘러보기)을 살펴볼 수 있습니다. 두 정원 모두 [세로로 플레이](docs/evidence/portrait/README.md)할 수 있습니다.
+> **[메모리얼가든](#꽃-뒤의-메모리얼가든)**은 내 꽃을 발견하면 꽃 뒤에 열리는 포탈로 들어갑니다. 입구에서 첫 금화를 모은 뒤 세 산업의 금화를 찾아가면 [LNG 운반선과 골리앗 크레인](#조선소-둘러보기), [주홍색 포니](#포니-둘러보기), [드론 시점의 울산공단 야경](#울산공단-야경)을 볼 수 있습니다. 두 정원 모두 [세로로 플레이](docs/evidence/portrait/README.md)할 수 있습니다.
 
 ## 실행
 
@@ -154,9 +154,32 @@ npm run dev
 
 - **말뫼 → 울산**을 따라가며 스웨덴에서 건너온 크레인을 살펴보세요. **블록 올리기**를 누르면 두 후크가 선체의 일부를 함께 들어 올립니다. [8초 영상](docs/evidence/yard/hoist.mp4)에서 동작을 확인할 수 있습니다.
 - **LNG선 → 갑판 → 단면 보기**로 들어가면 영하 162°C의 액체를 담는 금속막과 단열층이 보입니다. **선교**에서는 레이더와 구명정을 찾아보세요.
+- 운반선을 옆으로 돌려 [좌현](docs/evidence/yard/ship-port.jpg)과 [우현](docs/evidence/yard/ship-starboard.jpg)의 세 가지 녹색과 흰색 HD HYUNDAI 글자를 살펴보세요.
 - 드래그나 방향키로 돌리고 휠, 두 손가락 또는 ＋·－로 최대 3배까지 확대합니다. **배율 숫자**나 **0**으로 구도를 초기화하세요. **장면만 보기**를 누르면 안내가 사라지고 화면을 한 번 누르면 다시 나타납니다.
 
 개발 서버가 실행 중이면 [조선소 모형 바로 보기](http://localhost:5173/docs/evidence/yard/#lng)에서 저장 기록과 별개로 체험할 수 있습니다. [전시 변경 전후와 자료](docs/evidence/yard/README.md) · [다른 산업 모형](docs/MEMORIAL.md#아홉-개의-금화)
+
+### 포니 둘러보기
+
+**자동차** 금화를 모은 뒤 안내에서 **포니 둘러보기**를 누르세요. 정면에서 **그릴**로 다가가면 네 전조등 사이에 작은 HD 배지가 보입니다. 옆으로 돌려 뒷유리까지 이어지는 지붕선과 운전석 거울도 찾아보세요. 모은 금화는 지도에서 다시 열 수 있습니다.
+
+| [정면](docs/evidence/yard/pony-front.jpg) | [그릴과 배지](docs/evidence/yard/pony-grille.jpg) | [차체와 실내](docs/evidence/yard/pony-angle.jpg) |
+| --- | --- | --- |
+| ![주홍색 포니의 정면](docs/evidence/yard/pony-front.jpg) | ![격자 그릴과 pony 번호판](docs/evidence/yard/pony-grille.jpg) | ![운전석 쪽에서 본 포니](docs/evidence/yard/pony-angle.jpg) |
+
+개발 서버에서 [포니 바로 보기](http://localhost:5173/docs/evidence/yard/#pony) · [그릴 확대](http://localhost:5173/docs/evidence/yard/#grille) · [변경 전후 비교](docs/evidence/yard/README.md#포니와-선박의-두-표식)
+
+### 울산공단 야경
+
+[![푸른 산 아래 공단의 분별탑과 작업등, 점멸하는 붉은 불빛과 굴뚝에서 피어오르는 수증기](docs/evidence/yard/works-skyline.jpg)](src/memorial/flight/ulsan-night.mp4)
+
+[**석유화학 금화**](docs/evidence/yard/works-coin.jpg)를 모으면 분별탑과 탱크가 솟아오릅니다. [금화 안내](docs/evidence/yard/works-story.jpg)에서 **공단 야경 보기**를 누르세요. 공단 위에서 출발해 철골과 배관 곁을 지나 울산항으로 날아갑니다. 울산공단의 야경 사진 두 장을 참고해 만든 20초짜리 3D 영상입니다.
+
+- 브라우저가 자동 재생을 차단하면 재생 막대 왼쪽의 **▶**를 누르세요. PC에서는 영상을 연 직후 스페이스바로 멈추고 다시 재생할 수 있습니다.
+- **공단 전경 · 철골과 배관 · 울산항** 중 한 곳을 누르면 그 장면으로 이동합니다. 화면을 누르면 조작부가 숨거나 나타납니다. [세로 화면](docs/evidence/yard/works-phone.jpg)에서는 [화면 채우기](docs/evidence/yard/works-fill.jpg)를 누르거나 휴대폰을 돌려 [가로](docs/evidence/yard/works-landscape.jpg)로 볼 수 있습니다.
+- 닫으면 읽던 안내로 돌아갑니다. 지도에서 이미 모은 석유화학 금화를 누르면 다시 볼 수 있습니다. 영상을 건너뛰어도 정원은 완성할 수 있습니다.
+
+[MP4 영상](src/memorial/flight/ulsan-night.mp4) · 1920×1080, 30fps, 무음 · [개발 서버에서 바로 보기](http://localhost:5173/docs/evidence/yard/#night) · [제작 과정](scripts/refinery/README.md) · [관람 화면과 검증](docs/evidence/yard/README.md#울산공단-야경)
 
 ## 관찰 수첩과 숨은 풍경
 
@@ -243,6 +266,7 @@ npm run preview -- --base /ulsan-bloom/
 - 일반 탭에서는 브라우저 도구 모음을 제외한 영역에 게임을 맞춥니다. 홈 화면 앱에서는 상태 표시줄 뒤까지 배경을 그리고 버튼은 노치와 홈 표시줄을 피해 배치합니다. iPhone에서 보고된 빈 띠가 실제로 사라졌는지는 [실기기 확인](docs/evidence/portrait/README.md#실기기에서-확인할-것)이 필요합니다.
 - `npm run build`가 [앱 설정](public/manifest.webmanifest)과 아이콘을 복사하고 [서비스 워커](src/worker.js)에 빌드 파일 목록과 내용 해시를 넣습니다. 시작 주소와 서비스 워커의 범위는 현재 배포 폴더입니다. 아이콘을 다시 만들 때만 `node scripts/app-icons.mjs`를 실행하세요.
 - 첫 방문은 인터넷 연결이 필요합니다. HTTPS 또는 같은 기기의 localhost에서 정적 빌드를 열고 워커가 저장을 마치면 오프라인에서도 다시 실행할 수 있습니다. 저장 공간이 부족하거나 브라우저 데이터를 지운 경우 다시 연결해야 합니다. 개발 서버에서는 워커를 등록하지 않습니다.
+- 공단 야경 영상은 **공단 야경 보기**를 처음 눌렀을 때 약 12.4MB를 받습니다. 현재 버전의 영상이 끝까지 저장되면 오프라인에서도 재생합니다. 파일이 없고 연결이 끊긴 경우 [세 장면을 사진으로 보고](docs/evidence/yard/works-unavailable.jpg), 연결이 돌아오면 **다시 불러오기**를 누르세요.
 - 온라인에서는 새 시작 페이지를 먼저 요청합니다. 업데이트 중인 탭의 게임 파일은 그 창을 닫을 때까지 유지됩니다. 업데이트가 보이지 않으면 열어 둔 게임 창을 모두 닫고 인터넷에 연결한 상태에서 다시 여세요. 브라우저 데이터를 지우면 꽃과 수집 기록까지 사라질 수 있습니다.
 
 ### GitHub Pages 자동 배포
@@ -254,6 +278,16 @@ npm run preview -- --base /ulsan-bloom/
 3. [Actions 실행 기록](https://github.com/withgoru/ulsan-bloom/actions/workflows/pages.yml)에서 커밋과 `build` · `deploy` 결과를 확인합니다. 수동으로 다시 배포하려면 **Run workflow**에서 `main`을 선택하세요.
 
 ## 검증 결과
+
+### 명세 1.19 석유화학 금화와 울산공단 야경
+
+게임 코드 `a148116`에서 [단위 시험 46개와 Chromium 브라우저 시험 45개](docs/evidence/yard/flight-checks.txt)가 통과했습니다. 별도 폴더에 새로 설치해 빌드한 파일 37개가 모두 기존 빌드와 일치했습니다. 첫 정원의 꽃과 JPG 저장, 메모리얼가든의 코인 14개, 석유화학 금화를 두 번째와 아홉 번째로 얻었을 때의 관람과 복귀를 확인했습니다.
+
+[설치 앱을 업데이트한 뒤](docs/evidence/yard/README.md#설치한-앱에서-연결을-끊고-확인하기) 영상이 없을 때의 사진 보기와 저장 후 오프라인 재생을 확인했습니다. Linux용 WebKit과 Firefox에서도 재생 중 화면 회전, 지도 재관람과 오프라인 구간 이동을 확인했습니다. iPhone과 Android 실기기의 재생 성능, iOS Safari와 홈 화면 앱의 여백은 미검증입니다.
+
+### 명세 1.18 포니와 LNG선 표식
+
+`580035b`의 게임 코드에서 단위 시험 46개와 두 정원을 걷는 경로를 포함한 Chromium 브라우저 시험 43개가 통과했습니다. [포니의 정면과 그릴](docs/evidence/yard/README.md#포니와-선박의-두-표식), 화면 회전, 지도에서의 재관람과 저장 기록을 확인했습니다.
 
 ### 명세 1.17 LNG 운반선과 말뫼의 눈물
 
@@ -340,7 +374,7 @@ FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/trail 
 - Linux의 Playwright [Firefox·WebKit에서 내려받은 사진과 산책 화면](docs/evidence/index.html#browsers)도 확인했습니다. 두 브라우저에서 동작 줄이기를 켜고 수첩 일곱 장면과 흔적 띠 JPG를 확인했습니다. 위치별 시험은 각 장소에서 이어갔습니다. 이전 삼호지구 시험에서는 은화 일곱 개를 모은 상태와 꽃 위치를 각각 준비했습니다. 실제 스마트폰과 Safari는 미검증입니다.
 - [검증 기록과 한계](PROGRESS.md) · [화면과 사진 모음](docs/evidence/index.html) · [제품 명세](SPEC.md) · [개발 지침](AGENTS.md)
 
-아래 명령은 정적 빌드 후 [두 번째 정원의 여섯 시험](tests/memorial.spec.ts)만 실행합니다. 포탈 시험은 첫 정원의 금화 네 개와 꽃 앞 위치에서 시작합니다. 조선소 시험은 두 번째 정원의 첫 금화를 모은 뒤 조선 금화 위치에서 시작합니다. `FIELD_TRIP=1`을 주면 두 번째 정원의 14곳을 모두 걷습니다.
+아래 명령은 정적 빌드 후 [두 번째 정원의 시험](tests/memorial.spec.ts)만 실행합니다. 포탈 시험은 첫 정원의 금화 네 개와 꽃 앞 위치에서 시작합니다. 조선소와 포니는 첫 금화를 모은 뒤 각 금화 위치에서 시작합니다. 야경 시험은 석유화학이 두 번째와 아홉 번째 금화인 경우를 확인합니다. `FIELD_TRIP=1`을 주면 두 번째 정원의 14곳을 모두 걷습니다.
 
 ```sh
 FIELD_TRIP=1 CHROMIUM_PATH="$(command -v chromium)" EVIDENCE=test-results/memorial npm run test:e2e -- tests/memorial.spec.ts
@@ -381,6 +415,8 @@ Playwright 내장 Chromium을 설치했다면 환경 변수는 생략합니다. 
 | --- | --- |
 | `src/scene/portal.ts`, `src/memorial/index.ts`, `plan.ts`, `map.ts` | 꽃 뒤 포탈, 두 번째 정원 이동·수집·복원과 경로 |
 | `src/memorial/world.ts`, `industry.ts`, `future.ts`, `stories.ts` | 매립지와 정원, 코인별 모형, 울산 산업과 미래 이야기 |
+| `src/memorial/yard/`, `motor.ts`, `pony/`, `inspect.ts` | 조선소, LNG 운반선의 구조·표식, 포니와 입체 감상 |
+| `src/memorial/flight.ts`, `flight/`, [제작 도구](scripts/refinery/README.md) | 석유화학 금화의 야경 영상과 구간 이동, 오프라인 장면 사진 |
 | `src/memorial/stadium.ts`, `grandstand.ts`, `westStand.ts`, `venue.ts` | 문수구장, 콘크리트 골조와 W석 로비, 다섯 시점 |
 | `src/memorial/mask.ts`, `study.ts`, `dance.ts`, `score.ts` | 처용탈 입체 모형, 섬 공연과 합성 음악 |
 | `src/memorial/steps.ts`, `choreography.ts`, `costume.ts`, `embroidery.ts` | 다섯 무용수의 디딤과 몸짓, 의상과 자수 |

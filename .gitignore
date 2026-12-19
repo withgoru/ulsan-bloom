@@ -3,4 +3,5 @@ dist/
 test-results/
 playwright-report/
 .vite/
+scripts/refinery/__pycache__/
 .DS_Store

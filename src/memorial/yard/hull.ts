@@ -1,5 +1,5 @@
 import { CanvasTexture, DoubleSide, Float32BufferAttribute, MeshBasicMaterial, SRGBColorSpace } from 'three'
-import { sheet } from '../../canvas.ts'
+import { sheet, type Pen } from '../../canvas.ts'
 import { clamp, random } from '../../world.ts'
 import { color, v } from '../../scene/mesh.ts'
 import type { Structure } from '../../scene/structure.ts'
@@ -57,6 +57,42 @@ export function shell(t: number, h: number, side: number) {
   return v(x, y, side * z)
 }
 
+// The supplied mark spans 500 × 75. On the dark hull the letters are
+// white, as in the carrier photo. The H and A have diagonal crossbar cuts.
+function hdHyundai(c: Pen) {
+  c.save()
+  c.translate(1548, 30)
+  // The two texture axes represent different lengths on the steel.
+  const scale = 1.5
+  c.scale(scale, (scale * (9.163 / c.canvas.width)) / (0.972 / c.canvas.height))
+  c.fillStyle = '#00ad50'
+  c.fill(new Path2D('M0 0H43.3L65 37.5 43.3 75H0L21.65 37.5Z'))
+  c.fillStyle = '#00e600'
+  c.fill(new Path2D('M0 0H43.3L65 37.5Z'))
+  c.fillStyle = '#00803e'
+  c.fill(new Path2D('M0 75L21.65 37.5 43.3 75Z'))
+  c.fillStyle = '#f6f9ff'
+  const h = 'M0 0H10.8V19H25.7L30.8 28V0H41.6V49H30.8V28H10.8V49H0Z'
+  const d =
+    'M0 0H18.6C34.3 0 41.8 9.1 41.8 24.5S33.7 49 18.6 49H0ZM10.8 8.6V40.4H18C27.5 40.4 31 34.7 31 24.5S27 8.6 18 8.6Z'
+  const letter = (x: number, path: string) => {
+    c.save()
+    c.translate(x, 13)
+    c.fill(new Path2D(path), 'evenodd')
+    c.restore()
+  }
+  letter(83.8, h)
+  letter(134.9, d)
+  letter(195.4, h)
+  letter(241.7, 'M0 0H12.4L23.5 21.3 34.6 0H47L28.9 31V49H18.1V31Z')
+  letter(293.6, 'M0 0H10.7V29.6Q10.7 41 20.7 41T30.7 29.6V0H41.4V30C41.4 43 33.7 50 20.7 50S0 43 0 30Z')
+  letter(344.3, 'M0 0H10.9L31.2 31V0H41.6V49H31L10.4 17.7V49H0Z')
+  letter(395, d)
+  letter(435.5, 'M0 49L19.3 0H29L48.6 49H37.1L34 40.6H20.5L15.5 32H30.9L24.1 13.7L10.9 49Z')
+  letter(489.3, 'M0 0H10.7V49H0Z')
+  c.restore()
+}
+
 // Painted directly into the shell's UVs, so the lettering foreshortens with
 // the sides and never floats above the steel. No remote artwork or fonts.
 function livery() {
@@ -97,17 +133,7 @@ function livery() {
     ),
   )
   c.restore()
-  c.save()
-  c.translate(1548, 35)
-  c.fillStyle = '#009841'
-  c.fill(new Path2D('M0 120H54L100 60H46Z'))
-  c.fillStyle = '#79c820'
-  c.fill(new Path2D('M0 0H54L100 60H46Z'))
-  c.fillStyle = '#f0f5ff'
-  c.font = '900 105px Arial, sans-serif'
-  c.scale(598 / c.measureText('HD HYUNDAI').width, 1.055)
-  c.fillText('HD HYUNDAI', 123, 94)
-  c.restore()
+  hdHyundai(c)
   c.fillStyle = '#ced8dc'
   for (const x of [345, 1494, 2733])
     for (let i = 0; i < 15; i++) c.fillRect(x, 153 + i * 7, i % 5 ? 3 : 9, 1.14)
