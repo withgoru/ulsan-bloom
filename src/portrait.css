@@ -694,9 +694,7 @@
     gap: 0.52em;
   }
   #mem-next,
-  #mem-open-yard,
-  #mem-open-car,
-  #mem-open-venue {
+  #mem-article footer .secondary {
     height: var(--control);
     margin: 0;
     padding: 0 0.5em;

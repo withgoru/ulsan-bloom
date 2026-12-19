@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>울산의 조선소와 포니 · 나의 꽃을 찾아서</title>
+    <title>울산의 세 산업 · 나의 꽃을 찾아서</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./review.css">
   </head>
@@ -11,17 +11,18 @@
     <div class="page">
       <header class="top">
         <a href="../index.html#shipyard" class="brand">나의 꽃을 찾아서 <span>메모리얼가든</span></a>
-        <nav aria-label="전시 안내"><a href="#harbours">두 항구</a><a href="#cargo">LNG선</a><a href="#motor">포니</a><a href="#garden">정원에서</a></nav>
+        <nav aria-label="전시 안내"><a href="#harbours">두 항구</a><a href="#cargo">LNG선</a><a href="#motor">포니</a><a href="#works">공단 야경</a><a href="#garden">정원에서</a></nav>
       </header>
       <main>
         <section class="intro">
           <div>
-            <small>메모리얼가든 · 조선과 자동차</small>
-            <h1>울산의 조선소와 포니</h1>
+            <small>메모리얼가든 · 조선, 자동차, 석유화학</small>
+            <h1>울산의 세 산업</h1>
           </div>
           <div class="visits">
             <button type="button" data-stop="lng" class="enter" hidden>조선소 둘러보기 <span aria-hidden="true">↗</span></button>
             <button type="button" data-stop="pony" class="enter" hidden>포니 둘러보기 <span aria-hidden="true">↗</span></button>
+            <button type="button" data-stop="night" class="enter" hidden>공단 야경 보기 <span aria-hidden="true">↗</span></button>
           </div>
         </section>
         <p id="runtime" role="status">게임 화면을 누르면 원본 크기로 열립니다.</p>
@@ -98,10 +99,23 @@
             </figure>
           </div>
         </section>
+        <section id="works">
+          <small>04　울산공단 야경</small>
+          <h2>철골 사이의 불빛이 울산항에 비칠 때</h2>
+          <div class="bridge">
+            <a href="works-harbour.jpg"><img loading="lazy" src="works-harbour.jpg" width="844" height="390" alt="울산항 너머 푸른 하늘에 솟은 공단의 굴뚝과 바다에 길게 비친 작업등"></a>
+            <div>
+              <h3>드론 시점으로 보는 울남9경</h3>
+              <p>신선산과 장생포 고래문화마을에서 볼 수 있는 공단 야경은 울산 남구의 ‘울남9경’ 중 하나입니다. 3D로 만든 공단 위를 날며 분별탑과 배관을 지나 항구까지 가 봅니다.</p>
+              <button type="button" class="open" data-stop="night" hidden>야경 감상하기 ↗</button>
+              <a class="clip" href="../../../src/memorial/flight/ulsan-night.mp4">MP4 열기 · 20초</a>
+            </div>
+          </div>
+        </section>
         <section id="garden">
-          <small>04　메모리얼가든</small>
+          <small>05　메모리얼가든</small>
           <h2>정원에서 만나는 울산의 일터</h2>
-          <p class="lead">첫 금화를 모은 뒤 지도의 <strong>조선</strong>이나 <strong>자동차</strong> 금화를 찾아가세요. 모은 금화를 지도에서 다시 누르면 <strong>조선소 둘러보기</strong>와 <strong>포니 둘러보기</strong>를 언제든 열 수 있습니다.</p>
+          <p class="lead">입구의 첫 금화를 모은 뒤 지도에서 <strong>조선</strong>, <strong>자동차</strong>, <strong>석유화학</strong> 금화를 찾아가세요. 모은 금화를 지도에서 다시 누르면 언제든 모형을 둘러보고 야경을 감상할 수 있습니다.</p>
           <div class="pair compare">
             <figure><a href="before.jpg"><img loading="lazy" src="before.jpg" width="1152" height="648" alt="이전 전시의 작은 컨테이너선과 크레인"></a><figcaption>변경 전 · 컨테이너선</figcaption></figure>
             <figure><a href="ship.jpg"><img loading="lazy" src="ship.jpg" width="1152" height="648" alt="조선소 바닥, 운반차와 강판을 배치한 LNG 운반선 전시"></a><figcaption>변경 후 · LNG선과 골리앗 크레인</figcaption></figure>

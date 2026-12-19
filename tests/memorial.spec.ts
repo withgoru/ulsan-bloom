@@ -640,3 +640,212 @@ test.describe('Pony in the industrial garden', () => {
     expect(failures).toEqual([])
   })
 })
+
+test.describe('night flight above the Ulsan works', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+
+  test('the petrochemical coin unlocks a seekable flight and keeps the final flower and map replay', async ({
+    page,
+    context,
+  }) => {
+    const failures = errors(page)
+    const r = newRecord()
+    r.earned = goldIds.filter((id) => id !== 'petro')
+    Object.assign(r.pose, position.petro)
+    const downloads: string[] = []
+    context.on('request', (req) => {
+      if (req.url().endsWith('.mp4') && req.serviceWorker()) downloads.push(req.url())
+    })
+    await openWalk(page, r)
+    const open = page.locator('#mem-open-flight')
+    const panel = page.locator('#mem-flight')
+    const player = page.locator('#flight-video')
+    const play = page.locator('#flight-play')
+    const clock = page.locator('#flight-clock')
+    const safe = { top: 0, left: 0, right: 0, bottom: 0 }
+    const current = () => player.evaluate((v: HTMLVideoElement) => v.currentTime)
+    await expect(open).toBeVisible({ timeout: 40000 })
+    await expect(page.locator('#mem-after')).toContainText('울남9경')
+    await expect(page.locator('#mem-next')).toContainText('완성된 정원 보기')
+    await expect(page.locator('#mem-open-car')).toBeHidden()
+    await expectReachable(page.locator('#mem-article button:visible'), safe)
+    await expect.poll(async () => (await record(page)).memorial?.pending).toBe('petro')
+    const before = await record(page)
+    await capture(page, 'works-story')
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+    const savedFilms = () =>
+      page.evaluate(async () =>
+        (
+          await Promise.all(
+            (await caches.keys()).map(
+              async (key) =>
+                (await (await caches.open(key)).keys()).filter((req) => req.url.endsWith('.mp4')).length,
+            ),
+          )
+        ).reduce((sum, n) => sum + n, 0),
+      )
+    expect(await savedFilms()).toBe(0)
+    expect(downloads).toEqual([])
+    await open.tap()
+    await expect(panel).toBeVisible()
+    await expect(play).toHaveAttribute('aria-label', '일시 정지')
+    await expect.poll(current).toBeGreaterThan(0.1)
+    await page.keyboard.press('Space')
+    await expect(play).toHaveAttribute('aria-label', '재생')
+    await expectReachable(panel.locator('button:visible,input'), safe)
+    expect(
+      await player.evaluate((v: HTMLVideoElement) => [
+        v.duration,
+        v.videoWidth,
+        v.videoHeight,
+        v.muted,
+        v.playsInline,
+      ]),
+    ).toEqual([20, 1920, 1080, true, true])
+    await expect.poll(savedFilms).toBe(1)
+    const ranges = await player.evaluate(async (movie: HTMLVideoElement) => {
+      const requests = ['bytes=0-1', 'bytes=2-5', 'bytes=-8']
+      return Promise.all(
+        requests.map(async (range) => {
+          const res = await fetch(movie.currentSrc, { headers: { Range: range } })
+          return [
+            res.status,
+            (await res.arrayBuffer()).byteLength,
+            res.headers.get('content-range')?.split('/')[0],
+          ]
+        }),
+      )
+    })
+    expect(ranges[0]).toEqual([206, 2, 'bytes 0-1'])
+    expect(ranges[1]).toEqual([206, 4, 'bytes 2-5'])
+    expect(ranges[2].slice(0, 2)).toEqual([206, 8])
+    const source = await player.evaluate((movie: HTMLVideoElement) => movie.currentSrc)
+    expect(downloads).toEqual([source])
+    await capture(page, 'works-phone')
+    const samples: string[] = []
+    for (const [i, t] of [0, 6.5, 13.5].entries()) {
+      const chapter = panel.locator('[data-flight]').nth(i)
+      await chapter.tap()
+      await expect(chapter).toHaveAttribute('aria-pressed', 'true')
+      await expect.poll(current).toBeCloseTo(t)
+      await page.waitForFunction(() => {
+        const video = document.querySelector<HTMLVideoElement>('#flight-video')!
+        return video.readyState >= 2 && !video.seeking
+      })
+      // Check actual decoded frames. A poster or a repeated placeholder would
+      // otherwise look like a working seek bar.
+      samples.push(
+        await player.evaluate((v: HTMLVideoElement) => {
+          const c = document.createElement('canvas')
+          c.width = 32
+          c.height = 18
+          c.getContext('2d')!.drawImage(v, 0, 0, 32, 18)
+          return c.toDataURL()
+        }),
+      )
+      if (i === 1) {
+        await page.locator('#flight-fit').tap()
+        await capture(page, 'works-fill')
+        await page.locator('#flight-fit').tap()
+        await page.setViewportSize({ width: 844, height: 390 })
+        await expect(panel).toHaveCSS('width', '844px')
+        await expectReachable(panel.locator('button:visible,input'), safe)
+        await expect(clock).toHaveText('0:06 / 0:20')
+        expect(await current()).toBeCloseTo(t)
+        await capture(page, 'works-landscape')
+      }
+    }
+    expect(new Set(samples).size).toBe(3)
+    await panel.locator('#flight-clean').tap()
+    await expect(panel.locator('header')).toBeHidden()
+    await capture(page, 'works-harbour')
+    await page.keyboard.press('Escape')
+    await expect(panel.locator('header')).toBeVisible()
+    await page.locator('#flight-seek').focus()
+    await page.keyboard.press('End')
+    await expect(clock).toHaveText('0:20 / 0:20')
+    await play.tap()
+    await expect.poll(current).toBeLessThan(4)
+    await panel.locator('#flight-close').tap()
+    await expect(open).toBeFocused()
+    await expect(player).not.toHaveAttribute('src', /.+/)
+    const after = await record(page)
+    expect(after.memorial).toEqual(before.memorial)
+    expect(after.hash).toBe(before.hash)
+    await page.locator('#mem-next').tap()
+    await expect(page.locator('#mem-headline')).toContainText('내 꽃')
+    await expect(open).toBeHidden()
+    await page.locator('#mem-next').tap()
+    await expect(page.locator('#site')).toContainText('금화 9/9')
+    // With the connection gone, reopen the collected coin and decode again.
+    await context.setOffline(true)
+    await page.locator('#open-map').tap()
+    await page.locator('[data-coin="petro"]').tap()
+    await open.tap()
+    await expect(play).toHaveAttribute('aria-label', '일시 정지')
+    await expect.poll(current).toBeGreaterThan(0.15)
+    await page.keyboard.press('Escape')
+    await expect(open).toBeFocused()
+    await page.locator('#mem-next').tap()
+    await expect(page.locator('#site')).toContainText('금화 9/9')
+    expect((await record(page)).hash).toBe(before.hash)
+    expect(failures).toEqual([])
+    // Probe an impossible range after checking normal playback. The expected
+    // 416 is reported by the browser as a console error and a failed response.
+    const invalid = await page.evaluate(async (url) => {
+      const res = await fetch(url, { headers: { Range: 'bytes=999999999-' } })
+      return [res.status, res.headers.get('content-range')]
+    }, source)
+    expect(invalid).toEqual([416, expect.stringMatching(/^bytes \*\/\d+$/)])
+  })
+})
+
+test.describe('when the film cannot be downloaded', () => {
+  test.use({
+    serviceWorkers: 'block',
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    viewport: { width: 568, height: 320 },
+  })
+  test('a missed download leaves the story and three stills available and can be retried', async ({
+    page,
+  }) => {
+    const scriptErrors: string[] = []
+    page.on('pageerror', (e) => scriptErrors.push(e.message))
+    await page.route('**/*.mp4', (route) => route.abort('internetdisconnected'), { times: 1 })
+    const r = newRecord()
+    r.earned = ['base']
+    Object.assign(r.pose, position.petro)
+    await openWalk(page, r)
+    await page.locator('#mem-open-flight').tap()
+    const panel = page.locator('#mem-flight')
+    const msg = page.locator('#flight-message')
+    await expect(msg).toContainText('장면 사진')
+    await expectReachable(panel.locator('button:visible'), { top: 0, left: 0, bottom: 0, right: 0 })
+    const photo = panel.locator('#flight-still')
+    const images = new Set<string>()
+    for (const thumb of await panel.locator('[data-flight]').all()) {
+      await thumb.tap()
+      await expect(thumb).toHaveAttribute('aria-pressed', 'true')
+      images.add(
+        await photo.evaluate(async (img: HTMLImageElement) => {
+          await img.decode()
+          return img.currentSrc
+        }),
+      )
+    }
+    expect(images.size).toBe(3)
+    await capture(page, 'works-unavailable')
+    await panel.getByRole('button', { name: '다시 불러오기' }).tap()
+    await expect(panel.locator('#flight-play')).toHaveAttribute('aria-label', '일시 정지')
+    await expect(msg).toBeEmpty()
+    await expect
+      .poll(() => page.locator('#flight-video').evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(13.5)
+    await page.locator('#flight-close').tap()
+    await expect(page.locator('#mem-open-flight')).toBeFocused()
+    await page.locator('#mem-next').tap()
+    await expect(page.locator('#site')).toContainText('금화 2/9')
+    expect(scriptErrors).toEqual([])
+  })
+})

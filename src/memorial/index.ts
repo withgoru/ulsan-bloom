@@ -8,6 +8,7 @@ import { $, button, toast } from '../ui.ts'
 import { bearing, distance, type Pose } from '../world.ts'
 import { playBeat, step } from './score.ts'
 import { danceSeconds } from './dance.ts'
+import { showFlight } from './flight.ts'
 import { MemorialMap } from './map.ts'
 import { stamp } from './medals.ts'
 import {
@@ -45,6 +46,7 @@ type Host = {
 }
 const yard = $<HTMLDialogElement>('mem-yard')
 const pony = $<HTMLDialogElement>('mem-pony')
+const flight = $<HTMLDialogElement>('mem-flight')
 const venue = $<HTMLDialogElement>('mem-venue')
 const study = $<HTMLDialogElement>('mem-mask')
 const atlas = $<HTMLDialogElement>('mem-atlas')
@@ -141,6 +143,13 @@ export class MemorialWalk {
     }
     inspection(yard, 'mem-open-yard', 'yard-close', 'ship', 'yard')
     inspection(pony, 'mem-open-car', 'pony-close', 'car', 'pony')
+    button('mem-open-flight').onclick = () => {
+      if (this.shot?.id !== 'petro' || !article.open || flight.open) return
+      showFlight(flight, () => {
+        this.paint(performance.now(), false)
+        button('mem-open-flight').focus()
+      })
+    }
     inspection(venue, 'mem-open-venue', 'mem-close-venue', 'munsu', 'venue')
     button('mem-close-mask').onclick = () => study.close()
     study.onclose = () => {
@@ -172,6 +181,7 @@ export class MemorialWalk {
     this.invalidate()
     if (yard.open) return this.world.yard.draw()
     if (pony.open) return this.world.pony.draw()
+    if (flight.open) return
     if (venue.open) return this.world.venue.draw()
     if (study.open) this.world.study.draw()
     if (atlas.open) this.map.paint(this.path)
@@ -343,6 +353,7 @@ export class MemorialWalk {
     article.classList.toggle('object-story', id !== 'base' && !dance && !finish)
     button('mem-open-yard').hidden = id !== 'ship'
     button('mem-open-car').hidden = id !== 'car'
+    button('mem-open-flight').hidden = id !== 'petro'
     button('mem-open-venue').hidden = id !== 'munsu'
     article.showModal()
     article.querySelector('.mem-prose')!.scrollTop = 0
@@ -452,6 +463,7 @@ export class MemorialWalk {
       button(id).onclick = null
     button('mem-open-yard').onclick = button('yard-close').onclick = yard.onclose = null
     button('mem-open-car').onclick = button('pony-close').onclick = pony.onclose = null
+    button('mem-open-flight').onclick = null
     button('mem-open-venue').onclick = button('mem-close-venue').onclick = venue.onclose = null
     button('mem-close-mask').onclick = null
     study.onclose = article.onclose = atlas.onclose = atlas.onkeydown = null

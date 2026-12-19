@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="./src/memorial.css" />
     <link rel="stylesheet" href="./src/portrait.css" />
     <link rel="stylesheet" href="./src/yard.css" />
+    <link rel="stylesheet" href="./src/flight.css" />
     <title>나의 꽃을 찾아서 · 태화강국가정원</title>
   </head>
   <body>
@@ -454,8 +455,41 @@
         <footer>
           <button id="mem-open-yard" class="secondary" hidden><i data-i="camera"></i>조선소 둘러보기</button>
           <button id="mem-open-car" class="secondary" hidden><i data-i="camera"></i>포니 둘러보기</button>
+          <button id="mem-open-flight" class="secondary" aria-haspopup="dialog" aria-controls="mem-flight" hidden>
+            <i data-i="play"></i>공단 야경 보기
+          </button>
           <button id="mem-open-venue" class="secondary" hidden><i data-i="camera"></i>경기장 둘러보기</button>
           <button id="mem-next" class="primary"></button>
+        </footer>
+      </dialog>
+      <dialog id="mem-flight" aria-labelledby="flight-title" aria-describedby="flight-note">
+        <div class="flight-stage">
+          <img id="flight-still" alt="" />
+          <video id="flight-video" muted playsinline crossorigin="anonymous" preload="none" disablepictureinpicture hidden
+            aria-label="푸른 저녁 하늘 아래 철골과 분별탑을 지나 울산항에서 공단을 내려다보는 3D 영상"></video>
+        </div>
+        <header>
+          <div>
+            <small><i data-i="direction"></i>울남9경 · 3D 드론 시점</small>
+            <h2 id="flight-title">울산공단 야경</h2>
+          </div>
+          <button id="flight-clean" aria-label="장면만 보기" title="장면만 보기"><i data-i="expand"></i></button>
+          <button id="flight-close" aria-label="야경 닫기" title="야경 닫기"><i data-i="x"></i></button>
+        </header>
+        <footer>
+          <div class="flight-rail">
+            <button id="flight-play" aria-label="재생"><i data-i="play"></i></button>
+            <input id="flight-seek" type="range" min="0" max="20" step="0.1" value="0" aria-label="영상 재생 위치" />
+            <output id="flight-clock" aria-live="off">0:00 / 0:20</output>
+            <button id="flight-fit" aria-pressed="false" aria-label="화면 채우기" title="화면 채우기"><i data-i="fit"></i></button>
+          </div>
+          <p id="flight-message" role="status"></p>
+          <nav aria-label="야경 장면 선택">
+            <button data-flight="0"><img alt="" /><span>공단 전경</span></button>
+            <button data-flight="6.5"><img alt="" /><span>철골과 배관</span></button>
+            <button data-flight="13.5"><img alt="" /><span>울산항</span></button>
+          </nav>
+          <p id="flight-note"></p>
         </footer>
       </dialog>
       <dialog class="inspection" id="mem-yard" aria-labelledby="yard-title">
