@@ -39,7 +39,7 @@ import { createBloom, flowerHeight } from './bloom.ts'
 import { v } from './mesh.ts'
 import { fixtures } from './fixtures.ts'
 import { planting } from './planting.ts'
-import { floorArt, sky, terrain } from './terrain.ts'
+import { floorArt, paintSky, sky, terrain } from './terrain.ts'
 import { stillSize } from './framing.ts'
 
 export class Garden {
@@ -79,7 +79,7 @@ export class Garden {
       this.ink = undefined
     }
     const fine = look !== 'plain'
-    this.dome.material.map = this.skies[look] ??= horizon(look === 'ink')
+    this.dome.material.map = this.skies[look] ??= look === 'plain' ? paintSky() : horizon(look === 'ink')
     this.scene.fog =
       look === 'plain'
         ? new Fog('#c3e7e0', 8, 71)
@@ -225,7 +225,6 @@ export class Garden {
     this.plants = planting(this.scene, surface)
     addTaehwaru(this.scene, this.plants.bluff)
     this.water = terrain(this.scene, surface, this.renderer)
-    this.skies.plain = this.dome.material.map!
     this.buildings = skyline(this.scene)
     this.light = new Daylight(this.scene, this.dome)
     this.reflection = new Reflection(this.water)
@@ -303,6 +302,9 @@ export class Garden {
       this.bloom.rotation.y = Math.atan2(pose.x - at.x, pose.z - at.z)
     }
     this.camera.rotation.set(pose.pitch, -pose.yaw, 0, 'YXZ')
+    // A garden that opens in the bright look never goes through setLook.
+    if (this.look === 'plain' && !this.dome.material.map)
+      this.dome.material.map = this.skies.plain = paintSky()
     this.dome.position.copy(this.camera.position)
     // Small details disappear before the larger canopies meet the fog.
     for (const object of this.scene.children) {
