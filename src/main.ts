@@ -659,7 +659,8 @@ button('shoot').onclick = async () => {
   try {
     busy = true
     await document.fonts.ready
-    scene!.render(bloom.pose, performance.now(), false, false, false, true)
+    const now = performance.now()
+    scene!.render(bloom.pose, now, false, false, false, true)
     rendered = undefined
     const t = scene!.projection()
     if (
@@ -671,7 +672,10 @@ button('shoot').onclick = async () => {
     ) {
       return toast('‘꽃 보기’를 눌러 꽃송이를 화면에 담아주세요.')
     }
-    const pictures = await postcard(view, image, bloom.site, ribbonReady(bloom.notes))
+    const { pose, site, notes } = bloom
+    const pictures = await scene!.capture(pose, now, (frame) =>
+      postcard(frame, image, site, ribbonReady(notes)),
+    )
     for (const url of photos) URL.revokeObjectURL(url)
     photos = pictures.map((blob) => URL.createObjectURL(blob))
     button('ribbon').hidden = photos.length === 1

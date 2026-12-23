@@ -59,6 +59,7 @@ export class InkWash {
       depthWrite: true,
       depthFunc: AlwaysDepth,
       uniforms: {
+        scale: { value: 1 },
         picture: { value: this.dest.texture },
         depthImage: { value: this.dest.depthTexture },
         fibre: { value: this.fibre },
@@ -73,10 +74,11 @@ export class InkWash {
       fragmentShader: `
       uniform sampler2D picture,depthImage,fibre;
       uniform vec2 pixel;
+      uniform float scale;
       varying vec2 tex;
 
       void main(){
-        vec2 sheet=gl_FragCoord.xy/512.;
+        vec2 sheet=gl_FragCoord.xy/(512.*scale);
         vec3 grain=texture2D(fibre,sheet).rgb-.5;
         vec3 bleed=texture2D(fibre,sheet*.14).rgb-.5;
         float pooling=texture2D(fibre,sheet*.033).g-.5;
@@ -117,10 +119,12 @@ export class InkWash {
     }),
   )
 
-  render(renderer: WebGLRenderer, draw: () => void, camera: Camera, art?: Mesh) {
+  render(renderer: WebGLRenderer, draw: () => void, camera: Camera, art?: Mesh, scale = 1) {
     const { x, y } = renderer.getDrawingBufferSize(this.size)
     this.dest.setSize(x, y)
-    this.pixel.set(1 / x, 1 / y)
+    // Line width and paper grain keep their on-screen size in a larger still.
+    this.pixel.set(scale / x, scale / y)
+    this.sheet.material.uniforms.scale.value = scale
     if (art) art.visible = false
     renderer.setRenderTarget(this.dest)
     draw()

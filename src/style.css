@@ -60,7 +60,7 @@ main,
   inset: 0;
 }
 main {
-  background: #deeee4 center center/cover no-repeat url('/garden.webp');
+  background: #deeee4 center center/cover no-repeat;
 }
 #boot-error,
 noscript {
