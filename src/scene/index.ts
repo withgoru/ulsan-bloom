@@ -40,6 +40,7 @@ import { v } from './mesh.ts'
 import { fixtures } from './fixtures.ts'
 import { planting } from './planting.ts'
 import { floorArt, sky, terrain } from './terrain.ts'
+import { stillSize } from './framing.ts'
 
 export class Garden {
   readonly camera = new PerspectiveCamera(64, 1, 0.045, 110)
@@ -250,6 +251,23 @@ export class Garden {
     this.reflection.reset()
     this.light.refresh()
   }
+  // A still is drawn at the postcard's own width instead of enlarging the
+  // screen buffer. `take` must copy the canvas before it first awaits.
+  capture<T>(pose: Pose, now: number, take: (frame: HTMLCanvasElement) => T): T {
+    const el = this.renderer.domElement
+    const [width, height] = stillSize(el.clientWidth, el.clientHeight, this.renderer.capabilities.maxTextureSize)
+    const draw = () => this.render(pose, now, false, false, false, true)
+    this.draft = false
+    try {
+      if (width > this.width) this.renderer.setSize(width, height, false)
+      draw()
+      return take(el)
+    } finally {
+      // Resizing clears the canvas, so put the screen-sized view straight back.
+      this.renderer.setSize(this.width, this.height, false)
+      draw()
+    }
+  }
   renderFilm(kind: Film, time: number, compact = false) {
     if (this.film?.kind !== kind) {
       this.finishFilm()
@@ -328,7 +346,7 @@ export class Garden {
     }
     if (this.look === 'ink') {
       this.ink ??= new InkWash()
-      this.ink.render(this.renderer, draw, this.camera, this.art)
+      this.ink.render(this.renderer, draw, this.camera, this.art, this.renderer.domElement.width / this.width)
     } else draw()
   }
   private release(root: Scene | Group) {
