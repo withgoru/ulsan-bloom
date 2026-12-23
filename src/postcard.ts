@@ -48,8 +48,10 @@ export async function postcard(
   site: Site,
   ribbon: boolean,
 ) {
+  // The screen's shape, which the camera uses. A capped drawing buffer is
+  // rounded to whole pixels and can be a fraction of a percent off it.
   const width = 1600,
-    height = Math.round((width * frame.height) / frame.width)
+    height = Math.round((width * frame.clientHeight) / frame.clientWidth)
   // Bound the longest canvas dimension on tall phones. Scale the photograph
   // and its footer together, never crop the player's frame.
   const ratio = Math.min(1, 4096 / (height + 228))
