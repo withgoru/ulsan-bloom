@@ -1,4 +1,4 @@
-import { DoubleSide, Group, MeshBasicMaterial, type Mesh } from 'three'
+import { DoubleSide, Group, Mesh, MeshBasicMaterial } from 'three'
 import { distance, p, type Point, type Pose } from '../world.ts'
 import { Batch, color, v } from './mesh.ts'
 
@@ -16,11 +16,11 @@ export function arrow() {
 
 // On pale sand and among flowers the plain chevron disappears. This one has a
 // dark rim and is drawn over the low planting.
-function marker() {
+function chevron(rim: string, fill: string) {
   const g = new Batch()
   for (const [grow, tone, y] of [
-    [0.055, '#5a3509', 0],
-    [0, '#ffbe19', 0.002],
+    [0.055, rim, 0],
+    [0, fill, 0.002],
   ] as const)
     for (const s of [-1, 1]) {
       const x = s * (0.21 + grow)
@@ -32,7 +32,7 @@ function marker() {
         color(tone),
       )
     }
-  const mesh = g.build(
+  return g.build(
     new MeshBasicMaterial({
       side: DoubleSide,
       vertexColors: true,
@@ -41,23 +41,30 @@ function marker() {
       depthWrite: false,
     }),
   )
-  mesh.renderOrder = 2
-  return mesh
 }
 
 // The next stretch of a walking route, laid from the visitor's feet.
 export class Arrows {
   readonly root = new Group()
-  private marks: Mesh[] = Array.from({ length: 9 }, marker)
+  // The same two colours as the trails on the map.
+  private gold = chevron('#5a3509', '#ffbe19')
+  private pink = chevron('#6e1230', '#ff7397')
+  private marks: Mesh[] = Array.from({ length: 9 }, () => new Mesh(this.gold.geometry, this.gold.material))
   constructor() {
     for (const mark of this.marks) {
+      mark.renderOrder = 2
       mark.scale.setScalar(1.35)
       mark.visible = false
       this.root.add(mark)
     }
   }
-  lay(path: Point[] | undefined, pose: Pose, height: (at: Point) => number) {
-    for (const mark of this.marks) mark.visible = false
+  lay(path: Point[] | undefined, pose: Pose, height: (at: Point) => number, flower: boolean) {
+    const { geometry, material } = flower ? this.pink : this.gold
+    for (const mark of this.marks) {
+      mark.visible = false
+      mark.geometry = geometry
+      mark.material = material
+    }
     if (!path) return
     let next = 1,
       from: Point = path[0],

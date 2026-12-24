@@ -205,6 +205,13 @@ export class GardenMap {
   path(from: Point) {
     return this.route?.(from).points
   }
+  // Point to a reachable leg, so a heading won't lead straight through an
+  // intervening grove or across the river.
+  waypoint(from: Point, points = this.path(from)) {
+    if (!points) return
+    for (let i = Math.min(6, points.length - 1); i >= 1; i--)
+      if (passable(from, points[i])) return points[i]
+  }
   pinAt(x: number, y: number) {
     let nearest: Destination | undefined
     let limit = 17
@@ -410,12 +417,6 @@ export class GardenMap {
     }
     marker(c, here, size, player.yaw)
     if (blossom) marker(c, blossom, size)
-    // Point to a reachable leg, so the compass won't direct a visitor
-    // straight through an intervening grove or across the river.
-    if (mini && (gold || this.silver) && route) {
-      for (let i = Math.min(6, route.points.length - 1); i >= 1; i--) {
-        if (passable(walkFrom, route.points[i])) return route.points[i]
-      }
-    }
+    if (mini && (gold || this.silver) && route) return this.waypoint(walkFrom, route.points)
   }
 }
