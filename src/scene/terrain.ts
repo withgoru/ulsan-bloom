@@ -279,10 +279,10 @@ export function waterway(scene: Scene) {
   return water
 }
 
-export function sky(scene: Scene) {
+// The bright garden's painted sky. It is large, so it is only made when that
+// look is first drawn.
+export function paintSky() {
   const rng = random(180)
-  scene.fog = new Fog('#c3e7e0', 8, 71)
-  scene.background = new Color('#bce7fa')
   const c = sheet(4096, 2048)
   const gradient = c.createLinearGradient(0, 230, 0, 1080)
   gradient.addColorStop(0, '#328adc')
@@ -323,10 +323,14 @@ export function sky(scene: Scene) {
   }
   const texture = new CanvasTexture(c.canvas)
   texture.colorSpace = SRGBColorSpace
+  return texture
+}
+export function sky(scene: Scene) {
+  scene.fog = new Fog('#c3e7e0', 8, 71)
+  scene.background = new Color('#bce7fa')
   const dome = new Mesh(
     new SphereGeometry(102, 64, 32),
     new MeshBasicMaterial({
-      map: texture,
       side: BackSide,
       depthWrite: false,
       fog: false,
