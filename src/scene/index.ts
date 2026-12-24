@@ -41,6 +41,7 @@ import { fixtures } from './fixtures.ts'
 import { planting } from './planting.ts'
 import { floorArt, paintSky, sky, terrain } from './terrain.ts'
 import { stillSize } from './framing.ts'
+import { Arrows } from './arrows.ts'
 
 export class Garden {
   readonly camera = new PerspectiveCamera(64, 1, 0.045, 110)
@@ -58,6 +59,10 @@ export class Garden {
   private skies: Partial<Record<Look, Texture>> = {}
   private look: Look = 'plain'
   readonly coins: Coins
+  private arrows = new Arrows()
+  guide(path: Point[] | undefined, pose: Pose) {
+    this.arrows.lay(path, pose, floorHeight)
+  }
   private wildlife: Wildlife
   readonly chime: Chime
   readonly lights: Fireflies
@@ -230,6 +235,7 @@ export class Garden {
     this.reflection = new Reflection(this.water)
     this.scene.add(this.moving)
     this.coins = new Coins(this.moving)
+    this.moving.add(this.arrows.root)
     this.wildlife = new Wildlife(this.moving)
     this.chime = new Chime(this.moving)
     this.lights = new Fireflies(this.moving)

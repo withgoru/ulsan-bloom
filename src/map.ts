@@ -202,6 +202,9 @@ export class GardenMap {
     this.route = destination ? trailTo(destination) : undefined
     this.reset()
   }
+  path(from: Point) {
+    return this.route?.(from).points
+  }
   pinAt(x: number, y: number) {
     let nearest: Destination | undefined
     let limit = 17
