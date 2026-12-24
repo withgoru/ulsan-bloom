@@ -20,6 +20,7 @@ import { Backdrop } from '../scene/backdrop.ts'
 import { createBloom } from '../scene/bloom.ts'
 import { Daylight } from '../scene/daylight.ts'
 import { horizon } from '../scene/horizon.ts'
+import { paintSky } from '../scene/terrain.ts'
 import { InkWash } from '../scene/ink.ts'
 import { Batch, color, v } from '../scene/mesh.ts'
 import { Reflection } from '../scene/river.ts'
@@ -191,20 +192,21 @@ export class MemorialWorld {
   }
   setLook(look: Look) {
     if (look === this.look) return
-    if ((this.look === 'ink') !== (look === 'ink')) {
+    // The bright look has its own sky; film and ink share the painted horizon.
+    const bright = look === 'plain'
+    if (bright !== (this.look === 'plain') || (look === 'ink') !== (this.look === 'ink')) {
       this.dome.material.map!.dispose()
-      this.dome.material.map = horizon(look === 'ink')
+      this.dome.material.map = bright ? paintSky() : horizon(look === 'ink')
+    }
+    if ((this.look === 'ink') !== (look === 'ink')) {
       this.ink?.dispose()
       this.ink = look === 'ink' ? new InkWash() : undefined
     }
     this.look = look
     this.light.set(look !== 'plain')
     this.water.uniforms.natural.value = look === 'plain' ? 0 : 1
-    this.scene.fog = new Fog(
-      look === 'ink' ? '#d0d9cf' : look === 'film' ? '#bfd0d3' : '#bde5dc',
-      13,
-      look === 'plain' ? 98 : 130,
-    )
+    // The draw call sets near and far for each shot.
+    this.scene.fog = new Fog(look === 'ink' ? '#d0d9cf' : look === 'film' ? '#bfd0d3' : '#bfe0ee')
     this.reflection.reset()
   }
   private garden(record: MemorialRecord, seconds: number, shot?: Shot) {
@@ -333,7 +335,9 @@ export class MemorialWorld {
     const aerial = shot?.id === 'base' || (shot?.id === 'finish' && shot.t < 0.55)
     const fog = this.scene.fog as Fog
     fog.near = aerial ? 62 : 13
-    fog.far = aerial ? 195 : this.look === 'plain' ? 98 : 130
+    // The bright look has no daylight shading, so the windows of the city
+    // about 100 units off only survive in thinner fog.
+    fog.far = aerial ? 195 : this.look === 'plain' ? 175 : 130
     camera.updateProjectionMatrix()
     if (shot?.reading && camera.aspect <= 1) aboveArticle(camera)
     else if (shot?.reading && shot.id !== 'base' && shot.id !== 'finish') {
