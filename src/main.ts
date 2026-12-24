@@ -438,6 +438,12 @@ function nearby() {
   const site = bloom!.site
   return Boolean(site && distance(site, bloom!.pose) <= 4.6 && passable(bloom!.pose, site))
 }
+// The gold path on the ground while the coins are being gathered.
+function goldPath() {
+  if (memorial || !bloom) return
+  const show = !lookoutPose && !maps.silver && stage(bloom) === 'coins'
+  scene!.guide(show ? maps.path(bloom.pose) : undefined, bloom.pose)
+}
 function hud() {
   const step = maps.paint(mini, cameraPose(), true, bloom!.pose)
   drawHud(step)
@@ -452,9 +458,12 @@ function drawHud(step: ReturnType<GardenMap['paint']>) {
     $('district').textContent = '태화강 전망대 옥상'
     $('mission-title').textContent = '강 건너 십리대숲'
     $('site').textContent = '화면을 밀어 둘러보세요'
-    $('read-place').hidden = $('discover').hidden = $('face').hidden = actions.hidden = true
+    $('aim').hidden = $('read-place').hidden = $('discover').hidden = $('face').hidden = actions.hidden = true
     return
   }
+  // The first coin lies behind the starting view. Offer to face the path.
+  const ahead = stage(bloom!) === 'coins' && !maps.silver ? step : undefined
+  $('aim').hidden = !ahead || Math.cos(pose.yaw - bearing(pose, ahead)) > 0.5
   const place = nearbyPlace(pose)
   const target = !place && viewOfHall(pose)
   const turn =
@@ -591,6 +600,7 @@ function tick(t: number) {
   const interval = scene!.animated ? (lowPower ? 70 : 32) : 50
   if (moved) {
     settling = lowPower && rendered !== undefined
+    goldPath()
     scene!.render(pose, t, settling, Boolean(lookoutPose))
     lastWater = t
     if (rendered && !lookoutPose) scheduleSave()
@@ -644,6 +654,16 @@ function discover() {
   toast('내 꽃을 찾았어요!', 2100)
 }
 button('discover').onclick = discover
+button('aim').onclick = () => {
+  const { pose } = bloom!
+  const step = maps.paint(mini, pose, true, pose)
+  if (!step) return
+  if (controls.lens.set(1)) zoomed()
+  pose.yaw = bearing(pose, step)
+  pose.pitch = -0.2
+  rendered = undefined
+  void save()
+}
 button('face').onclick = button('frame').onclick = () => {
   const { pose, site } = bloom!
   if (!site) return

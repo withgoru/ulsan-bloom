@@ -1,8 +1,9 @@
-import { Group, MeshBasicMaterial, DoubleSide } from 'three'
+import { Group } from 'three'
 import { mint } from '../medal.ts'
 import { sheet } from '../canvas.ts'
 import { tokenBody } from '../scene/coins.ts'
-import { Batch, color, tau, v } from '../scene/mesh.ts'
+import { arrow } from '../scene/arrows.ts'
+import { tau } from '../scene/mesh.ts'
 import { clamp, distance, p, type Point } from '../world.ts'
 import {
   allIds,
@@ -110,16 +111,6 @@ function enamel(id: Silk) {
   return c.canvas
 }
 
-function arrow() {
-  const g = new Batch()
-  for (const s of [-1, 1]) {
-    const x = s * 0.21
-    g.quad(v(0, 0, -0.2), v(0, 0, -0.04), v(x, 0, 0.135), v(x, 0, -0.025), color('#ffe27b'), color('#fffddd'))
-  }
-  return g.build(
-    new MeshBasicMaterial({ side: DoubleSide, vertexColors: true, transparent: true, depthWrite: false }),
-  )
-}
 export class Trail {
   root = new Group()
   private markers = allIds.map((id) => {

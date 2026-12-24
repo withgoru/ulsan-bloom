@@ -352,7 +352,7 @@
   #frame svg {
     display: block;
   }
-  #garden:has(:is(#face, #discover, .camera-actions):not([hidden])) #read-place {
+  #garden:has(:is(#face, #discover, #aim, .camera-actions):not([hidden])) #read-place {
     bottom: calc(var(--dock) + var(--action-size) + 8px);
   }
   #riddle {
@@ -362,7 +362,7 @@
   #garden:has(:is(.action, .camera-actions):not([hidden])) {
     --actions: calc(var(--action-size) + 10px);
   }
-  #garden:has(:is(#face, #discover, .camera-actions):not([hidden])):has(#read-place:not([hidden])) {
+  #garden:has(:is(#face, #discover, #aim, .camera-actions):not([hidden])):has(#read-place:not([hidden])) {
     --actions: calc(2 * var(--action-size) + 18px);
   }
   #app #garden #tips {
@@ -381,10 +381,10 @@
 }
 /* A short screen still has room for one action between the thumbs. */
 @media (orientation: portrait) and (max-height: 710px) {
-  #garden:has(:is(#discover, #face, #mem-aim):not([hidden])):not(:has(#read-place:not([hidden]))) {
+  #garden:has(:is(#discover, #face, #aim, #mem-aim):not([hidden])):not(:has(#read-place:not([hidden]))) {
     --actions: 0px;
   }
-  #garden :is(#discover, #face, #mem-aim) {
+  #garden :is(#discover, #face, #aim, #mem-aim) {
     bottom: calc(var(--bottom) + (var(--mini) - var(--action-size)) / 2);
     padding-inline: 0.6em;
     min-width: 0;

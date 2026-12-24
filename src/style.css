@@ -1027,7 +1027,7 @@ main[data-screen='editor'] #toast {
 #garden.elevated #pad {
   display: none;
 }
-#garden:has(:is(#face, #discover, .camera-actions):not([hidden])) #read-place {
+#garden:has(:is(#face, #discover, #aim, .camera-actions):not([hidden])) #read-place {
   bottom: calc(var(--bottom) + 1.8vmin + clamp(49px, 9vh, 78px));
 }
 #routes {
