@@ -60,8 +60,8 @@ export class Garden {
   private look: Look = 'plain'
   readonly coins: Coins
   private arrows = new Arrows()
-  guide(path: Point[] | undefined, pose: Pose) {
-    this.arrows.lay(path, pose, floorHeight)
+  guide(path: Point[] | undefined, pose: Pose, flower = false) {
+    this.arrows.lay(path, pose, floorHeight, flower)
   }
   private wildlife: Wildlife
   readonly chime: Chime

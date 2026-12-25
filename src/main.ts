@@ -438,11 +438,17 @@ function nearby() {
   const site = bloom!.site
   return Boolean(site && distance(site, bloom!.pose) <= 4.6 && passable(bloom!.pose, site))
 }
-// The gold path on the ground while the coins are being gathered.
-function goldPath() {
+// Which trail to lay on the ground: gold toward the coins, then pink toward the
+// flower until the visitor is close enough to see it.
+function trail() {
+  if (lookoutPose || maps.silver) return
+  if (stage(bloom!) === 'coins') return 'coins'
+  if (stage(bloom!) === 'flower' && !bloom!.found && !maps.target && !nearby()) return 'flower'
+}
+function groundPath() {
   if (memorial || !bloom) return
-  const show = !lookoutPose && !maps.silver && stage(bloom) === 'coins'
-  scene!.guide(show ? maps.path(bloom.pose) : undefined, bloom.pose)
+  const kind = trail()
+  scene!.guide(kind ? maps.path(bloom.pose) : undefined, bloom.pose, kind === 'flower')
 }
 function hud() {
   const step = maps.paint(mini, cameraPose(), true, bloom!.pose)
@@ -461,8 +467,9 @@ function drawHud(step: ReturnType<GardenMap['paint']>) {
     $('aim').hidden = $('read-place').hidden = $('discover').hidden = $('face').hidden = actions.hidden = true
     return
   }
-  // The first coin lies behind the starting view. Offer to face the path.
-  const ahead = stage(bloom!) === 'coins' && !maps.silver ? step : undefined
+  // The path can start behind the visitor. Offer to face it.
+  const kind = trail()
+  const ahead = kind === 'coins' ? step : kind && maps.waypoint(pose)
   $('aim').hidden = !ahead || Math.cos(pose.yaw - bearing(pose, ahead)) > 0.5
   const place = nearbyPlace(pose)
   const target = !place && viewOfHall(pose)
@@ -600,7 +607,7 @@ function tick(t: number) {
   const interval = scene!.animated ? (lowPower ? 70 : 32) : 50
   if (moved) {
     settling = lowPower && rendered !== undefined
-    goldPath()
+    groundPath()
     scene!.render(pose, t, settling, Boolean(lookoutPose))
     lastWater = t
     if (rendered && !lookoutPose) scheduleSave()
@@ -656,7 +663,7 @@ function discover() {
 button('discover').onclick = discover
 button('aim').onclick = () => {
   const { pose } = bloom!
-  const step = maps.paint(mini, pose, true, pose)
+  const step = maps.waypoint(pose)
   if (!step) return
   if (controls.lens.set(1)) zoomed()
   pose.yaw = bearing(pose, step)
